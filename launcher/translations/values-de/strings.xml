@@ -4386,4 +4386,139 @@
 
     <!-- en: Jellyfin account (%s) -->
     <string name="ps_f_jf_account">Jellyfin-Konto (%s)</string>
+
+    <!-- en: Seerr -->
+    <string name="sec_seerr">Seerr</string>
+
+    <!-- en: Seerr server -->
+    <string name="set_sr_server">Seerr-Server</string>
+
+    <!-- en: The address of Jellyseerr or Overseerr, to request films and series -->
+    <string name="set_sr_server_help">Die Adresse von Jellyseerr oder Overseerr, um Filme und Serien anzufragen</string>
+
+    <!-- en: address url request jellyseerr overseerr -->
+    <string name="set_sr_server_words">adresse url anfrage jellyseerr overseerr</string>
+
+    <!-- en: Seerr API key -->
+    <string name="set_sr_key">Seerr-API-Schlüssel</string>
+
+    <!-- en: In Seerr: Settings, General, API key. Kept on this TV only -->
+    <string name="set_sr_key_help">In Seerr: Einstellungen, Allgemein, API-Schlüssel. Bleibt nur auf diesem Fernseher</string>
+
+    <!-- en: api key token password -->
+    <string name="set_sr_key_words">api schlüssel token passwort</string>
+
+    <!-- en: Test the Seerr connection -->
+    <string name="set_sr_test">Seerr-Verbindung testen</string>
+
+    <!-- en: Checks the address and the API key -->
+    <string name="set_sr_test_help">Prüft die Adresse und den API-Schlüssel</string>
+
+    <!-- en: check test connection -->
+    <string name="set_sr_test_words">prüfen testen verbindung</string>
+
+    <!-- en: Saved -->
+    <string name="sr_key_set">Gespeichert</string>
+
+    <!-- en: API key -->
+    <string name="sr_key_hint">API-Schlüssel</string>
+
+    <!-- en: That isn\'t an API key -->
+    <string name="sr_key_bad">Das ist kein API-Schlüssel</string>
+
+    <!-- en: Seerr API key removed -->
+    <string name="sr_key_cleared">Seerr-API-Schlüssel entfernt</string>
+
+    <!-- en: Remove the key -->
+    <string name="sr_key_remove">Schlüssel entfernen</string>
+
+    <!-- en: For example http://seerr.local:5055 -->
+    <string name="sr_url_example">Zum Beispiel http://seerr.local:5055</string>
+
+    <!-- en: Seerr found, version %s -->
+    <string name="sr_server_found">Seerr gefunden, Version %s</string>
+
+    <!-- en: Seerr server removed -->
+    <string name="sr_server_cleared">Seerr-Server entfernt</string>
+
+    <!-- en: Testing the connection to Seerr… -->
+    <string name="sr_testing">Verbindung zu Seerr wird getestet…</string>
+
+    <!-- en: Connected: %s -->
+    <string name="sr_connected">Verbunden: %s</string>
+
+    <!-- en: Set Seerr\'s address and API key first -->
+    <string name="sr_not_set">Zuerst Adresse und API-Schlüssel von Seerr eingeben</string>
+
+    <!-- en: Couldn\'t reach Seerr -->
+    <string name="sr_unreachable">Seerr ist nicht erreichbar</string>
+
+    <!-- en: No Seerr server answers at that address -->
+    <string name="sr_not_seerr">Unter dieser Adresse antwortet kein Seerr-Server</string>
+
+    <!-- en: Seerr refused the API key -->
+    <string name="sr_err_key">Seerr hat den API-Schlüssel abgelehnt</string>
+
+    <!-- en: Seerr couldn\'t do it, try again later -->
+    <string name="sr_err_failed">Seerr konnte es nicht tun, später erneut versuchen</string>
+
+    <!-- en: Already requested -->
+    <string name="sr_err_already">Bereits angefragt</string>
+
+    <!-- en: Request limit reached in Seerr -->
+    <string name="sr_err_quota">Anfragelimit in Seerr erreicht</string>
+
+    <!-- en: Seerr doesn\'t allow this request -->
+    <string name="sr_err_permission">Seerr erlaubt diese Anfrage nicht</string>
+
+    <!-- en: Blocked in Seerr -->
+    <string name="sr_blocked">In Seerr gesperrt</string>
+
+    <!-- en: Requested -->
+    <string name="sr_requested">Angefragt</string>
+
+    <!-- en: In progress -->
+    <string name="sr_processing">In Bearbeitung</string>
+
+    <!-- en: Partly available -->
+    <string name="sr_partial">Teilweise verfügbar</string>
+
+    <!-- en: Request -->
+    <string name="sr_request">Anfragen</string>
+
+    <!-- en: Which seasons? -->
+    <string name="sr_which_seasons">Welche Staffeln?</string>
+
+    <!-- en: All seasons -->
+    <string name="sr_all_seasons">Alle Staffeln</string>
+
+    <!-- en: Season %d -->
+    <string name="sr_season_n">Staffel %d</string>
+
+    <!-- en: Send to which server? -->
+    <string name="sr_which_server">An welchen Server senden?</string>
+
+    <!-- en: (default) -->
+    <string name="sr_default_mark">(Standard)</string>
+
+    <!-- en: Request sent to %s -->
+    <string name="sr_sent_to">Anfrage an %s gesendet</string>
+
+    <!-- en: Your Seerr server (Jellyseerr or Overseerr), to request a film or a series from its page on the TV. The API key is in Seerr: Settings, General. -->
+    <string name="ps_sr_intro">Dein Seerr-Server (Jellyseerr oder Overseerr), um einen Film oder eine Serie auf ihrer Seite am Fernseher anzufragen. Den API-Schlüssel findest du in Seerr: Einstellungen, Allgemein.</string>
+
+    <!-- en: Seerr address -->
+    <string name="ps_sr_url_label">Seerr-Adresse</string>
+
+    <!-- en: API key (never shown again) -->
+    <string name="ps_sr_key_label">API-Schlüssel (wird nie wieder angezeigt)</string>
+
+    <!-- en: Save and test -->
+    <string name="ps_sr_save">Speichern und testen</string>
+
+    <!-- en: Seerr server -->
+    <string name="ps_f_sr_url">Seerr-Server</string>
+
+    <!-- en: Seerr API key -->
+    <string name="ps_f_sr_key">Seerr-API-Schlüssel</string>
 </resources>

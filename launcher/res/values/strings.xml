@@ -1769,4 +1769,59 @@
     <string name="ps_f_jf_url">Jellyfin server</string>
     <!-- %s: the user's name on the Jellyfin server -->
     <string name="ps_f_jf_account">Jellyfin account (%s)</string>
+    <!-- Fork Pilou (step 4): Seerr (Jellyseerr, Overseerr: requests for films and series); Seerr, Sonarr, Radarr are names -->
+    <string name="sec_seerr">Seerr</string>
+    <string name="set_sr_server">Seerr server</string>
+    <string name="set_sr_server_help">The address of Jellyseerr or Overseerr, to request films and series</string>
+    <string name="set_sr_server_words">address url request jellyseerr overseerr</string>
+    <string name="set_sr_key">Seerr API key</string>
+    <string name="set_sr_key_help">In Seerr: Settings, General, API key. Kept on this TV only</string>
+    <string name="set_sr_key_words">api key token password</string>
+    <string name="set_sr_test">Test the Seerr connection</string>
+    <string name="set_sr_test_help">Checks the address and the API key</string>
+    <string name="set_sr_test_words">check test connection</string>
+    <!-- The API key is set (it is never shown) -->
+    <string name="sr_key_set">Saved</string>
+    <string name="sr_key_hint">API key</string>
+    <string name="sr_key_bad">That isn\'t an API key</string>
+    <string name="sr_key_cleared">Seerr API key removed</string>
+    <string name="sr_key_remove">Remove the key</string>
+    <string name="sr_url_example">For example http://seerr.local:5055</string>
+    <!-- %s: Seerr's version number -->
+    <string name="sr_server_found">Seerr found, version %s</string>
+    <string name="sr_server_cleared">Seerr server removed</string>
+    <string name="sr_testing">Testing the connection to Seerr…</string>
+    <!-- %s: the server's name and version -->
+    <string name="sr_connected">Connected: %s</string>
+    <string name="sr_not_set">Set Seerr\'s address and API key first</string>
+    <string name="sr_unreachable">Couldn\'t reach Seerr</string>
+    <string name="sr_not_seerr">No Seerr server answers at that address</string>
+    <string name="sr_err_key">Seerr refused the API key</string>
+    <string name="sr_err_failed">Seerr couldn\'t do it, try again later</string>
+    <string name="sr_err_already">Already requested</string>
+    <string name="sr_err_quota">Request limit reached in Seerr</string>
+    <string name="sr_err_permission">Seerr doesn\'t allow this request</string>
+    <!-- A title's page: badges for where the title stands in Seerr -->
+    <string name="sr_blocked">Blocked in Seerr</string>
+    <string name="sr_requested">Requested</string>
+    <string name="sr_processing">In progress</string>
+    <string name="sr_partial">Partly available</string>
+    <!-- A title's page: the button that asks Seerr for it -->
+    <string name="sr_request">Request</string>
+    <string name="sr_which_seasons">Which seasons?</string>
+    <string name="sr_all_seasons">All seasons</string>
+    <!-- %d: the season's number -->
+    <string name="sr_season_n">Season %d</string>
+    <string name="sr_which_server">Send to which server?</string>
+    <!-- After a server's name in that list -->
+    <string name="sr_default_mark">(default)</string>
+    <!-- %s: the server's name, as set in Seerr -->
+    <string name="sr_sent_to">Request sent to %s</string>
+    <!-- The phone page's Seerr card -->
+    <string name="ps_sr_intro">Your Seerr server (Jellyseerr or Overseerr), to request a film or a series from its page on the TV. The API key is in Seerr: Settings, General.</string>
+    <string name="ps_sr_url_label">Seerr address</string>
+    <string name="ps_sr_key_label">API key (never shown again)</string>
+    <string name="ps_sr_save">Save and test</string>
+    <string name="ps_f_sr_url">Seerr server</string>
+    <string name="ps_f_sr_key">Seerr API key</string>
 </resources>

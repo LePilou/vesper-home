@@ -103,6 +103,11 @@ final class DetailsSheet {
     private final ImageView logoView;
     private final LinearLayout playBtn, trailerBtn, saveBtn, closeBtn;
     private final LinearLayout wholphinBtn; // fork Pilou: the title's page in Wholphin, when it is in the Jellyfin library
+    /** Fork Pilou (step 4): Seerr's word on the title (requested, processing…), its Request button, and what Seerr said. */
+    private final TextView srBadge;
+    private final LinearLayout requestBtn;
+    private Seerr.Info currentSr;
+    private boolean srBusy;
 
     // Person view widgets
     private final LinearLayout personPage;
@@ -226,6 +231,15 @@ final class DetailsSheet {
         jfBadge.setFocusable(false);
         jfBadge.setVisibility(View.GONE);
         eyeRow.addView(jfBadge, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
+        // fork Pilou (step 4): Seerr's badge, the same shape in plain white; never focused
+        srBadge = V.caps(a, "", 8.5f, V.TEXT);
+        srBadge.setPadding(V.dp(8), V.dp(2), V.dp(8), V.dp(2));
+        GradientDrawable srBg = V.shape(0x2EFFFFFF, 10, 0);
+        srBg.setStroke(Math.max(1, V.dp(0.8f)), 0x99FFFFFF);
+        srBadge.setBackground(srBg);
+        srBadge.setFocusable(false);
+        srBadge.setVisibility(View.GONE);
+        eyeRow.addView(srBadge, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
         info.addView(eyeRow);
 
         logoView = V.image(a, ImageView.ScaleType.FIT_START);
@@ -311,6 +325,13 @@ final class DetailsSheet {
         });
         wholphinBtn.setVisibility(View.GONE);
         actionsRow.addView(wholphinBtn, lp(U.WRAP, V.dp(34), 10, 0, 0, 0));
+
+        // fork Pilou (step 4): "Request" in Seerr, shown only for a title that isn't there nor asked for yet
+        requestBtn = pill(false, -1, Tr.s(R.string.sr_request), null, v -> {
+            if (current != null && current.item != null) startRequest(current.item);
+        });
+        requestBtn.setVisibility(View.GONE);
+        actionsRow.addView(requestBtn, lp(U.WRAP, V.dp(34), 10, 0, 0, 0));
 
         trailerBtn = pill(false, Icon.PLAY, Tr.s(R.string.ds_trailer), null, v -> {
             if (!TextUtils.isEmpty(currentTrailer)) Streaming.openTrailer(act, currentTrailer);
@@ -793,6 +814,10 @@ final class DetailsSheet {
         jfBadge.setVisibility(View.GONE); // fork Pilou
         wholphinBtn.setVisibility(View.GONE); // fork Pilou
         currentInJf = false;
+        srBadge.setVisibility(View.GONE); // fork Pilou (step 4)
+        requestBtn.setVisibility(View.GONE);
+        currentSr = null;
+        srBusy = false;
         if (closeBtnText != null) closeBtnText.setText(backLabel());
 
         int tLen = it.title == null ? 0 : it.title.length();
@@ -863,6 +888,8 @@ final class DetailsSheet {
                 });
                 return;
             }
+            // fork Pilou (step 4): Seerr's word on the title, on its own worker (it never holds the details back)
+            if (Seerr.configured(app)) loadSeerr(it, token);
             // fork Pilou: on the Jellyfin server? Then a badge, and Open says Play (no badge when anything fails)
             if (Jellyfin.signedIn(app)) {
                 Jellyfin.ensureLoaded(app);
@@ -973,6 +1000,105 @@ final class DetailsSheet {
         jfBadge.setVisibility(View.VISIBLE);
         wholphinBtn.setVisibility(View.VISIBLE);
         if (!Nuvio.Resume.useOwnLink(it.watchNext, it.positionMs, it.intentUri)) playBtnText.setText(Tr.s(R.string.ds_play));
+    }
+
+    // ---------------------------------------------------------------- fork Pilou (step 4): Seerr
+
+    private void loadSeerr(final Nuvio.Item it, final int token) {
+        final Context app = act.getApplicationContext();
+        final boolean series = Seerr.isSeries(it.type);
+        U.IO.execute(() -> {
+            final Seerr.Info info = Seerr.media(app, series, it.tmdbId);
+            if (info != null && info.canRequest()) {
+                try {
+                    Seerr.servers(app, series); // ready for Request
+                } catch (Seerr.Failure ignored) {
+                    // asked again on Request, which says what's wrong
+                }
+            }
+            U.MAIN.post(() -> {
+                if (token == loadToken && open && current != null && current.item == it) showSeerr(info);
+            });
+        });
+    }
+
+    /** Seerr's badge and the Request button, for what Seerr said (null: nothing, no badge, no button). */
+    private void showSeerr(Seerr.Info info) {
+        currentSr = info;
+        int text = info == null ? 0 : Seerr.badge(info.status);
+        if (text != 0) srBadge.setText(Seerr.text(text));
+        srBadge.setVisibility(text != 0 ? View.VISIBLE : View.GONE);
+        boolean can = info != null && info.canRequest();
+        if (!can && requestBtn.hasFocus()) playBtn.requestFocus();
+        requestBtn.setVisibility(can ? View.VISIBLE : View.GONE);
+    }
+
+    /** Request: which seasons (a series with more than one left), then which server (when Seerr has more than one). */
+    private void startRequest(final Nuvio.Item it) {
+        final Seerr.Info info = currentSr;
+        if (info == null || !info.canRequest() || srBusy) return;
+        if (!Seerr.askSeasons(info)) {
+            chooseServer(it, Seerr.seasonsFor(info.requestable, 0));
+            return;
+        }
+        String[] opts = new String[info.requestable.size() + 1];
+        opts[0] = Tr.s(R.string.sr_all_seasons);
+        for (int i = 0; i < info.requestable.size(); i++) opts[i + 1] = Tr.s(R.string.sr_season_n, info.requestable.get(i));
+        playerMenu.show(Tr.s(R.string.sr_which_seasons), opts, which -> {
+            if (current != null && current.item == it) chooseServer(it, Seerr.seasonsFor(info.requestable, which));
+        });
+    }
+
+    private void chooseServer(final Nuvio.Item it, final List<Integer> seasons) {
+        final Context app = act.getApplicationContext();
+        final boolean series = Seerr.isSeries(it.type);
+        srBusy = true;
+        U.IO.execute(() -> {
+            List<Seerr.Server> list = null;
+            String err = null;
+            try {
+                list = Seerr.servers(app, series);
+            } catch (Seerr.Failure f) {
+                err = f.getMessage();
+            }
+            final List<Seerr.Server> servers = list;
+            final String failed = err;
+            U.MAIN.post(() -> {
+                srBusy = false;
+                if (!open || current == null || current.item != it) return;
+                if (failed != null) { say(failed); return; }
+                if (servers.size() <= 1) {
+                    sendRequest(it, seasons, servers.isEmpty() ? null : servers.get(0));
+                    return;
+                }
+                String[] opts = new String[servers.size()];
+                String mark = Tr.s(R.string.sr_default_mark);
+                for (int i = 0; i < opts.length; i++) opts[i] = Seerr.label(servers.get(i), mark);
+                playerMenu.show(Tr.s(R.string.sr_which_server), opts, which -> {
+                    if (current != null && current.item == it) sendRequest(it, seasons, servers.get(which));
+                });
+            });
+        });
+    }
+
+    private void sendRequest(final Nuvio.Item it, final List<Integer> seasons, final Seerr.Server server) {
+        final Context app = act.getApplicationContext();
+        final boolean series = Seerr.isSeries(it.type);
+        srBusy = true;
+        U.IO.execute(() -> {
+            final int outcome = Seerr.request(app, series, it.tmdbId, seasons, server);
+            final Seerr.Info after = Seerr.media(app, series, it.tmdbId);
+            U.MAIN.post(() -> {
+                srBusy = false;
+                if (outcome == 0) say(Tr.s(R.string.sr_sent_to, server == null ? "Seerr" : server.name));
+                else say(Seerr.text(outcome));
+                if (open && current != null && current.item == it && after != null) showSeerr(after);
+            });
+        });
+    }
+
+    private void say(String text) {
+        android.widget.Toast.makeText(act, text, android.widget.Toast.LENGTH_LONG).show();
     }
 
     private void showPlayerChooser(final Nuvio.Item it) {

@@ -249,6 +249,13 @@ final class SettingsIndex {
             R.string.set_jf_account_help, R.string.set_jf_account_words);
     static final Def JF_LIBRARY = def("sources.jf_library", "sources", R.string.set_jf_library,
             R.string.set_jf_library_help, R.string.set_jf_library_words);
+    // fork Pilou (step 4): Seerr (requests for films and series)
+    static final Def SR_SERVER = def("sources.sr_server", "sources", R.string.set_sr_server,
+            R.string.set_sr_server_help, R.string.set_sr_server_words);
+    static final Def SR_KEY = def("sources.sr_key", "sources", R.string.set_sr_key,
+            R.string.set_sr_key_help, R.string.set_sr_key_words);
+    static final Def SR_TEST = def("sources.sr_test", "sources", R.string.set_sr_test,
+            R.string.set_sr_test_help, R.string.set_sr_test_words);
     static final Def FILL = def("sources.fill", "sources", R.string.set_sources_fill,
             R.string.set_sources_fill_help, R.string.set_sources_fill_words);
     static final Def FILL_APPS = def("sources.fill_apps", "sources", R.string.set_sources_fill_apps,

@@ -624,6 +624,41 @@ final class PhoneSetup {
             }
         }
         if (jfSignedIn) U.IO.execute(() -> Jellyfin.refresh(app));
+        // fork Pilou (step 4): Seerr's address and API key. A new key is tested first, then kept; it is never sent back
+        // to the page (an empty field keeps the saved one)
+        if (o.has("sr_url")) {
+            String url = Seerr.normalizeUrl(o.optString("sr_url", ""));
+            String key = Seerr.normalizeKey(o.optString("sr_key", ""));
+            if (url == null) {
+                errors.add(Tr.s(R.string.jf_url_bad));
+            } else if (key == null) {
+                errors.add(Tr.s(R.string.sr_key_bad));
+            } else if (url.isEmpty()) {
+                if (!Seerr.url(app).isEmpty()) {
+                    Seerr.saveUrl(app, "");
+                    cleared.add(Tr.s(R.string.ps_f_sr_url));
+                }
+            } else {
+                try {
+                    if (!url.equals(Seerr.url(app))) {
+                        Seerr.checkServer(url);
+                        Seerr.saveUrl(app, url);
+                        updated.add(Tr.s(R.string.ps_f_sr_url));
+                    }
+                    String use = key.isEmpty() ? prefs.getString(Seerr.P_KEY, "") : key;
+                    if (!use.isEmpty()) {
+                        String who = Seerr.test(url, use);
+                        if (!key.isEmpty() && !key.equals(prefs.getString(Seerr.P_KEY, ""))) {
+                            Seerr.saveKey(app, key);
+                            updated.add(Tr.s(R.string.ps_f_sr_key));
+                        }
+                        notes.add(Tr.s(R.string.sentence, Tr.s(R.string.sr_connected, who)));
+                    }
+                } catch (Seerr.Failure f) {
+                    errors.add(f.getMessage());
+                }
+            }
+        }
         Weather.GeoMatch weatherPick = null;
         boolean clearWeatherCity = false;
         if (o.has("weather_city")) {
@@ -865,7 +900,8 @@ final class PhoneSetup {
         // Playlist and guide links often hold a login: never put them back into the page, only say they're saved.
         boolean plSet = Playlist.configured(app), guideSet = !Playlist.guideUrl(app).isEmpty();
         return page(token, tmdbHint, liveTv, nextId, weatherCity, plSet, guideSet, Playlist.label(app), addonListHtml(),
-                escHtml(Jellyfin.url(app)), Jellyfin.signedIn(app) ? Jellyfin.userName(app) : null);
+                escHtml(Jellyfin.url(app)), Jellyfin.signedIn(app) ? Jellyfin.userName(app) : null,
+                escHtml(Seerr.url(app)), Seerr.hasKey(app));
     }
 
     static final String TMDB_KEYS = "https://www.themoviedb.org/settings/api";
@@ -885,6 +921,12 @@ final class PhoneSetup {
     /** Fork Pilou: with the Jellyfin card ({@code jfUrl} comes escaped; {@code jfUser}: who's signed in, or null). */
     static String page(String token, String tmdbHint, String liveTv, String nextId, String weatherCity, boolean plSet,
             boolean guideSet, String plLabel, String addonsHtml, String jfUrl, String jfUser) {
+        return page(token, tmdbHint, liveTv, nextId, weatherCity, plSet, guideSet, plLabel, addonsHtml, jfUrl, jfUser, "", false);
+    }
+
+    /** Fork Pilou (step 4): with the Seerr card ({@code srUrl} comes escaped; the key itself never goes in the page). */
+    static String page(String token, String tmdbHint, String liveTv, String nextId, String weatherCity, boolean plSet,
+            boolean guideSet, String plLabel, String addonsHtml, String jfUrl, String jfUser, String srUrl, boolean srKeySet) {
         String plHint = plSet ? Tr.s(R.string.ps_replace) : Tr.s(R.string.ps_pl_example);
         String guideHint = guideSet ? Tr.s(R.string.ps_replace) : plSet ? Tr.s(R.string.ps_guide_example) : Tr.s(R.string.ps_guide_first);
         boolean advOpen = !liveTv.isEmpty() || !nextId.isEmpty() || plSet;
@@ -979,6 +1021,17 @@ final class PhoneSetup {
                 + "<input id=jfpass type=password autocomplete=off>"
                 + "<div style='margin-top:14px'><button id=jfbtn type=button onclick='saveJf()'>" + html(Tr.s(R.string.ps_jf_save)) + "</button></div>"
                 + "<div id=jfmsg class=msg></div></div>"
+                // fork Pilou (step 4): Seerr
+                + "<div class=card><h2>" + html(Tr.s(R.string.sec_seerr)) + "</h2>"
+                + "<p class=sub style='margin-bottom:10px'>" + html(Tr.s(R.string.ps_sr_intro)) + "</p>"
+                + "<label style='margin-top:0'>" + html(Tr.s(R.string.ps_sr_url_label)) + "</label>"
+                + "<input id=srurl type=text autocomplete=off autocapitalize=none autocorrect=off spellcheck=false value='" + srUrl
+                + "' placeholder='" + html(Tr.s(R.string.sr_url_example)) + "'>"
+                + "<label>" + html(Tr.s(R.string.ps_sr_key_label))
+                + "<span id=srb class=ok" + (srKeySet ? "" : " style='display:none'") + ">" + escHtml(saved) + "</span></label>"
+                + "<input id=srkey type=password autocomplete=off autocapitalize=none autocorrect=off spellcheck=false>"
+                + "<div style='margin-top:14px'><button id=srbtn type=button onclick='saveSr()'>" + html(Tr.s(R.string.ps_sr_save)) + "</button></div>"
+                + "<div id=srmsg class=msg></div></div>"
                 + "<div class=card><h2>" + html(Tr.s(R.string.set_sources_addons)) + "</h2>"
                 + "<p class=sub style='margin-bottom:10px'>" + html(Tr.s(R.string.ps_addons_p1, MARK1, MARK2), bold("manifest.json"), bold("Copy link"))
                 + " " + html(Tr.s(R.string.ps_addons_p2))
@@ -1074,6 +1127,16 @@ final class PhoneSetup {
                 + "try{const r=await fetch(B+'/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});"
                 + "const d=await r.json();if(!r.ok){m.className='msg err';m.textContent=d.error||T.failed;return;}"
                 + "if(d.partial){m.className='msg warn';m.textContent=d.warn;return;}"
+                + "m.textContent=d.note||T.savedDone;}catch(e){m.className='msg err';m.textContent=T.noTv;}"
+                + "finally{btn.disabled=false;btn.style.opacity='';}}"
+                + "async function saveSr(){const m=document.getElementById('srmsg'),btn=document.getElementById('srbtn');"
+                + "if(btn.disabled)return;btn.disabled=true;btn.style.opacity='.6';m.className='msg';m.textContent=T.saving;"
+                + "const body={sr_url:srurl.value,sr_key:srkey.value};"
+                + "try{const r=await fetch(B+'/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});"
+                + "const d=await r.json();if(!r.ok){m.className='msg err';m.textContent=d.error||T.failed;return;}"
+                + "const had=srkey.value;srkey.value='';"
+                + "if(d.partial){m.className='msg warn';m.textContent=d.warn;return;}"
+                + "if(had)document.getElementById('srb').style.display='';"
                 + "m.textContent=d.note||T.savedDone;}catch(e){m.className='msg err';m.textContent=T.noTv;}"
                 + "finally{btn.disabled=false;btn.style.opacity='';}}"
                 + "async function loadApps(){"

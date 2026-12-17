@@ -32,7 +32,8 @@ final class Backup {
             Playlist.P_GUIDE,
             Addons.P_LIST, // Stremio add-on links often hold an API key or a password in their config
             // fork Pilou: the Jellyfin session travels whole, or not at all (the address is a plain setting)
-            Jellyfin.P_TOKEN, Jellyfin.P_USER_ID, Jellyfin.P_USER, Jellyfin.P_SERVER_ID
+            Jellyfin.P_TOKEN, Jellyfin.P_USER_ID, Jellyfin.P_USER, Jellyfin.P_SERVER_ID,
+            Seerr.P_KEY // fork Pilou (step 4): Seerr's API key (its address is a plain setting)
     ));
 
     private static final Set<String> TRANSIENT_KEYS = new HashSet<>(Arrays.asList(
@@ -143,6 +144,7 @@ final class Backup {
                 // fork Pilou: Jellyfin
                 case Jellyfin.P_URL: case Jellyfin.P_TOKEN: case Jellyfin.P_USER_ID: case Jellyfin.P_USER:
                 case Jellyfin.P_SERVER_ID: case Jellyfin.P_DEVICE: return "s";
+                case Seerr.P_URL: case Seerr.P_KEY: return "s"; // fork Pilou (step 4)
             }
             if (key.startsWith("hide_") || key.startsWith("pin_") || key.startsWith("svc_hide_") || key.startsWith("svc_pin_")) return "b";
             if (key.startsWith("cat_") || key.startsWith("guide_cat_") || key.startsWith("guide_lang_")) return "s";

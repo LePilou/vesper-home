@@ -1633,6 +1633,7 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.HIDDEN_FY, () -> Tr.n(R.plurals.hidden_count, ForYou.hiddenCount(this)), this::unhideAllForYou);
         buildNuvioStatus();
         buildJellyfin(); // fork Pilou
+        buildSeerr(); // fork Pilou (step 4)
         section(Tr.s(R.string.sec_addons));
         // the same links Stremio and Nuvio use, read by Vesper itself: no Stremio app needed, so they aren't called
         // "Stremio add-ons" on screen
@@ -3555,6 +3556,110 @@ public class SettingsActivity extends Activity {
                 say(n < 0 ? Tr.s(R.string.jf_refresh_failed) : Tr.n(R.plurals.jf_titles, n), Toast.LENGTH_SHORT);
                 jellyfinChanged();
             });
+        });
+    }
+
+    // ------------------------------------------------------------------ fork Pilou (step 4): Seerr
+
+    private void buildSeerr() {
+        section(Tr.s(R.string.sec_seerr));
+        action(SettingsIndex.SR_SERVER, () -> {
+            String u = Seerr.url(this);
+            return u.isEmpty() ? Tr.s(R.string.value_not_set) : u;
+        }, this::editSeerrServer);
+        // the key itself is never shown: only whether there is one
+        action(SettingsIndex.SR_KEY, () -> Seerr.hasKey(this) ? Tr.s(R.string.sr_key_set) : Tr.s(R.string.value_not_set),
+                this::editSeerrKey);
+        action(SettingsIndex.SR_TEST, () -> "", this::testSeerr);
+    }
+
+    private void editSeerrServer() {
+        final EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        input.setHint(Tr.s(R.string.sr_url_example));
+        input.setText(Seerr.url(this));
+        input.setSelection(input.getText().length());
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(SettingsIndex.SR_SERVER.title())
+                .setMessage(SettingsIndex.SR_SERVER.help())
+                .setView(input)
+                .setPositiveButton(Tr.s(R.string.save), (d, w) -> {
+                    final String url = Seerr.normalizeUrl(input.getText().toString());
+                    if (url == null) { say(Tr.s(R.string.jf_url_bad), Toast.LENGTH_LONG); return; }
+                    if (url.isEmpty()) {
+                        if (!Seerr.url(this).isEmpty()) {
+                            Seerr.saveUrl(this, "");
+                            say(Tr.s(R.string.sr_server_cleared), Toast.LENGTH_SHORT);
+                        }
+                        jellyfinChanged();
+                        return;
+                    }
+                    final Context app = getApplicationContext();
+                    U.IO.execute(() -> {
+                        String version = null, err = null;
+                        try {
+                            version = Seerr.checkServer(url);
+                        } catch (Seerr.Failure f) {
+                            err = f.getMessage();
+                        }
+                        final String found = version, failed = err;
+                        U.MAIN.post(() -> {
+                            if (failed != null) { say(failed, Toast.LENGTH_LONG); return; }
+                            Seerr.saveUrl(app, url);
+                            say(Tr.s(R.string.sr_server_found, found), Toast.LENGTH_SHORT);
+                            jellyfinChanged();
+                            if (!isFinishing() && !isDestroyed() && !Seerr.hasKey(this)) editSeerrKey();
+                        });
+                    });
+                })
+                .setNegativeButton(Tr.s(R.string.cancel), null)
+                .show();
+    }
+
+    /** The API key: typed in, never shown back; saving tests it at once. */
+    private void editSeerrKey() {
+        final EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        input.setHint(Tr.s(R.string.sr_key_hint));
+        AlertDialog.Builder b = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(SettingsIndex.SR_KEY.title())
+                .setMessage(SettingsIndex.SR_KEY.help())
+                .setView(input)
+                .setPositiveButton(Tr.s(R.string.save), (d, w) -> {
+                    String key = Seerr.normalizeKey(input.getText().toString());
+                    input.setText("");
+                    if (key == null) { say(Tr.s(R.string.sr_key_bad), Toast.LENGTH_LONG); return; }
+                    if (key.isEmpty()) return;
+                    Seerr.saveKey(this, key);
+                    jellyfinChanged();
+                    if (!Seerr.url(this).isEmpty()) testSeerr();
+                })
+                .setNegativeButton(Tr.s(R.string.cancel), null);
+        if (Seerr.hasKey(this)) {
+            b.setNeutralButton(Tr.s(R.string.sr_key_remove), (d, w) -> {
+                Seerr.saveKey(this, "");
+                say(Tr.s(R.string.sr_key_cleared), Toast.LENGTH_SHORT);
+                jellyfinChanged();
+            });
+        }
+        b.show();
+    }
+
+    private void testSeerr() {
+        if (!Seerr.configured(this)) { say(Tr.s(R.string.sr_not_set), Toast.LENGTH_LONG); return; }
+        say(Tr.s(R.string.sr_testing), Toast.LENGTH_SHORT);
+        final String url = Seerr.url(this), key = U.prefs(this).getString(Seerr.P_KEY, "");
+        U.IO.execute(() -> {
+            String ok = null, err = null;
+            try {
+                ok = Seerr.test(url, key);
+            } catch (Seerr.Failure f) {
+                err = f.getMessage();
+            }
+            final String done = ok, failed = err;
+            U.MAIN.post(() -> say(failed != null ? failed : Tr.s(R.string.sr_connected, done), Toast.LENGTH_LONG));
         });
     }
 

@@ -159,6 +159,7 @@ public final class RefreshRegression {
         v161Checks();
         v170Checks();
         jellyfinChecks(); // fork Pilou
+        seerrChecks(); // fork Pilou (step 4)
         System.out.println("PASS: " + checks + " refresh regression checks");
     }
 
@@ -276,6 +277,107 @@ public final class RefreshRegression {
         truth(withJf.contains("<input id=jfpass type=password"), "the password field hides what's typed");
         truth(!PhoneSetup.page("t0k", "", "", "", "", false, false, "", "").contains("Signed in as"), "nobody signed in: no mark");
         jellyfinRowChecks(idx, seriesId, movieId);
+    }
+
+    /**
+     * Fork Pilou (1.7.2-pilou.6): the Seerr client's plain parts, with made-up answers shaped like Seerr's API
+     * (/movie/{id}, /tv/{id}, /service/sonarr, /request): statuses, seasons left, servers, the request's body.
+     */
+    private static void seerrChecks() throws Exception {
+        // addresses and keys
+        equal("http://seerr.local:5055", Seerr.normalizeUrl("seerr.local:5055/"), "no scheme: http");
+        equal("https://req.example.org", Seerr.normalizeUrl("https://req.example.org/api/v1/"), "a pasted /api/v1 goes");
+        equal("", Seerr.normalizeUrl(" "), "a blank address stays blank");
+        equal(null, Seerr.normalizeUrl("my seerr"), "spaces aren't an address");
+        equal("MTcwMDAwMDAwMDAwMGFiY2RlZi0xMjM0LTU2Nzg=", Seerr.normalizeKey("  MTcwMDAwMDAwMDAwMGFiY2RlZi0xMjM0LTU2Nzg=\n"), "a key, trimmed");
+        equal("", Seerr.normalizeKey(""), "no key");
+        equal(null, Seerr.normalizeKey("short"), "too short for a key");
+        equal(null, Seerr.normalizeKey("abc def ghi jkl mno pqr"), "spaces aren't a key");
+
+        // a film: where it stands, and whether Request is offered
+        Seerr.Info m = Seerr.readMedia("{\"id\":11,\"title\":\"Film A\"}", false);
+        equal(Seerr.NONE + " true", m.status + " " + m.canRequest(), "a film Seerr never saw: Request");
+        equal(0, Seerr.badge(m.status), "and no badge");
+        m = Seerr.readMedia("{\"id\":11,\"mediaInfo\":{\"status\":2,\"status4k\":1,\"requests\":[{\"status\":1,\"is4k\":false}]}}", false);
+        equal(R.string.sr_requested + " false", Seerr.badge(m.status) + " " + m.canRequest(), "a requested film: Requested, no Request");
+        m = Seerr.readMedia("{\"id\":11,\"mediaInfo\":{\"status\":3}}", false);
+        equal(R.string.sr_processing + " false", Seerr.badge(m.status) + " " + m.canRequest(), "being fetched: In progress");
+        m = Seerr.readMedia("{\"id\":11,\"mediaInfo\":{\"status\":5}}", false);
+        equal("0 false", Seerr.badge(m.status) + " " + m.canRequest(), "available: nothing more (Jellyfin's badge and Play say so)");
+        m = Seerr.readMedia("{\"id\":11,\"mediaInfo\":{\"status\":7}}", false);
+        truth(m.canRequest(), "deleted: can be requested again");
+        m = Seerr.readMedia("{\"id\":11,\"mediaInfo\":{\"status\":6}}", false);
+        equal(R.string.sr_blocked + " false", Seerr.badge(m.status) + " " + m.canRequest(), "blocklisted: said, never requested");
+        equal(null, Seerr.readMedia("<html>", false), "not JSON");
+        equal(null, Seerr.readMedia("{\"message\":\"Not found\"}", false), "an error isn't a title");
+
+        // a series: the seasons left (no specials, none without episodes, none there or asked for)
+        String tv = "{\"id\":22,\"name\":\"Series B\",\"seasons\":["
+                + "{\"seasonNumber\":0,\"episodeCount\":3},{\"seasonNumber\":1,\"episodeCount\":10},{\"seasonNumber\":2,\"episodeCount\":10},"
+                + "{\"seasonNumber\":3,\"episodeCount\":8},{\"seasonNumber\":4,\"episodeCount\":8},{\"seasonNumber\":5,\"episodeCount\":0}],"
+                + "\"mediaInfo\":{\"status\":4,\"seasons\":[{\"seasonNumber\":1,\"status\":5},{\"seasonNumber\":3,\"status\":1}],"
+                + "\"requests\":[{\"status\":2,\"is4k\":false,\"seasons\":[{\"seasonNumber\":2,\"status\":2}]},"
+                + "{\"status\":3,\"is4k\":false,\"seasons\":[{\"seasonNumber\":3,\"status\":3}]},"
+                + "{\"status\":1,\"is4k\":true,\"seasons\":[{\"seasonNumber\":4,\"status\":2}]}]}}";
+        Seerr.Info s = Seerr.readMedia(tv, true);
+        equal("[3, 4]", String.valueOf(s.requestable), "left: 3 (its request was declined) and 4 (asked only in 4K)");
+        equal(R.string.sr_partial + " true", Seerr.badge(s.status) + " " + s.canRequest(), "partly available, and Request for the rest");
+        truth(Seerr.askSeasons(s), "two seasons left: the seasons question");
+        equal("[3, 4]", String.valueOf(Seerr.seasonsFor(s.requestable, 0)), "All seasons: those left");
+        equal("[4]", String.valueOf(Seerr.seasonsFor(s.requestable, 2)), "one season");
+        Seerr.Info one = Seerr.readMedia("{\"id\":22,\"seasons\":[{\"seasonNumber\":1,\"episodeCount\":6}]}", true);
+        truth(!Seerr.askSeasons(one) && one.canRequest(), "one season: no question");
+        Seerr.Info all = Seerr.readMedia("{\"id\":22,\"seasons\":[{\"seasonNumber\":1,\"episodeCount\":6}],"
+                + "\"mediaInfo\":{\"status\":2,\"requests\":[{\"status\":1,\"seasons\":[{\"seasonNumber\":1}]}]}}", true);
+        equal(R.string.sr_requested + " false", Seerr.badge(all.status) + " " + all.canRequest(), "every season asked for: Requested, no Request");
+        Seerr.Info there = Seerr.readMedia("{\"id\":22,\"seasons\":[{\"seasonNumber\":1,\"episodeCount\":6},{\"seasonNumber\":2,\"episodeCount\":6}],"
+                + "\"mediaInfo\":{\"status\":5}}", true);
+        truth(!there.canRequest(), "an available series: nothing more");
+
+        // servers: not 4K first, the default at their head; then 4K
+        String sonarr = "[{\"id\":0,\"name\":\"Séries\",\"is4k\":false,\"isDefault\":false,\"activeProfileId\":4},"
+                + "{\"id\":1,\"name\":\"Animation\",\"is4k\":false,\"isDefault\":true,\"activeAnimeProfileId\":7},"
+                + "{\"id\":2,\"name\":\"UHD\",\"is4k\":true,\"isDefault\":true},{\"name\":\"no id\"},{\"id\":3,\"name\":\"\",\"is4k\":false}]";
+        java.util.List<Seerr.Server> sv = Seerr.readServers(sonarr);
+        StringBuilder order = new StringBuilder();
+        for (Seerr.Server x : sv) order.append(Seerr.label(x, "(default)")).append(" | ");
+        equal("Animation (default) | Séries | #3 | UHD · 4K (default) | ", order.toString(), "the servers, in the order offered");
+        equal(null, Seerr.readServers("{\"error\":1}"), "not a list");
+        equal(0, Seerr.readServers("[]").size(), "no server");
+
+        // the request's body: only the server; its profile and folder are Seerr's (anime ones for an anime title)
+        equal("{\"mediaType\":\"movie\",\"mediaId\":11,\"is4k\":false}", Seerr.requestBody(false, 11, null, null), "a film, the default server");
+        equal("{\"mediaType\":\"tv\",\"mediaId\":22,\"seasons\":[3,4],\"is4k\":false,\"serverId\":1}",
+                Seerr.requestBody(true, 22, java.util.Arrays.asList(3, 4), sv.get(0)), "a series, two seasons, the Animation server");
+        equal("{\"mediaType\":\"tv\",\"mediaId\":22,\"seasons\":[4],\"is4k\":true,\"serverId\":2}",
+                Seerr.requestBody(true, 22, java.util.Collections.singletonList(4), sv.get(3)), "a 4K server: is4k");
+        truth(!Seerr.requestBody(true, 22, java.util.Arrays.asList(1), sv.get(0)).contains("profileId")
+                && !Seerr.requestBody(true, 22, java.util.Arrays.asList(1), sv.get(0)).contains("rootFolder"), "no profile nor folder sent");
+
+        // answers to a request
+        equal(0, Seerr.requestOutcome(201, "{}"), "201: sent");
+        equal(R.string.sr_err_already, Seerr.requestOutcome(409, "{\"message\":\"Request for this media already exists.\"}"), "409: already");
+        equal(R.string.sr_err_already, Seerr.requestOutcome(202, "{\"message\":\"No seasons available to request\"}"), "202: nothing left");
+        equal(R.string.sr_err_quota, Seerr.requestOutcome(403, "{\"message\":\"Movie Quota exceeded.\"}"), "403: quota");
+        equal(R.string.sr_blocked, Seerr.requestOutcome(403, "{\"message\":\"This media is blocklisted.\"}"), "403: blocked");
+        equal(R.string.sr_err_permission, Seerr.requestOutcome(403, "{\"message\":\"You do not have permission\"}"), "403: permission");
+        equal(R.string.sr_err_key, Seerr.requestOutcome(401, ""), "401: the key");
+        equal(R.string.sr_err_failed, Seerr.requestOutcome(500, ""), "500: failed");
+        equal("2.7.3", Seerr.readVersion("{\"version\":\"2.7.3\",\"commitTag\":\"x\"}"), "Seerr's version");
+        equal(null, Seerr.readVersion("{\"ServerName\":\"Home\"}"), "another server isn't Seerr");
+        equal("Jellyseerr", Seerr.readTitle("{\"applicationTitle\":\"Jellyseerr\"}"), "its name");
+
+        // the key: a secret in backups, never logged, never in an address nor in the phone page
+        truth(!Backup.Policy.isSecretKey(Seerr.P_URL) && Backup.Policy.shouldExportSharedKey(Seerr.P_URL, false), "the address is backed up");
+        truth(Backup.Policy.isSecretKey(Seerr.P_KEY) && !Backup.Policy.shouldExportSharedKey(Seerr.P_KEY, false), "the key only with the secrets");
+        equal("s", Backup.Policy.expectedType(Seerr.P_KEY), "the key is a text");
+        equal("s", Backup.Policy.expectedType(Seerr.P_URL), "the address is a text");
+        String src = readSource("Seerr.java").replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\n]*", "");
+        truth(!src.contains("Log.") && !src.contains("System.out"), "Seerr logs nothing");
+        truth(!src.toLowerCase(java.util.Locale.ROOT).contains("apikey="), "the key never goes in an address");
+        String withSr = PhoneSetup.page("t0k", "", "", "", "", false, false, "", "", "", null, "http://seerr.local:5055", true);
+        truth(withSr.contains("value='http://seerr.local:5055'") && withSr.contains("<input id=srkey type=password"), "the phone page: the address, a hidden key field");
+        truth(!withSr.contains("id=srkey type=password autocomplete=off autocapitalize=none autocorrect=off spellcheck=false value="), "the key never put back");
     }
 
     /** Fork Pilou (step 3): Home's Jellyfin rows, from made-up answers of /Shows/NextUp and /Items/Latest. */

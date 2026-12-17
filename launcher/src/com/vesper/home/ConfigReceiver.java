@@ -59,6 +59,15 @@ public class ConfigReceiver extends BroadcastReceiver {
                 Log.w(TAG, "Ignored invalid jellyfin_url");
             }
         }
+        String sr = intent.getStringExtra("seerr_url"); // fork Pilou (step 4): Seerr's address (its API key: on the TV)
+        if (sr != null) {
+            String norm = Seerr.normalizeUrl(sr);
+            if (norm != null) {
+                Seerr.saveUrl(context, norm);
+            } else {
+                Log.w(TAG, "Ignored invalid seerr_url");
+            }
+        }
         String nm = intent.getStringExtra("name");
         if (nm != null) {
             ed.putString(U.P_NAME, nm.trim());
