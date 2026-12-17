@@ -165,6 +165,15 @@ final class Nuvio {
             return intentUri != null && !intentUri.isEmpty() && (watchNext || positionMs > 0);
         }
 
+        /**
+         * Fork Pilou: last_engagement_time_utc_millis in milliseconds. Wholphin (1.1.2, TvProviderWorker) writes it in
+         * SECONDS: read as milliseconds, its titles look 50 years old and Continue watching drops them (90 days, see
+         * HomeActivity.tidyContinue). A value under 1e11 (March 1973 in ms, year 5138 in s) is taken as seconds. Pure.
+         */
+        static long engagedMs(long v) {
+            return v > 0 && v < 100_000_000_000L ? v * 1000L : v;
+        }
+
         static boolean mayUsePlayerLink(String pkg, boolean pkgIsNuvio, boolean pkgIsStremio) {
             return pkg == null || pkg.isEmpty() || pkgIsNuvio || pkgIsStremio;
         }
@@ -259,7 +268,7 @@ final class Nuvio {
                     final boolean mine = active.equals(it.pkg);
                     if (!mine && U.isNuvioPkg(it.pkg)) continue;
                     if (!mine && !mayFill(it.pkg, fillOff)) continue;
-                    it.engaged = getLong(cur, "last_engagement_time_utc_millis");
+                    it.engaged = Resume.engagedMs(getLong(cur, "last_engagement_time_utc_millis"));
                     if (mine) nuvioNext.add(it); else otherNext.add(it);
                 }
             }
@@ -311,7 +320,7 @@ final class Nuvio {
             if (cur != null) while (cur.moveToNext()) {
                 Item it = read(cur, true);
                 if (it == null || !U.isValidPackageName(it.pkg) || U.isNuvioPkg(it.pkg) || it.pkg.equals(c.getPackageName())) continue;
-                it.engaged = getLong(cur, "last_engagement_time_utc_millis");
+                it.engaged = Resume.engagedMs(getLong(cur, "last_engagement_time_utc_millis")); // fork Pilou: Wholphin writes seconds
                 rows.add(it);
             }
         } catch (Throwable t) {

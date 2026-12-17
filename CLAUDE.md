@@ -55,7 +55,7 @@ JAVA_HOME=/opt/android/jdk-21 ANDROID_HOME=/opt/android/sdk BUILD_TOOLS=37.0.0 .
 
 0. Préparer le fork : build sans `zip`, clé de signature, updater désactivé, version `-pilou`. *(fait)*
 1. Wholphin comme lecteur : correction des dates Watch Next de Wholphin (secondes), lancement par
-   recherche Wholphin, retrait de Nuvio/Stremio des lecteurs proposés.
+   recherche Wholphin, retrait de Nuvio/Stremio des lecteurs proposés. *(fait)*
 2. Client Jellyfin : connexion au serveur (saisie sur la TV), correspondance TMDB → itemId, lecture
    directe dans Wholphin (action `PLAYBACK` + `itemId`/`position`).
 3. « Continuer à regarder » et rangées depuis Jellyfin.

@@ -177,7 +177,7 @@
     <string name="set_sources_tmdb_key_help">Paste either TMDB\'s short 32-char API Key or long Read Access Token</string>
     <string name="set_sources_tmdb_key_words">token</string>
     <string name="set_sources_player">Player app</string>
-    <string name="set_sources_player_help">Default app for opening titles (Auto, any installed Nuvio fork, or Stremio)</string>
+    <string name="set_sources_player_help">Titles open in Wholphin (Jellyfin). OK opens Wholphin</string>
     <string name="set_sources_player_words">open with default play</string>
     <string name="set_sources_fill">Fill in from other apps</string>
     <string name="set_sources_fill_help">Add available titles from YouTube, Prime Video and other apps</string>
@@ -682,7 +682,7 @@
     <string name="pl_reloaded_now">Reloaded just now: %s</string>
     <string name="livetv_set_link">Set your Live TV add-on link first (see the setup guide)</string>
     <string name="nuvio_missing">Nuvio isn\'t installed</string>
-    <string name="page_sources_rail_help">Choose your Nuvio app and restore hidden apps or services</string>
+    <string name="page_sources_rail_help">See your player app and restore hidden apps or services</string>
     <!-- TMDB key, content language and region -->
     <string name="tmdb_add">Add a TMDB key</string>
     <string name="tmdb_choose_anyway">Choose anyway</string>
@@ -872,8 +872,8 @@
     <string name="hm_cw_hide">Hide from Continue watching</string>
     <string name="hm_cw_hidden">Hidden from Continue watching</string>
     <string name="hm_fy_fewer">Got it — fewer like this</string>
-    <!-- Streaming services; Nuvio is a name -->
-    <string name="hm_svc_label">Streaming on Nuvio</string>
+    <!-- Streaming services; Wholphin is a name (fork Pilou: the player) -->
+    <string name="hm_svc_label">Streaming on Wholphin</string>
     <string name="hm_svc_line">Top 10 movies · Popular series · New releases</string>
     <string name="hm_svc_pin">Pin to front</string>
     <string name="hm_svc_unpin">Unpin service</string>
@@ -1075,7 +1075,7 @@
     <string name="st_opening_in">Opening in %s…</string>
     <string name="st_no_trailer_app">No app on this TV can play YouTube trailers</string>
     <!-- Open was pressed on a title, but the TV has no player app -->
-    <string name="st_no_player">To play this, first install Nuvio or Stremio</string>
+    <string name="st_no_player">To play this, first install Wholphin</string>
     <!-- Phone setup: the page on the phone, and what the TV says about it (PhoneSetup), 1.7.0 -->
     <!-- The phone page's name, in the browser tab -->
     <string name="ps_page_title">Vesper Home Setup</string>

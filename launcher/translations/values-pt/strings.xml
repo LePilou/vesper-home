@@ -478,8 +478,8 @@
     <!-- en: Player app -->
     <string name="set_sources_player">Player</string>
 
-    <!-- en: Default app for opening titles (Auto, any installed Nuvio fork, or Stremio) -->
-    <string name="set_sources_player_help">App padrão para abrir títulos (Automático, qualquer fork do Nuvio instalado ou Stremio)</string>
+    <!-- en: Titles open in Wholphin (Jellyfin). OK opens Wholphin -->
+    <string name="set_sources_player_help">Os títulos abrem no Wholphin (Jellyfin). OK abre o Wholphin</string>
 
     <!-- en: open with default play -->
     <string name="set_sources_player_words">abrir com padrão reproduzir tocar player</string>
@@ -1846,8 +1846,8 @@
     <!-- en: Nuvio isn\'t installed -->
     <string name="nuvio_missing">O Nuvio não está instalado</string>
 
-    <!-- en: Choose your Nuvio app and restore hidden apps or services -->
-    <string name="page_sources_rail_help">Escolha seu app Nuvio e restaure apps ou serviços ocultos</string>
+    <!-- en: See your player app and restore hidden apps or services -->
+    <string name="page_sources_rail_help">Veja seu app de reprodução e restaure apps ou serviços ocultos</string>
 
     <!-- en: Add a TMDB key -->
     <string name="tmdb_add">Adicionar chave do TMDB</string>
@@ -2328,8 +2328,8 @@
     <!-- en: Got it — fewer like this -->
     <string name="hm_fy_fewer">Entendido — menos títulos assim</string>
 
-    <!-- en: Streaming on Nuvio -->
-    <string name="hm_svc_label">Streaming no Nuvio</string>
+    <!-- en: Streaming on Wholphin -->
+    <string name="hm_svc_label">Streaming no Wholphin</string>
 
     <!-- en: Top 10 movies · Popular series · New releases -->
     <string name="hm_svc_line">Top 10 filmes · Séries populares · Lançamentos</string>
@@ -2799,8 +2799,8 @@
     <!-- en: No app on this TV can play YouTube trailers -->
     <string name="st_no_trailer_app">Nenhum app nesta TV consegue reproduzir trailers do YouTube</string>
 
-    <!-- en: To play this, first install Nuvio or Stremio -->
-    <string name="st_no_player">Para reproduzir, instale primeiro o Nuvio ou o Stremio</string>
+    <!-- en: To play this, first install Wholphin -->
+    <string name="st_no_player">Para reproduzir, instale primeiro o Wholphin</string>
 
     <!-- en: Vesper Home Setup -->
     <string name="ps_page_title">Configuração do Vesper Home</string>

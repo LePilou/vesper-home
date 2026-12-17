@@ -4582,9 +4582,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void openService(String key) {
         Streaming.Service s = Streaming.find(key);
         if (!Streaming.canBrowse(this, s)) {
-            if (!Apps.launchPackage(this, U.nuvioPkg(this))) {
-                Toast.makeText(this, Tr.s(R.string.nuvio_missing), Toast.LENGTH_SHORT).show();
-            }
+            Streaming.openApp(this, U.playerPkg(this), null); // fork Pilou: the player (Wholphin), or says to install it
             return;
         }
         startActivity(new Intent(this, ServiceActivity.class).putExtra("service", key));

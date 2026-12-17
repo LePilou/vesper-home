@@ -3030,14 +3030,25 @@ public class SettingsActivity extends Activity {
         }
     }
 
+    /** Fork Pilou: the player is always Wholphin; the row names it, and OK opens it (or says to install it). */
     private String playerChoiceLabel() {
+        return U.playerLabel(this, U.playerPkg(this));
+    }
+
+    private void pickPlayerChoice() {
+        Streaming.openApp(this, U.playerPkg(this), null);
+    }
+
+    /** Upstream's label for its choice of player (Nuvio / Stremio), no longer used by the fork. */
+    private String upstreamPlayerChoiceLabel() {
         String p = prefs.getString(U.P_PLAYER_PKG, "");
         if (TextUtils.isEmpty(p)) p = prefs.getString(U.P_NUVIO_PKG, "");
         if (!TextUtils.isEmpty(p)) return U.playerLabel(this, p);
         return Tr.s(R.string.auto_value, U.playerLabel(this, U.playerPkg(this)));
     }
 
-    private void pickPlayerChoice() {
+    /** Upstream's choice of player (Auto, a Nuvio fork or Stremio), no longer used by the fork. */
+    private void upstreamPickPlayerChoice() {
         final List<String> installed = U.installedPlayerPkgs(this);
         final List<String> choices = new ArrayList<>();
         choices.add(""); // Auto

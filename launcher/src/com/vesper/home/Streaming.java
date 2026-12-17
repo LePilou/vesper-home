@@ -1889,9 +1889,9 @@ final class Streaming {
         }
     }
 
-    /** Nuvio, Stremio, or the app picked as the player: an app a title's page opens in. */
+    /** Wholphin, Nuvio, Stremio, or the app picked as the player: an app a title's page opens in. */
     private static boolean isPlayer(Context c, String pkg) {
-        return U.isNuvioPkg(pkg) || U.isStremioPkg(pkg) || (pkg != null && pkg.equals(U.playerPkg(c)));
+        return U.isWholphinPkg(pkg) || U.isNuvioPkg(pkg) || U.isStremioPkg(pkg) || (pkg != null && pkg.equals(U.playerPkg(c)));
     }
 
     /** Opens an app for {@code title}, or says why it didn't open. */
@@ -1920,6 +1920,7 @@ final class Streaming {
             return false;
         }
         Profiles.claimCwOnOpen(c, it);
+        if (U.isWholphinPkg(target)) return launchWholphin(c, it, target); // fork Pilou
         // Populate discovered Nuvio/Stremio sets on cold start if a saved custom fork package isn't a known prefix.
         if (!U.isNuvioPkg(target) && !U.isStremioPkg(target)) U.installedPlayerPkgs(c);
         if (U.isStremioPkg(target)) {
@@ -1974,6 +1975,22 @@ final class Streaming {
             return true;
         }
         return launchNuvio(c, it, target);
+    }
+
+    /**
+     * Fork Pilou: opens a title in Wholphin. Without a Jellyfin client yet, a TMDB page has no Jellyfin itemId, so
+     * Wholphin's search opens, filled in with the title (ACTION_SEARCH + "query"); else Wholphin itself.
+     * Its own MainActivity is named first (it takes the action whatever its intent filters), then the package.
+     */
+    private static boolean launchWholphin(Context c, Nuvio.Item it, String target) {
+        String q = it.title == null ? "" : it.title.trim();
+        if (!q.isEmpty()) {
+            Intent byName = new Intent(Intent.ACTION_SEARCH).setClassName(target, target + ".MainActivity")
+                    .putExtra(android.app.SearchManager.QUERY, q);
+            Intent byPkg = new Intent(Intent.ACTION_SEARCH).setPackage(target).putExtra(android.app.SearchManager.QUERY, q);
+            if (Apps.start(c, byName) || Apps.start(c, byPkg)) { Apps.noteLaunch(c, target); return true; }
+        }
+        return openApp(c, target, it.title);
     }
 
     /** Opens a title in a Nuvio app by its TMDB id, else its IMDb id; the app itself when neither link works. */

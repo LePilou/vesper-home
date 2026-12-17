@@ -1809,7 +1809,8 @@ public class GuideActivity extends Activity {
         menuItem("\u25b6  " + Tr.s(R.string.gd_watch_full), () -> watch(c));
         // the Nuvio link and languages are the free channels' (Vesper's own Live TV add-on)
         boolean free = !Playlist.CC.equals(c.cc) && !Addons.isTvCc(c.cc);
-        if (free) menuItem("\u25c6  " + Tr.s(R.string.open_in, "Nuvio"), () -> openInNuvio(c));
+        // fork Pilou: Nuvio is no longer offered (upstream: "Open in Nuvio" for the free channels)
+        // if (free) menuItem("\u25c6  " + Tr.s(R.string.open_in, "Nuvio"), () -> openInNuvio(c));
         menuItem("\u2630  " + Tr.s(R.string.gd_category), () -> { focusChips(); openDrop(chipCat); });
         if (free) menuItem("\u6587  " + Tr.s(R.string.gd_language), () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
         if (c.streams != null && c.streams.length() > 1)

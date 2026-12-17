@@ -119,6 +119,8 @@ final class U {
     static final String STREMIO = "com.stremio.one";
     static final String STREMIO_ALT = "com.stremio.android";
     static final String NUVIO = NUVIO_ARC;
+    /** Fork Pilou: Wholphin (Jellyfin client for Android TV) is the only player Home offers. */
+    static final String WHOLPHIN = "com.github.damontecres.wholphin";
     private static final String[] KNOWN_NUVIO = {NUVIO_ARC, NUVIO_STD, NUVIO_KE, NUVIO_ENHANCED, NUVIO_APP};
     private static final String[] KNOWN_STREMIO = {STREMIO, STREMIO_ALT};
 
@@ -280,12 +282,18 @@ final class U {
         return new ArrayList<>(found);
     }
 
-    /** All installed playback apps supported by "Open with…" (Nuvio forks + Stremio). */
+    /**
+     * All installed playback apps supported by "Open with…". Fork Pilou: Wholphin only (upstream: Nuvio forks +
+     * Stremio); Nuvio and Stremio are no longer offered as players. One player: the menus show no "Open with…".
+     */
     static List<String> installedPlayerPkgs(Context c) {
-        LinkedHashSet<String> all = new LinkedHashSet<>();
-        all.addAll(installedNuvioPkgs(c));
-        all.addAll(installedStremioPkgs(c));
-        return new ArrayList<>(all);
+        List<String> all = new ArrayList<>();
+        if (isInstalled(c.getPackageManager(), WHOLPHIN)) all.add(WHOLPHIN);
+        return all;
+    }
+
+    static boolean isWholphinPkg(String pkg) {
+        return WHOLPHIN.equals(pkg);
     }
 
     static boolean isStremioPkg(String pkg) {
@@ -293,8 +301,16 @@ final class U {
         return Forks.isStremio(pkg) || discoveredStremio.contains(pkg);
     }
 
-    /** Preferred playback app for "Open in …": respects user override, else first installed Nuvio or Stremio. */
+    /**
+     * Playback app for "Open in …". Fork Pilou: always Wholphin, whatever an older setting or a restored backup
+     * says (upstream: the user's choice, else the first installed Nuvio or Stremio; kept below, unused).
+     */
     static String playerPkg(Context c) {
+        return WHOLPHIN;
+    }
+
+    /** Upstream's choice of player (Nuvio / Stremio), no longer used by the fork. */
+    static String upstreamPlayerPkg(Context c) {
         String pref = prefs(c).getString(P_PLAYER_PKG, "");
         if (!TextUtils.isEmpty(pref) && isValidPackageName(pref)) return pref;
         String nuvioPref = prefs(c).getString(P_NUVIO_PKG, "");
@@ -308,6 +324,16 @@ final class U {
     }
 
     static String playerLabel(Context c, String pkg) {
+        if (isWholphinPkg(pkg)) { // its own label when installed, else its name
+            if (c != null) {
+                try {
+                    PackageManager pm = c.getPackageManager();
+                    CharSequence lab = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0));
+                    if (lab != null && lab.toString().trim().length() > 0) return lab.toString().trim();
+                } catch (Throwable ignored) {}
+            }
+            return "Wholphin";
+        }
         return nuvioLabel(c, pkg);
     }
 

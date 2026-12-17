@@ -2,6 +2,30 @@
 
 What changed in each release of **Vesper Home** (`com.vesper.home`).
 
+## v1.7.2-pilou.1 (fork de Pilou)
+
+*2026-12-17*
+
+**En bref :** Wholphin (client Jellyfin) remplace Nuvio et Stremio comme lecteur ; le fork se construit et se signe sur la machine de Pilou.
+
+### Changé
+
+- **Wholphin est le lecteur.** « Ouvrir dans Wholphin » ouvre la recherche de Wholphin, pré-remplie avec le titre (en attendant le client Jellyfin, une fiche TMDB n'a pas d'identifiant Jellyfin) ; sinon Wholphin lui-même. Si Wholphin n'est pas installé, un message le dit.
+- **Nuvio et Stremio ne sont plus proposés** : plus de choix du lecteur dans Réglages (la ligne affiche Wholphin et l'ouvre), plus de menu « Ouvrir avec… » vers eux, plus d'« Ouvrir dans Nuvio » dans le guide TV.
+- **Mises à jour officielles désactivées** : Vesper ne consulte plus GitHub et ne propose plus les versions de KC900/vesper-home (signées avec une autre clé) ; le réglage est masqué.
+- Version `1.7.2-pilou.1` (code de version 107021).
+
+### Corrigé
+
+- **Les titres en cours dans Wholphin apparaissent dans « Continuer à regarder ».** Wholphin enregistre la date du dernier visionnage en secondes au lieu de millisecondes : Vesper les prenait pour des titres de 1970 et les masquait (plus de 90 jours). Une date trop petite pour être en millisecondes est maintenant lue en secondes.
+
+### Build
+
+- `launcher/build.sh` n'a plus besoin de la commande `zip` (`launcher/zip_add.py`, python3).
+- Signature par défaut avec la clé de Pilou (`keystore/`, hors Git).
+
+---
+
 > [!TIP]
 > Every release replaces the APK in the permanent [`latest`](https://github.com/KC900/vesper-home/releases/tag/latest) release, so Downloader code **`4975548`** always installs the newest version. Your settings stay.
 

@@ -949,6 +949,8 @@ final class DetailsSheet {
             }
         }
         for (Apps.App app : Apps.load(act)) {
+            // fork Pilou: Nuvio and Stremio are no longer offered, not even as plain apps
+            if (U.isNuvioPkg(app.pkg) || U.isStremioPkg(app.pkg)) continue;
             if (Apps.WATCH.equals(app.category) && seen.add(app.pkg)) {
                 pkgs.add(app.pkg);
                 labels.add(app.label);

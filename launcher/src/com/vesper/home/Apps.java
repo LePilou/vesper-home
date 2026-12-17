@@ -325,7 +325,7 @@ final class Apps {
         List<App> out = new ArrayList<>(all);
         final Map<String, Integer> seed = new HashMap<>();
         for (int i = 0; i < SEED.length; i++) seed.put(SEED[i], i);
-        final String nuvio = U.nuvioPkg(c);
+        final String nuvio = U.playerPkg(c); // fork Pilou: the player (Wholphin) first, no longer Nuvio
         Collections.sort(out, (a, b) -> {
             boolean an = nuvio.equals(a.pkg), bn = nuvio.equals(b.pkg);
             if (an != bn) return an ? -1 : 1;

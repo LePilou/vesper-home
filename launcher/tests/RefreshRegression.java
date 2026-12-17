@@ -5502,10 +5502,14 @@ public final class RefreshRegression {
         equal(new java.util.TreeSet<>(Arrays.asList("com.a.player", "com.d.series", "com.e.same")), Nuvio.adding(rows),
                 "listed: apps with a title Home shows; not one only just started, nor one untouched for 90 days");
         truth(Nuvio.adding(new ArrayList<Nuvio.Item>()).isEmpty(), "nothing shared: nobody listed");
+        // fork Pilou: Wholphin writes last_engagement_time_utc_millis in seconds
+        equal(1_765_000_000_000L, Nuvio.Resume.engagedMs(1_765_000_000L), "seconds (Wholphin) are read as milliseconds");
+        equal(1_765_000_000_000L, Nuvio.Resume.engagedMs(1_765_000_000_000L), "milliseconds stay as they are");
+        equal(0L, Nuvio.Resume.engagedMs(0L), "no date stays no date");
         String others = cut(nuvio, "static Set<String> otherApps(Context c) {", "\n    }");
         truth(others.contains("TvContract.WatchNextPrograms.CONTENT_URI") && !others.contains("PreviewPrograms"),
                 "only Android's Continue watching list counts, not home-screen rows (Home never shows those)");
-        truth(others.contains("Item it = read(cur, true);") && others.contains("it.engaged = getLong(cur, \"last_engagement_time_utc_millis\");")
+        truth(others.contains("Item it = read(cur, true);") && others.contains("it.engaged = Resume.engagedMs(getLong(cur, \"last_engagement_time_utc_millis\"));")
                 && others.contains("return adding(rows);"), "rows read as Continue watching reads them, then Home's rules");
         truth(others.contains("U.isNuvioPkg(it.pkg)") && others.contains("it.pkg.equals(c.getPackageName())"), "Nuvio builds and Vesper left out");
         truth(cut(settings, "private void pickFillApps() {", "\n    }").contains("new java.util.LinkedHashSet<>(Nuvio.otherApps(app));"),
@@ -5533,13 +5537,14 @@ public final class RefreshRegression {
         equal("", Streaming.NotOpened.name(false, true, null, null), "nothing known: no crash");
 
         String say = Tr.s(R.string.st_no_player);
-        truth(say.contains("Nuvio") && say.contains("Stremio") && say.length() <= 60, "a short message that names both players");
+        // fork Pilou: the only player is Wholphin
+        truth(say.contains("Wholphin") && !say.contains("Nuvio") && say.length() <= 60, "a short message that names the player");
         for (String lang : new String[] {"nl", "fr", "de", "it", "es", "pt", "pl"}) {
             String xml = file("launcher/translations/values-" + lang + "/strings.xml");
             int at = xml.indexOf("<string name=\"st_no_player\">");
             truth(at > 0, lang + " has the message");
             String text = xml.substring(at, xml.indexOf("</string>", at));
-            truth(text.contains("Nuvio") && text.contains("Stremio") && !text.contains(say), lang + " names both players in its own words");
+            truth(text.contains("Wholphin") && !text.contains("Nuvio") && !text.contains(say), lang + " names the player in its own words");
         }
 
         // Every way a title opens ends in openApp, which says so when nothing opened
@@ -5552,8 +5557,9 @@ public final class RefreshRegression {
         truth(in > 0 && none > in && none < st.indexOf("Profiles.claimCwOnOpen(c, it);", in)
                 && none < st.indexOf("R.string.st_opening_in", in), "no player: said first, before 'Opening in…' and before the title is claimed");
         String home = file("launcher/src/com/vesper/home/HomeActivity.java");
-        truth(home.contains("if (!Apps.launchPackage(this, U.nuvioPkg(this))) {\n                Toast.makeText(this, Tr.s(R.string.nuvio_missing)"),
-                "a service tile that needs Nuvio says so too");
+        // fork Pilou: the tile opens the player (Wholphin) through openApp, which says so when it's missing
+        truth(home.contains("if (!Streaming.canBrowse(this, s)) {\n            Streaming.openApp(this, U.playerPkg(this), null);"),
+                "a service tile that needs the player says so too");
     }
 
     /** 1.7.1 (GitHub #12): add-on lists read again in time and on Reload, and a Spotlight batch without the last one's titles. */
