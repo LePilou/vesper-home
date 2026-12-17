@@ -2,6 +2,21 @@
 
 What changed in each release of **Vesper Home** (`com.vesper.home`).
 
+## v1.7.2-pilou.2 (fork de Pilou)
+
+*2026-12-17*
+
+**En bref :** Vesper se connecte au serveur Jellyfin ; un film ou une série de la bibliothèque se lit directement dans Wholphin depuis sa fiche.
+
+### Nouveau
+
+- **Client Jellyfin** (Réglages → Applications et sources → Jellyfin) : adresse du serveur, connexion par **Quick Connect** (un code à valider dans Jellyfin) ou par nom d'utilisateur et mot de passe (jamais enregistré), « Connecté en tant que … », « Se déconnecter », « Bibliothèque Jellyfin » (OK la relit). L'adresse et les identifiants peuvent aussi être saisis depuis le téléphone (page du QR code, carte « Jellyfin »).
+- **Lecture directe dans Wholphin** : si le titre est dans la bibliothèque, « Lire » lance Wholphin sur le film (action `PLAYBACK`, reprise là où il en était) ; pour une série, sur l'épisode suivant (NextUp), sinon sur la fiche de la série. Sinon, comme avant : la recherche de Wholphin.
+- **Badge « Dans ma bibliothèque »** sur la fiche, bouton principal « Lire » ; un point de couleur sur les affiches de l'accueil et de la recherche. Appui long sur le bouton : « Fiche dans Wholphin ».
+- Index TMDB → Jellyfin compact (fichier + mémoire), relu au démarrage s'il a plus d'une heure. Si le serveur ne répond pas ou qu'une route manque, rien ne casse : pas de badge, la recherche comme avant.
+- Sauvegardes : l'adresse du serveur est sauvegardée ; la session (jeton, utilisateur, serveur) seulement avec les secrets. ADB : extra `jellyfin_url` pour `ConfigReceiver`.
+- Version `1.7.2-pilou.2` (code de version 107022).
+
 ## v1.7.2-pilou.1 (fork de Pilou)
 
 *2026-12-17*
