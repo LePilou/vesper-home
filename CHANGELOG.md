@@ -2,6 +2,23 @@
 
 What changed in each release of **Vesper Home** (`com.vesper.home`).
 
+## v1.7.2-pilou.6 (fork de Pilou)
+
+*2026-12-17*
+
+**En bref :** Seerr (Jellyseerr, Overseerr) dans les détails d'un film ou d'une série : où en est le titre, et un bouton « Demander » qui propose les saisons puis le serveur Sonarr ou Radarr de destination.
+
+### Nouveau
+
+- **Réglages → Applications et sources → Seerr** : adresse du serveur, clé API (Seerr → Paramètres → Général ; jamais réaffichée, seulement « Enregistrée »), « Tester la connexion à Seerr ». Aussi sur la page de configuration par téléphone (carte Seerr : adresse, clé API, « Enregistrer et tester »).
+- **Détails d'un titre** : badge « Demandé », « En cours », « Partiellement disponible » ou « Bloqué dans Seerr ». Un titre disponible n'affiche rien de plus (le badge Jellyfin et « Lire » s'en chargent).
+- **Demander** (film ou série pas encore disponible ni demandé en entier) :
+  1. série avec plusieurs saisons restantes : « Toutes les saisons » ou une saison précise (les saisons déjà disponibles ou demandées ne sont pas proposées, les épisodes spéciaux non plus) ;
+  2. plusieurs serveurs Sonarr (séries) ou Radarr (films) dans Seerr : choix du serveur, par son nom dans Seerr, le serveur par défaut en tête et marqué « (par défaut) », les serveurs 4K à la fin avec la mention 4K. Un seul serveur : pas de question.
+  3. « Demande envoyée à <serveur> », et le badge se met à jour. Déjà demandé, quota atteint, permission refusée, clé refusée ou Seerr injoignable : un message simple.
+- La demande n'envoie que le serveur choisi : Seerr applique le profil de qualité et le dossier par défaut **de ce serveur**, ou ses valeurs « anime » si TMDB classe le titre en anime.
+- Sauvegarde : l'adresse Seerr est sauvegardée, la clé API seulement avec les secrets. La clé ne passe que dans l'en-tête X-Api-Key : jamais dans une adresse ni dans un journal.
+
 ## v1.7.2-pilou.5 (fork de Pilou)
 
 *2026-12-17*

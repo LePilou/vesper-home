@@ -60,6 +60,8 @@ JAVA_HOME=/opt/android/jdk-21 ANDROID_HOME=/opt/android/sdk BUILD_TOOLS=37.0.0 .
    directe dans Wholphin (action `PLAYBACK` + `itemId`/`position`). *(fait, validé sur la TV)*
 3. « Continuer à regarder » et rangées depuis Jellyfin : « Épisodes suivants » et « Récemment ajoutés »
    comme faces de la rangée Ma liste (l'accueil n'a pas la hauteur pour deux rangées de plus).
+   *(fait, validé sur la TV)*
+4. Seerr : demander un film ou une série depuis la fiche (badge de statut, choix des saisons puis du serveur
+   Sonarr/Radarr ; seul `serverId` est envoyé, Seerr prend les profils/dossiers de ce serveur, anime compris).
    *(fait, à valider sur la TV)*
-4. Seerr : demander un film ou une série depuis la fiche.
 5. Ménage : retrait de Nuvio, Stremio, Addons, du guide TV et des traductions devenues inutiles.
