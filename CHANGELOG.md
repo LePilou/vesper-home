@@ -2,6 +2,12 @@
 
 What changed in each release of **Vesper Home** (`com.vesper.home`).
 
+## v1.7.2-pilou.5 (fork de Pilou)
+
+*2026-12-17*
+
+**En bref :** dans les détails d'un titre présent dans Jellyfin, un bouton « Fiche dans Wholphin » à côté de « Lire ».
+
 ## v1.7.2-pilou.4 (fork de Pilou)
 
 *2026-12-17*

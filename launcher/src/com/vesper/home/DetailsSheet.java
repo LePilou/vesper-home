@@ -102,6 +102,7 @@ final class DetailsSheet {
     private boolean currentInJf;
     private final ImageView logoView;
     private final LinearLayout playBtn, trailerBtn, saveBtn, closeBtn;
+    private final LinearLayout wholphinBtn; // fork Pilou: the title's page in Wholphin, when it is in the Jellyfin library
 
     // Person view widgets
     private final LinearLayout personPage;
@@ -303,6 +304,13 @@ final class DetailsSheet {
         });
         playBtnText = playRef[0];
         actionsRow.addView(playBtn, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
+
+        // fork Pilou: "Details in Wholphin", beside Play, shown only for a title in the Jellyfin library
+        wholphinBtn = pill(false, -1, Tr.s(R.string.jf_view_in, U.playerLabel(a, U.WHOLPHIN)), null, v -> {
+            if (current != null && current.item != null && currentInJf) Streaming.viewInWholphin(act, current.item);
+        });
+        wholphinBtn.setVisibility(View.GONE);
+        actionsRow.addView(wholphinBtn, lp(U.WRAP, V.dp(34), 10, 0, 0, 0));
 
         trailerBtn = pill(false, Icon.PLAY, Tr.s(R.string.ds_trailer), null, v -> {
             if (!TextUtils.isEmpty(currentTrailer)) Streaming.openTrailer(act, currentTrailer);
@@ -783,6 +791,7 @@ final class DetailsSheet {
         eyebrow.setText("series".equals(it.type) ? Tr.s(R.string.one_series) : Tr.s(R.string.film));
         creditPill.setVisibility(View.GONE);
         jfBadge.setVisibility(View.GONE); // fork Pilou
+        wholphinBtn.setVisibility(View.GONE); // fork Pilou
         currentInJf = false;
         if (closeBtnText != null) closeBtnText.setText(backLabel());
 
@@ -962,6 +971,7 @@ final class DetailsSheet {
     private void showInLibrary(Nuvio.Item it) {
         currentInJf = true;
         jfBadge.setVisibility(View.VISIBLE);
+        wholphinBtn.setVisibility(View.VISIBLE);
         if (!Nuvio.Resume.useOwnLink(it.watchNext, it.positionMs, it.intentUri)) playBtnText.setText(Tr.s(R.string.ds_play));
     }
 
