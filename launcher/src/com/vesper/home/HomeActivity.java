@@ -3838,6 +3838,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Long press on a Jellyfin card: play it, its page in Wholphin, and its TMDB Details when it has a TMDB id. */
     private void showJellyfinMenu(final Jellyfin.Card k, final Nuvio.Item it) {
         if (k == null || glassMenu == null) return;
+        // fork Pilou: with a TMDB id, a long press opens Details straight away (Pilou's choice; Details has
+        // Play and Wholphin's page); the menu below is only for titles without one
+        if (k.tmdbId > 0) {
+            openDetails(jellyfinDetailsItem(k, it));
+            return;
+        }
         final List<String> opts = new ArrayList<>();
         final List<Runnable> acts = new ArrayList<>();
         if (k.kind != Jellyfin.Card.SERIES) {
@@ -3853,20 +3859,23 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
         if (k.tmdbId > 0) {
             opts.add(Tr.s(R.string.details));
-            acts.add(() -> {
-                Nuvio.Item d = new Nuvio.Item(); // a plain TMDB title: Details reads the rest
-                d.title = it.title;
-                d.type = it.type;
-                d.tmdbId = k.tmdbId;
-                d.year = it.year;
-                d.poster = it.poster;
-                d.thumb = it.thumb;
-                openDetails(d);
-            });
+            acts.add(() -> openDetails(jellyfinDetailsItem(k, it)));
         }
         glassMenu.show(it.episode != null ? it.title + " \u00b7 " + it.episode : it.title, opts.toArray(new String[0]), which -> {
             if (which >= 0 && which < acts.size()) acts.get(which).run();
         });
+    }
+
+    /** Fork Pilou: a Jellyfin card as a plain TMDB title, for Details (which reads the rest). */
+    private static Nuvio.Item jellyfinDetailsItem(Jellyfin.Card k, Nuvio.Item it) {
+        Nuvio.Item d = new Nuvio.Item();
+        d.title = it.title;
+        d.type = it.type;
+        d.tmdbId = k.tmdbId;
+        d.year = it.year;
+        d.poster = it.poster;
+        d.thumb = it.thumb;
+        return d;
     }
 
     // ------------------------------------------------------------------ Stremio add-on lists on the Watchlist shelf

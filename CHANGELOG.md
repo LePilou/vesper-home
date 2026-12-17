@@ -2,6 +2,12 @@
 
 What changed in each release of **Vesper Home** (`com.vesper.home`).
 
+## v1.7.2-pilou.4 (fork de Pilou)
+
+*2026-12-17*
+
+**En bref :** sur les cartes Jellyfin de l'accueil, l'appui long ouvre directement les détails du titre (le menu reste pour les titres sans fiche TMDB).
+
 ## v1.7.2-pilou.3 (fork de Pilou)
 
 *2026-12-17*
