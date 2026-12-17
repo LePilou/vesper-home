@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Remote buttons with a job of their own (1.7.0): a spare button on the remote opens an app, All apps, Live TV,
+ * Remote buttons with a job of their own (1.7.0): a spare button on the remote opens an app, All apps,
  * Vesper's settings or Home, or does nothing. The Home-button service sees the press first and acts on it; Settings
  * edits the list. Plain Java, no Android, so the host checks run all of it.
  *
@@ -21,7 +21,8 @@ final class Remap {
     /** More than this isn't a remote any more. */
     static final int MAX = 12;
 
-    static final String APP = "app:", ALL_APPS = "apps", GUIDE = "guide", SETTINGS = "settings", HOME = "home", NOTHING = "none";
+    /** Fork Pilou: no "guide" job any more (the TV guide is gone); a saved one isn't valid, so the button is free again. */
+    static final String APP = "app:", ALL_APPS = "apps", SETTINGS = "settings", HOME = "home", NOTHING = "none";
 
     /** What the service looks at on every key press: never changed in place, swapped whole. */
     static volatile Map<Integer, String> current = Collections.emptyMap();
@@ -85,7 +86,7 @@ final class Remap {
     /** One of the fixed jobs, or "app:" with a plain package name. */
     static boolean validAction(String action) {
         if (action == null) return false;
-        if (action.equals(ALL_APPS) || action.equals(GUIDE) || action.equals(SETTINGS) || action.equals(HOME) || action.equals(NOTHING)) return true;
+        if (action.equals(ALL_APPS) || action.equals(SETTINGS) || action.equals(HOME) || action.equals(NOTHING)) return true;
         if (!action.startsWith(APP)) return false;
         String pkg = action.substring(APP.length());
         return pkg.length() <= 200 && pkg.matches("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)+");
@@ -252,7 +253,6 @@ final class Remap {
         }
         switch (action) {
             case ALL_APPS: return Tr.s(R.string.remote_job_all_apps);
-            case GUIDE: return Tr.s(R.string.remote_job_live_tv);
             case SETTINGS: return Tr.s(R.string.remote_job_settings);
             case HOME: return "Vesper Home"; // a name
             default: return Tr.s(R.string.remote_job_nothing);

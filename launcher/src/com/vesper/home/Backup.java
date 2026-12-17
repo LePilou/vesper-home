@@ -15,10 +15,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Single-file JSON backup & restore for Vesper Home settings, profiles, watchlists, Live TV
- * favourites, and custom avatar photos (exported/restored locally through Phone setup).
- * Secrets (TMDB key, NextDNS ID and API key, My playlist links, Stremio add-on links) are excluded by default
- * unless opted in.
+ * Single-file JSON backup & restore for Vesper Home settings, profiles, watchlists and custom avatar photos
+ * (exported/restored locally through Phone setup).
+ * Secrets (TMDB key, NextDNS ID and API key, Jellyfin session, Seerr key) are excluded by default unless opted in.
+ * Fork Pilou: settings of features the fork removed ({@link Policy#isDroppedKey}) are left out of a backup, and a
+ * restore skips them without a word.
  */
 final class Backup {
     static final String FORMAT = "vesper-home-backup";
@@ -28,8 +29,6 @@ final class Backup {
             "tmdb_key",
             "nextdns_id",
             "nextdns_key", // NextDnsStats' API key
-            Playlist.P_URL,
-            Playlist.P_GUIDE,
             Addons.P_LIST, // Stremio add-on links often hold an API key or a password in their config
             // fork Pilou: the Jellyfin session travels whole, or not at all (the address is a plain setting)
             Jellyfin.P_TOKEN, Jellyfin.P_USER_ID, Jellyfin.P_USER, Jellyfin.P_SERVER_ID,
@@ -39,8 +38,6 @@ final class Backup {
     private static final Set<String> TRANSIENT_KEYS = new HashSet<>(Arrays.asList(
             "upd_latest", "upd_apk_url", "upd_apk_sha", "upd_checked_at", Updater.K_OFFERED,
             "wx_code", "wx_day", "wx_temp", "wx_at", "wx_lat", "wx_lon", "wx_name", Weather.P_CC,
-            "pl_count", "pl_at", "pl_fp", "pl_guide_at", "pl_guide_fp", "pl_guide_n",
-            "pl_err", "pl_guide_err", "pl_guide_try",
             U.P_PROFILE_REV, U.P_ICON_REV, U.P_WX_REV, U.P_CW_SEEN, Addons.P_REV,
             Wallpapers.P_REV, // the pictures themselves aren't in a backup
             SettingsActivity.P_LAST_PAGE, // where Settings was left: this TV's, not a setting
@@ -63,13 +60,25 @@ final class Backup {
 
         private Policy() {}
 
+        /**
+         * Fork Pilou (step 5): a setting of a feature the fork removed (the TV guide and My playlist: "guide_…",
+         * "pl_…", Live TV on Home). An older backup may hold them: they're never written back, nor exported again.
+         */
+        static boolean isDroppedKey(String key) {
+            if (key == null) return false;
+            return key.startsWith("guide_") || key.startsWith("pl_") || DROPPED_KEYS.contains(key);
+        }
+
+        private static final Set<String> DROPPED_KEYS = new HashSet<>(Arrays.asList(
+                "live_home", "live_opens"));
+
         static boolean isSecretKey(String key) {
             return key != null && SECRET_KEYS.contains(key);
         }
 
         static boolean isTransientKey(String key) {
             if (key == null || key.isEmpty()) return true;
-            if (TRANSIENT_KEYS.contains(key)) return true;
+            if (TRANSIENT_KEYS.contains(key) || isDroppedKey(key)) return true;
             return key.startsWith("last_") || key.startsWith("count_") || key.startsWith("sleep_");
         }
 
@@ -86,7 +95,7 @@ final class Backup {
          * had before Vesper's (1.7.0): it's a command for this TV's shell later.
          */
         static boolean shouldRestoreKey(String key) {
-            return key != null && !SettingsActivity.P_LAST_PAGE.equals(key) && !key.startsWith("upd_")
+            return key != null && !isDroppedKey(key) && !SettingsActivity.P_LAST_PAGE.equals(key) && !key.startsWith("upd_")
                     && !SettingsActivity.P_HIDE_SETUP.equals(key) && !SettingsActivity.P_DREAM_BEFORE.equals(key)
                     && !SettingsActivity.P_DREAM_WAS_OFF.equals(key);
         }
@@ -116,44 +125,38 @@ final class Backup {
             switch (key) {
                 case "ambient_art": case "ambient_clock": case "apps_first": case "art_colours":
                 case "auto_upd_check": case "bright_svc": case "cinema_dock": case "clock_24h":
-                case "evening": case "fy_on": case "guide_home_v1": case "hero_fill":
-                case "hdmi_button": case "home_in_front": case "intro_on": case "live_home": case "profile_wake": case "quiet_netflix":
+                case "evening": case "fy_on": case "hero_fill":
+                case "hdmi_button": case "home_in_front": case "intro_on": case "profile_wake": case "quiet_netflix":
                 case "spot_mix_fy": case "temp_f": case "v41_artframe": case "v4_ambient_off":
                 case "weather": case "wl_fy": case "wx_day": case "wx_manual": return "b";
                 case "addons_rev": case "ambient_min": case "atmosphere": case "edge":
-                case "hero_secs": case "icon_rev": case "pl_count": case "pl_guide_n":
-                case "poster_labels": case "profile_rev": case "sleep_boots": case "sleep_mode":
+                case "hero_secs": case "icon_rev": case "poster_labels": case "profile_rev": case "sleep_boots": case "sleep_mode":
                 case "spot_batch_min": case "spot_min_rating": case "spot_refresh_min": case "spot_type":
                 case "sun_rise_min": case "sun_set_min": case "wp_rev": case "wx_code":
                 case "wx_rev": case "wx_temp": return "i";
-                case "pl_at": case "pl_guide_at": case "pl_guide_try": case "self_update_at":
-                case "sleep_at": case "sleep_boot": case "sleep_up": case "upd_checked_at":
+                case "self_update_at": case "sleep_at": case "sleep_boot": case "sleep_up": case "upd_checked_at":
                 case "wx_lat": case "wx_loc_at": case "wx_lon": return "l";
                 case "addon_shelf_side": case "addon_shelf_v1": case "addons_v1": case "cw_hidden_v1":
                 case "cw_owners_v1": case "dock_order": case "fy_cache_v1": case "fy_hidden_v1":
-                case "guide_cc": case "guide_last": case "guide_src": case "guide_srcf":
-                case "fill_off": case "icon_pack": case "last_seen_ver": case "live_opens": case "name": case "nextdns_id":
-                case "nextdns_key": case "nuvio_pkg": case "pl_err": case "pl_fp":
-                case "pl_guide_err": case "pl_guide_fp": case "pl_guide_url": case "pl_prev_cc":
-                case "pl_url": case "player_pkg": case "profile_active": case "profiles_v1":
+                case "fill_off": case "icon_pack": case "last_seen_ver": case "name": case "nextdns_id":
+                case "nextdns_key": case "nuvio_pkg": case "player_pkg": case "profile_active": case "profiles_v1":
                 case "recent_searches_v1": case "remap_v1": case "settings_page": case "sleep_label": case "spot_batch_key": case "spot_cur_keys":
                 case "spot_prev_keys": case "theme": case "tmdb_key": case "tmdb_lang":
                 case "tmdb_region": case "upd_apk_sha": case "upd_apk_url": case "upd_latest": case "upd_offered":
                 case "wall_mode": case "watchlist_v1": case "wx_cc": case "wx_city": case "wx_fail": return "s";
-                case "cw_seen_v1": case "guide_fav": return "ss";
+                case "cw_seen_v1": return "ss";
                 // fork Pilou: Jellyfin
                 case Jellyfin.P_URL: case Jellyfin.P_TOKEN: case Jellyfin.P_USER_ID: case Jellyfin.P_USER:
                 case Jellyfin.P_SERVER_ID: case Jellyfin.P_DEVICE: return "s";
                 case Seerr.P_URL: case Seerr.P_KEY: return "s"; // fork Pilou (step 4)
             }
             if (key.startsWith("hide_") || key.startsWith("pin_") || key.startsWith("svc_hide_") || key.startsWith("svc_pin_")) return "b";
-            if (key.startsWith("cat_") || key.startsWith("guide_cat_") || key.startsWith("guide_lang_")) return "s";
+            if (key.startsWith("cat_")) return "s";
             if (key.startsWith("last_")) return "l";
             if (key.startsWith("count_")) return "i";
             if (U.P_PROFILES.equals(key) || U.P_PROFILE_ACTIVE.equals(key)) return "s";
             // shared settings new in 1.5.0: a TV that never set them has no value to compare a backup's with
             if (Addons.P_LIST.equals(key) || IconPacks.P_PACK.equals(key)) return "s";
-            if (U.P_LIVE_HOME.equals(key)) return "b";
             for (String k : Profiles.PERSONAL_STRINGS) if (k.equals(key)) return "s";
             for (String k : Profiles.PERSONAL_BOOLEANS) if (k.equals(key)) return "b";
             for (String k : Profiles.PERSONAL_INTS) if (k.equals(key)) return "i";
@@ -358,7 +361,7 @@ final class Backup {
     }
 
     /**
-     * Seals a backup's secrets (TMDB key, NextDNS key, playlist and add-on links) with a passphrase the user picks:
+     * Seals a backup's secrets (TMDB key, NextDNS key, add-on links, Jellyfin session, Seerr key) with a passphrase the user picks:
      * PBKDF2-HMAC-SHA256 with a random salt makes the key, AES-256-GCM with a random IV encrypts. The header values
      * are bound to the ciphertext, so changing any of them fails like a wrong passphrase. Only the JDK's own crypto;
      * plain Java, for the host checks. The passphrase and the opened secrets are never logged.
@@ -572,7 +575,7 @@ final class Backup {
 
     private static int restoreLocked(Context c, JSONObject root, JSONObject shared) {
         restores++; // before the first write: Home may see the first changed key while this is still running
-        // Snapshot existing secrets so a secret-free backup never wipes the TV's TMDB key or playlist.
+        // Snapshot existing secrets so a secret-free backup never wipes the TV's TMDB key or other secrets.
         SharedPreferences home = U.prefs(c);
         Map<String, ?> prevAll = home.getAll();
 

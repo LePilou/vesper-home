@@ -44,6 +44,18 @@ final class Addons {
     static final int MAX = 6, MAX_SHELF = 3;
     /** A manifest is read again after a day (new catalogs, a new name). */
     static final long MANIFEST_TTL_MS = 24 * 3600_000L;
+    /** Short one-way fingerprint of a link (was PlaylistParser's, before the TV guide went: fork Pilou). */
+    static String fingerprint(String url) {
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest((url == null ? "" : url).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 8; i++) sb.append(String.format(java.util.Locale.ROOT, "%02x", d[i] & 0xFF));
+            return sb.toString();
+        } catch (Exception e) {
+            return Integer.toHexString(url == null ? 0 : url.hashCode());
+        }
+    }
+
     /** Pseudo-country of a TV list in the guide: "ao." and 8 hex digits (no ":", which separates a channel's key). */
     static final String CC_PREFIX = "ao.";
     /** Source key of add-on channels in the guide. */
@@ -56,7 +68,7 @@ final class Addons {
         Addon(String url, String name) {
             this.url = url;
             this.name = TextUtils.isEmpty(name) ? Tr.s(R.string.ad_default_name) : name;
-            this.fp = PlaylistParser.fingerprint(url);
+            this.fp = fingerprint(url);
         }
     }
 
@@ -81,7 +93,7 @@ final class Addons {
 
     /** The guide's pseudo-country for an add-on's TV list. */
     static String tvCc(String addonFp, String type, String catalogId) {
-        return CC_PREFIX + PlaylistParser.fingerprint(addonFp + "\n" + type + "\n" + catalogId).substring(0, 8);
+        return CC_PREFIX + fingerprint(addonFp + "\n" + type + "\n" + catalogId).substring(0, 8);
     }
 
     static boolean isTvCc(String cc) {
@@ -339,7 +351,7 @@ final class Addons {
     /** A request to the add-on at {@code base} worked; an empty list is a normal answer, not a failure. */
     static void noteOk(String base) {
         if (base == null) return;
-        String fp = PlaylistParser.fingerprint(base);
+        String fp = fingerprint(base);
         long now = System.currentTimeMillis();
         synchronized (HEALTH) {
             Health h = HEALTH.get(fp);
@@ -351,7 +363,7 @@ final class Addons {
     /** A request to the add-on at {@code base} failed; {@code cached}: lists saved earlier are shown instead. */
     static void noteFailed(String base, String why, boolean cached) {
         if (base == null) return;
-        String fp = PlaylistParser.fingerprint(base);
+        String fp = fingerprint(base);
         long now = System.currentTimeMillis();
         synchronized (HEALTH) {
             Health h = HEALTH.get(fp);
@@ -363,7 +375,7 @@ final class Addons {
     /** The guide showed channels saved earlier after the add-on failed: its last failure is covered. */
     static void noteCached(String base) {
         if (base == null) return;
-        String fp = PlaylistParser.fingerprint(base);
+        String fp = fingerprint(base);
         synchronized (HEALTH) {
             Health h = HEALTH.get(fp);
             if (h != null && h.failing()) h.cached = true;
@@ -377,7 +389,7 @@ final class Addons {
 
     /** As above, for the add-on at {@code base} (a TV or shelf list's add-on). */
     static Health health(String base) {
-        return healthOf(base == null ? "" : PlaylistParser.fingerprint(base));
+        return healthOf(base == null ? "" : fingerprint(base));
     }
 
     private static Health healthOf(String fp) {
@@ -404,7 +416,7 @@ final class Addons {
             return got;
         } catch (Stremio.Failure f) {
             // the manifest saved last time stays in use (refreshStale and Reload keep it)
-            noteFailed(base, f.getMessage(), manifestFile(c, PlaylistParser.fingerprint(base)).exists());
+            noteFailed(base, f.getMessage(), manifestFile(c, fingerprint(base)).exists());
             throw f;
         }
     }
@@ -421,7 +433,7 @@ final class Addons {
         if (m.configurationRequired) {
             throw new Stremio.Failure(Tr.s(R.string.ad_needs_setup), false);
         }
-        File f = manifestFile(c, PlaylistParser.fingerprint(base));
+        File f = manifestFile(c, fingerprint(base));
         // its own temporary file: Home, the guide and the phone page can each read an add-on again at the same time
         Fetched got = new Fetched();
         got.m = m;
@@ -572,8 +584,6 @@ final class Addons {
         }
         SharedPreferences p = U.prefs(c);
         SharedPreferences.Editor ed = p.edit();
-        if (gone.contains(p.getString(GuideActivity.P_CC, ""))) ed.remove(GuideActivity.P_CC);
-        for (String cc : gone) ed.remove(GuideActivity.P_CAT + "_" + cc).remove(GuideActivity.P_LANG + "_" + cc);
         ed.apply();
         File[] cached = c.getCacheDir().listFiles();
         if (cached != null) for (File f : cached) {
@@ -939,7 +949,7 @@ final class Addons {
     static List<Nuvio.Item> shelfItems(Context c, HomeList h, boolean network) {
         // starts with the add-on's fingerprint, so removing the add-on deletes it too (see remove)
         String addonFp = h.key.substring(0, h.key.indexOf('|'));
-        File f = new File(c.getCacheDir(), "addon_shelf_" + addonFp + "_" + PlaylistParser.fingerprint(h.key).substring(0, 12) + ".json");
+        File f = new File(c.getCacheDir(), "addon_shelf_" + addonFp + "_" + fingerprint(h.key).substring(0, 12) + ".json");
         String body = null;
         final int reload = RELOADS.count(addonFp); // before asking: see Reloads
         try {

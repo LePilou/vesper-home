@@ -245,7 +245,7 @@ final class Apps {
     }
 
     /**
-     * Most apps the Cinema Dock holds (Live TV and All apps come on top of these). Ten (1.7.0, asked for on Reddit;
+     * Most apps the Cinema Dock holds (All apps comes on top of these). Ten (1.7.0, asked for on Reddit;
      * 8 before) leave the centred glass pill at about 610 of the screen's 960 dp, still clear of the edges; in the
      * Classic layout the apps row scrolls.
      */
@@ -407,28 +407,12 @@ final class Apps {
         }
     }
 
-    /**
-     * The app Live TV opens (1.7.0), or null for Vesper's own TV guide: the one chosen, when it's a real package name,
-     * not Vesper itself, and still on the TV. One that was uninstalled (or a backup's, from another TV) falls back to
-     * the guide, so Live TV never goes nowhere. Pure: {@code installed} says what's on the TV.
-     */
-    static String liveTvApp(String chosen, String self, java.util.function.Predicate<String> installed) {
-        String pkg = chosen == null ? "" : chosen.trim();
-        if (!packageName(pkg) || pkg.equals(self)) return null;
-        return installed != null && installed.test(pkg) ? pkg : null;
-    }
-
     /** {@link U#isValidPackageName}'s rule, without loading U (whose main-thread handler a host check can't make). */
     static boolean packageName(String pkg) {
         return pkg != null && PACKAGE.matcher(pkg).matches();
     }
 
     private static final java.util.regex.Pattern PACKAGE = java.util.regex.Pattern.compile("[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)+");
-
-    /** {@link #liveTvApp(String, String, java.util.function.Predicate)} for this TV, as Settings left it. */
-    static String liveTvApp(Context c) {
-        return liveTvApp(U.prefs(c).getString(U.P_LIVE_OPENS, ""), c.getPackageName(), p -> opens(c, p));
-    }
 
     /** An app's name as Android shows it; the package name when it can't be read. */
     static String labelOf(Context c, String pkg) {
@@ -495,7 +479,6 @@ final class Apps {
         }
     }
 
-    static final String ICON_LIVETV = "vesper.tile.livetv";
     static final String ICON_ALLAPPS = "vesper.tile.allapps";
     static final String ICON_SETTINGS = "vesper.tile.settings";
 
@@ -587,7 +570,7 @@ final class Apps {
         try {
             Drawable d = loadCustomIcon(c, pkg);
             int sz = 96;
-            if (d == null && (ICON_LIVETV.equals(pkg) || ICON_ALLAPPS.equals(pkg) || ICON_SETTINGS.equals(pkg))) {
+            if (d == null && (ICON_ALLAPPS.equals(pkg) || ICON_SETTINGS.equals(pkg))) {
                 return defaultTilePng(pkg, sz);
             }
             if (d == null) {
@@ -625,18 +608,7 @@ final class Apps {
         Canvas cv = new Canvas(bm);
         android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         android.graphics.RectF r = new android.graphics.RectF(2, 2, sz - 2, sz - 2);
-        if (ICON_LIVETV.equals(pkg)) {
-            p.setColor(0xFF5A1520);
-            cv.drawRoundRect(r, 20, 20, p);
-            p.setColor(0xFFFF7A7A);
-            p.setTextAlign(android.graphics.Paint.Align.CENTER);
-            p.setTextSize(18f);
-            cv.drawText("\u25cf LIVE", sz / 2f, 36f, p);
-            p.setColor(0xFFFFFFFF);
-            p.setFakeBoldText(true);
-            p.setTextSize(32f);
-            cv.drawText("TV", sz / 2f, 72f, p);
-        } else if (ICON_ALLAPPS.equals(pkg)) {
+        if (ICON_ALLAPPS.equals(pkg)) {
             p.setColor(0xFF232A38);
             cv.drawRoundRect(r, 20, 20, p);
             p.setColor(0xFFFFFFFF);

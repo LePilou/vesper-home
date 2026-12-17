@@ -56,7 +56,6 @@
     <string name="remote_job_missing_app">An app that can\'t be opened</string>
     <string name="remote_job_open_app">Open %s</string>
     <string name="remote_job_all_apps">All apps</string>
-    <string name="remote_job_live_tv">Live TV</string>
     <string name="remote_job_settings">Vesper settings</string>
 
     <!-- Settings: every setting's title, help line, other words Search settings finds it by, what it needs first,
@@ -206,26 +205,6 @@
     <string name="set_sources_hidden_apps_words">unhide restore</string>
     <string name="set_sources_hidden_services">Show hidden services again</string>
     <string name="set_sources_hidden_services_words">unhide restore streaming</string>
-    <string name="set_livetv_guide">Open TV guide</string>
-    <string name="set_livetv_guide_help">Channels and listings from your playlist or Live TV add-on</string>
-    <string name="set_livetv_guide_words">epg channels listings</string>
-    <string name="set_livetv_home">Live TV on Home</string>
-    <string name="set_livetv_home_help">Show Live TV in the dock (or the services row in Classic layout). Off, the guide still opens from here</string>
-    <string name="set_livetv_home_words">dock</string>
-    <string name="set_livetv_opens">Live TV opens</string>
-    <string name="set_livetv_opens_help">Vesper\'s TV guide, or another app with its own guide, such as Nuvio or an IPTV app</string>
-    <string name="set_livetv_opens_words">iptv app guide channels</string>
-    <string name="set_livetv_opens_vesper">Vesper\'s TV guide</string>
-    <string name="set_livetv_opens_other">Another app…</string>
-    <string name="set_livetv_playlist">My playlist</string>
-    <string name="set_livetv_playlist_help">Your own M3U list as a source in the TV guide. Add it with Phone setup (QR)</string>
-    <string name="set_livetv_playlist_words">m3u iptv channels xmltv epg</string>
-    <string name="set_livetv_addons">TV add-ons</string>
-    <string name="set_livetv_addons_help">Channel lists from your add-ons show up in the guide next to your playlist. Add them with Phone setup (QR)</string>
-    <string name="set_livetv_addons_words">addons channels</string>
-    <string name="set_livetv_nuvio">Install Live TV in Nuvio</string>
-    <string name="set_livetv_nuvio_help">Adds the add-on with the “TV GUIDE” link to the Nuvio profile in use</string>
-    <string name="set_livetv_nuvio_words">addon</string>
     <string name="set_device_caches">Clear app caches</string>
     <string name="set_device_caches_help">Shows free space; press OK to clear every app\'s cache</string>
     <string name="set_device_caches_words">storage space free memory disk internal</string>
@@ -281,7 +260,7 @@
     <string name="set_rail_sleep">Sleep timer</string>
     <string name="set_rail_sleep_help">This device and the TV go to sleep: OK for 30, 60 or 90 minutes or after your film</string>
     <string name="set_rail_sleep_words">off bedtime</string>
-    <string name="set_device_remote_help">Give a spare button on the remote a job: an app, All apps, Live TV or Vesper\'s settings</string>
+    <string name="set_device_remote_help">Give a spare button on the remote a job: an app, All apps or Vesper\'s settings</string>
     <string name="set_device_remote_words">remap key shortcut map assign netflix</string>
 
     <!-- Search settings: small words that only carry a question ("how do I change the clock"), left out of the search -->
@@ -361,8 +340,6 @@
     <string name="page_layout_about">Dock layout, posters, artwork mood, content region and weather.</string>
     <string name="page_sources">Apps &amp; sources</string>
     <string name="page_sources_about">TMDB key, icon pack, default player, add-ons, Watch Next and hidden items.</string>
-    <string name="page_livetv">Live TV</string>
-    <string name="page_livetv_about">TV guide, M3U playlist, TV add-ons and the Nuvio Live TV add-on.</string>
     <string name="page_device">Device &amp; storage</string>
     <string name="page_device_about">Storage &amp; caches, Home screen, ad blocking and system tweaks.</string>
     <string name="page_backup">Backup &amp; updates</string>
@@ -388,7 +365,6 @@
     <string name="sec_players">Players &amp; Watch Next</string>
     <string name="sec_addons">Add-ons</string>
     <string name="sec_apps_services">Apps &amp; services</string>
-    <string name="sec_livetv">Live TV</string>
     <!-- The rail on the left (its headings are shown in capitals). %s in rail_for is a profile's name -->
     <string name="rail_brand">Vesper settings</string>
     <string name="rail_checking_nuvio">Checking Nuvio…</string>
@@ -494,7 +470,7 @@
     <string name="shelf_full">Up to %d lists: untick one first</string>
     <!-- Updates -->
     <string name="upd_installer_failed">Couldn\'t open Android\'s installer — use Downloader code 4975548</string>
-    <!-- Settings, continued: Device & storage, the checklist, updates, Live TV, players, phone setup, TMDB key, weather, Continue watching and profiles (SettingsActivity) -->
+    <!-- Settings, continued: Device & storage, the checklist, updates, players, phone setup, TMDB key, weather, Continue watching and profiles (SettingsActivity) -->
     <!-- Words used in many places -->
     <string name="on">On</string>
     <string name="never">Never</string>
@@ -508,13 +484,11 @@
     <string name="open_app_info">Open App info</string>
     <string name="value_set">Set ›</string>
     <string name="value_open">Open ›</string>
-    <string name="value_add">Add ›</string>
     <string name="value_allow">Allow ›</string>
     <string name="value_allow_plain">Allow</string>
     <string name="value_qr">QR ›</string>
     <string name="value_set_up">Set up ›</string>
     <string name="auto_value">Auto (%s)</string>
-    <string name="today_at">today %s</string>
     <!-- Headings within a page (shown in capitals) -->
     <string name="sec_projector_changes">Projector changes</string>
     <string name="sec_device_changes">Device changes</string>
@@ -578,7 +552,7 @@
     <string name="adb_help_atv">This tweak uses on-device Network debugging:\n1. System settings → Device Preferences → About → press Build 7 times\n2. Back → Developer options → turn on Network debugging\n3. Try again and pick \"Always allow\" on the prompt\n\n(Google TV boxes that only offer Wireless debugging don\'t support this tweak.)</string>
     <!-- Backup & updates. Version numbers (%s) are like 1.7.0 -->
     <string name="backup_card_title">Phone setup &amp; backup (QR)</string>
-    <string name="backup_card_desc">Export or restore a single backup file, upload profile photos &amp; icons, or paste TMDB &amp; Live TV links</string>
+    <string name="backup_card_desc">Export or restore a single backup file, upload profile photos &amp; icons, or paste your TMDB key</string>
     <string name="whats_new_help">The highlights of Vesper %s, as Home shows them once after an update</string>
     <string name="upd_value">Update v%s</string>
     <string name="upd_status_intact">%s (your settings stay intact)</string>
@@ -620,7 +594,7 @@
         <item quantity="other">✓ Allowed · %d titles</item>
     </plurals>
     <string name="check_saver_help">Film artwork and the time when nobody’s using the TV</string>
-    <string name="check_phone_help">Upload custom icons for apps, Live TV, All apps &amp; Settings or set your weather city</string>
+    <string name="check_phone_help">Upload custom icons for apps, All apps &amp; Settings or set your weather city</string>
     <string name="check_hide">Hide setup checklist</string>
     <string name="check_hide_help">Takes it out of the menu, and Settings stops opening on it. It’s always in Apps &amp; sources → Setup checklist</string>
     <!-- The Home button (Accessibility). "Vesper Home button" is the name Android lists -->
@@ -660,28 +634,6 @@
     <string name="cw_policy">This TV is managed, and its administrator doesn\'t allow apps to read TV listings, so Vesper can\'t show Continue watching here.</string>
     <string name="cw_app_info">Android won\'t ask again from here (or this TV never asks). Open Vesper\'s App info, then Permissions, and allow its TV listings permission.</string>
     <string name="cw_allow_title">Allow Continue watching access</string>
-    <!-- Your M3U playlist. pl_note: %s is a sentence without its full stop; pl_updated_when: %s is when (today_at, or a date and time) -->
-    <string name="pl_reloading">Reloading…</string>
-    <string name="pl_not_loaded">Not loaded yet</string>
-    <string name="pl_reloading_help">Reloading your playlist and its guide…</string>
-    <string name="pl_note">%s.</string>
-    <string name="pl_reload_failed_keep">Couldn\'t reload: %s. The saved channels keep working.</string>
-    <string name="pl_updated">Updated %s.</string>
-    <string name="pl_loads_on_open">Loads when you open Live TV.</string>
-    <string name="pl_guide_error">Guide: %s.</string>
-    <string name="pl_change_link">Change the link with Phone setup (QR).</string>
-    <string name="pl_change_link_phone">Change link on your phone</string>
-    <string name="pl_own_guide">Use the playlist\'s own guide</string>
-    <string name="pl_reload_failed_short">Couldn\'t reload</string>
-    <string name="pl_updated_when">updated %s</string>
-    <string name="pl_reload_failed">Couldn\'t reload: %s</string>
-    <string name="pl_using_own_guide">Now using the guide named in your playlist</string>
-    <string name="pl_remove_title">Remove your playlist?</string>
-    <string name="pl_remove_text">Removes the playlist link, its guide link, the saved channels and your favourites from it on this TV. The free channels stay.</string>
-    <string name="pl_removed">Your playlist was removed</string>
-    <string name="pl_reloaded_now">Reloaded just now: %s</string>
-    <string name="livetv_set_link">Set your Live TV add-on link first (see the setup guide)</string>
-    <string name="nuvio_missing">Nuvio isn\'t installed</string>
     <string name="page_sources_rail_help">See your player app and restore hidden apps or services</string>
     <!-- TMDB key, content language and region -->
     <string name="tmdb_add">Add a TMDB key</string>
@@ -770,12 +722,12 @@
     <string name="prof_upload_photo">Upload photo from phone (QR)</string>
     <string name="prof_turn_off">Turn off profiles</string>
     <string name="prof_turn_off_title">Turn off profiles?</string>
-    <string name="prof_turn_off_text">Removes %s’s name, avatar and colour. The Watchlist, theme, language, For you picks and Live TV favourites stay on this TV.</string>
+    <string name="prof_turn_off_text">Removes %s’s name, avatar and colour. The Watchlist, theme, language and For you picks stay on this TV.</string>
     <string name="prof_turn_off_yes">Turn off</string>
     <string name="prof_off">Profiles are off</string>
     <string name="prof_delete">Delete profile</string>
     <string name="prof_delete_title">Delete %s?</string>
-    <string name="prof_delete_text">Removes %s’s Watchlist, For you picks, Live TV favourites and avatar photo. Shared TV settings stay intact.</string>
+    <string name="prof_delete_text">Removes %s’s Watchlist, For you picks and avatar photo. Shared TV settings stay intact.</string>
     <string name="prof_delete_yes">Delete</string>
     <string name="prof_deleted">Deleted %s</string>
     <string name="prof_new_name">New profile name</string>
@@ -804,7 +756,7 @@
     <string name="later">Later</string>
     <string name="hide_from_home">Hide from Home</string>
     <string name="reset_icon">Reset custom icon</string>
-    <!-- %s: an app or a tile, like Live TV -->
+    <!-- %s: an app or a tile, like All apps -->
     <string name="icon_restored">Restored default icon for %s</string>
     <!-- The greeting on Home; %1$s is one of the four, %2$s the name the viewer gave: "Good evening, Sam" -->
     <string name="hm_good_night">Good night</string>
@@ -824,7 +776,6 @@
     <string name="hm_settings">Vesper settings</string>
     <string name="hm_switch_profile">Switch profile</string>
     <string name="hm_profile_desc">Profile: %s</string>
-    <string name="hm_live_guide_desc">Live TV guide</string>
     <string name="hm_show_side">Show %s</string>
     <!-- Top bar and voice search -->
     <string name="hm_sleep_timer">Sleep timer</string>
@@ -850,7 +801,6 @@
     <!-- While an app in the dock is moved; %s is its name -->
     <string name="hm_move_app">Move %s</string>
     <string name="hm_ok_done">OK when done</string>
-    <string name="hm_ok_watch">OK to watch</string>
     <!-- Continue watching: a film's line -->
     <string name="hm_movie">Movie</string>
     <string name="hm_cw_position">%1$d of %2$d</string>
@@ -878,15 +828,6 @@
     <string name="hm_svc_pin">Pin to front</string>
     <string name="hm_svc_unpin">Unpin service</string>
     <string name="hm_svc_show_hidden">Show all hidden services (%d)</string>
-    <!-- Live TV; Live is a small badge in capitals -->
-    <string name="hm_live">Live</string>
-    <string name="hm_tv_guide">TV Guide</string>
-    <string name="hm_live_guide">Live TV Guide</string>
-    <string name="hm_live_tv">Live TV</string>
-    <string name="hm_on_now">On now</string>
-    <string name="hm_live_line">Channels with a full TV guide · watch here or in Nuvio</string>
-    <string name="hm_live_app_line">Opens its own channels and TV guide</string>
-    <string name="hm_live_hidden">Live TV is hidden. Settings › Live TV brings it back</string>
     <!-- Sleep timer; %s: a time, like 23:30 -->
     <string name="hm_sleep_15">+15 minutes</string>
     <string name="hm_sleep_30">+30 minutes</string>
@@ -905,101 +846,8 @@
     <string name="hm_hdmi_title">HDMI input</string>
     <string name="hm_hdmi_n">HDMI %d</string>
     <string name="hm_hdmi_failed">Couldn\'t open the HDMI input</string>
-    <!-- TV guide (GuideActivity), 1.7.0 -->
     <!-- Shared: %s is a reason that came from elsewhere, ended as a sentence -->
     <string name="sentence">%s.</string>
-    <!-- Live TV on Home and in the guide; %s: other channels' names -->
-    <string name="gd_also_live_on">Also live on %s</string>
-    <string name="gd_also_live">Also live</string>
-    <string name="gd_press_ok_guide">Press OK to open the TV guide</string>
-    <plurals name="gd_min_left">
-        <item quantity="one">%d min left</item>
-        <item quantity="other">%d min left</item>
-    </plurals>
-    <!-- %s: the next programme's title -->
-    <string name="gd_up_next">Up next: %s</string>
-    <!-- The guide's screen; Live TV is shown in capitals -->
-    <string name="gd_live_tv">Live TV</string>
-    <string name="gd_audio_only">Audio only</string>
-    <string name="gd_loading_channels">Loading channels…</string>
-    <string name="gd_buffering">Buffering…</string>
-    <string name="gd_load_failed">Couldn\'t load channels. Check the internet connection.</string>
-    <string name="gd_playlist_failed_title">Couldn\'t load your playlist</string>
-    <!-- %s: what went wrong, starting with a capital -->
-    <string name="gd_playlist_failed">%s. Check it in Settings → Live TV, or pick another country at the top.</string>
-    <string name="gd_addon_failed">%s. Check the add-on in Settings → Apps &amp; sources, or pick another list at the top.</string>
-    <!-- %s: a channel list's name -->
-    <string name="gd_addon_failed_title">Couldn\'t load %s</string>
-    <string name="gd_loading_country">Loading %s…</string>
-    <!-- What went wrong, shown after a capital is added: starts small -->
-    <string name="gd_addon_unreadable">the add-on sent a list Vesper can\'t read</string>
-    <string name="gd_addon_removed">This add-on was removed</string>
-    <string name="gd_pick_other_list">Pick another list at the top.</string>
-    <string name="gd_no_channels">No channels for this choice</string>
-    <string name="gd_pick_other_filter">Pick another category or language at the top</string>
-    <!-- Playing a channel; %s: its name -->
-    <string name="gd_tuning">Tuning %s…</string>
-    <string name="gd_no_link">No link for this channel</string>
-    <string name="gd_addon_no_links">This add-on doesn\'t give links to play its channels.</string>
-    <string name="gd_addon_get_failed">Couldn\'t get this channel from the add-on</string>
-    <string name="gd_not_working">This channel isn\'t working right now</string>
-    <plurals name="gd_links_failed">
-        <item quantity="one">Its only link didn\'t answer.</item>
-        <item quantity="other">None of its %d links answered.</item>
-    </plurals>
-    <string name="gd_off_air">It may be off air or not available where you are.</string>
-    <string name="gd_tip_retry">Press OK to try again.</string>
-    <string name="gd_tip_other">Press ▲ or ▼ for another channel.</string>
-    <string name="gd_nuvio_missing">Nuvio isn\'t installed</string>
-    <!-- The line under the chips; after "loading" and "updated" the line goes on -->
-    <plurals name="gd_channels">
-        <item quantity="one">%d channel</item>
-        <item quantity="other">%d channels</item>
-    </plurals>
-    <string name="gd_with_guide">%d with guide</string>
-    <!-- %s: the add-on a list comes from -->
-    <string name="gd_from_addon">from %s</string>
-    <string name="gd_loading_guide_more">loading guide…</string>
-    <!-- %s: a time or a day -->
-    <string name="gd_updated">updated %s</string>
-    <!-- The chips and their lists -->
-    <string name="gd_all_sources">All sources</string>
-    <string name="gd_working">Working</string>
-    <string name="gd_my_addons">My add-ons</string>
-    <string name="gd_src_validated">Validated list</string>
-    <string name="gd_src_online">Health-checked list</string>
-    <string name="gd_all_categories">All categories</string>
-    <string name="gd_favourites">Favourites</string>
-    <string name="gd_other">Other</string>
-    <string name="gd_all_languages">All languages</string>
-    <!-- Beside a country's channel count: how many have a TV guide -->
-    <string name="gd_country_guide">%d guide</string>
-    <!-- Instead of a channel count, for an add-on's list that hasn't been read yet -->
-    <string name="gd_addon_unknown_count">add-on</string>
-    <!-- A channel's menu -->
-    <string name="gd_fav_remove">Remove from favourites</string>
-    <string name="gd_fav_add">Add to favourites</string>
-    <string name="gd_watch_full">Watch full screen</string>
-    <string name="gd_category">Category</string>
-    <string name="gd_language">Language</string>
-    <string name="gd_try_link">Try another link (%d)</string>
-    <!-- The channel and programme info; Next and Then are followed by a time and a title -->
-    <string name="gd_next">Next</string>
-    <string name="gd_then">Then</string>
-    <string name="gd_on_now">On now</string>
-    <string name="gd_today">Today</string>
-    <string name="gd_ended">Ended</string>
-    <plurals name="gd_links">
-        <item quantity="one">%d link</item>
-        <item quantity="other">%d links</item>
-    </plurals>
-    <string name="gd_hold_ok_other">hold OK to try another</string>
-    <string name="gd_addon_guide_busy">The add-on\'s guide didn\'t answer. It\'s asked again in a minute.</string>
-    <string name="gd_loading_the_guide">Loading the guide…</string>
-    <string name="gd_loading_guide">Loading guide…</string>
-    <string name="gd_no_listing">No listing for this time</string>
-    <string name="gd_no_guide_channel">No TV guide for this channel</string>
-    <string name="gd_no_guide">No TV guide</string>
     <!-- Streaming: service pages, Spotlight, Details (Streaming), 1.7.0 -->
     <!-- Titles made in the content region. %s: a country as it reads after "from" (English: "India", "the Netherlands"); in a translation the country's name comes without an article, so write the sentence around that -->
     <string name="st_from_country">From %s</string>
@@ -1116,14 +964,7 @@
     <string name="ps_tmdb_empty">TMDB key is empty.</string>
     <string name="ps_tmdb_token_short">That TMDB Read Access Token looks incomplete — make sure you copied the whole thing.</string>
     <string name="ps_tmdb_bad">That doesn\'t look like a TMDB API Key or Read Access Token.</string>
-    <string name="ps_err_livetv_url">Live TV add-on URL must be a valid https:// address.</string>
-    <string name="ps_err_pl_url">The playlist link must be an http:// or https:// address.</string>
     <!-- %s: why, starting with a small letter -->
-    <string name="ps_pl_later">The TV couldn\'t open the playlist right now (%s); it tries again when you open Live TV.</string>
-    <string name="ps_pl_failed">Playlist not saved: %s.</string>
-    <string name="ps_err_guide_url">The guide (XMLTV) link must be an http:// or https:// address.</string>
-    <string name="ps_err_guide_with">The guide link wasn\'t saved either, as it goes with the new playlist.</string>
-    <string name="ps_err_guide_first">Add a playlist link first; the guide link goes with it.</string>
     <!-- %s: where on the TV (Settings → Apps & sources → …) -->
     <string name="ps_addon_lists_note">Pick which of its lists show on the Watchlist shelf on your TV: %s.</string>
     <!-- %s: why, from the add-on's answer -->
@@ -1136,13 +977,6 @@
     <string name="ps_f_tmdb">TMDB key</string>
     <string name="ps_f_tmdb_verified">TMDB key (verified)</string>
     <string name="ps_f_tmdb_unchecked">TMDB key (couldn\'t reach TMDB right now to verify)</string>
-    <string name="ps_f_livetv">Live TV URL</string>
-    <string name="ps_f_playlist">My playlist</string>
-    <plurals name="ps_f_playlist_n">
-        <item quantity="one">My playlist (%d channel)</item>
-        <item quantity="other">My playlist (%d channels)</item>
-    </plurals>
-    <string name="ps_f_guide">Guide link</string>
     <string name="ps_f_nextdns">NextDNS ID</string>
     <!-- %s: an add-on's name; %2$s: what it's used for -->
     <string name="ps_f_addon">add-on %s</string>
@@ -1178,21 +1012,9 @@
     <string name="ps_key_step4">Copy the %s (Read Access Token works too) and paste it above.</string>
     <string name="ps_city_label">Weather city (optional — leave blank for automatic)</string>
     <string name="ps_city_example">e.g. Ghent, Belgium or Austin, TX</string>
-    <string name="ps_advanced">Advanced (Live TV &amp; NextDNS)</string>
-    <string name="ps_livetv_label">Live TV add-on URL (optional)</string>
+    <string name="ps_advanced">Advanced (NextDNS)</string>
     <!-- %s: a link, "setup guide" -->
-    <string name="ps_livetv_hint">Only needed if you self-host the Live TV Cloudflare add-on (%s). The built-in TV guide works without this.</string>
-    <string name="ps_setup_guide">setup guide</string>
-    <string name="ps_pl_label">My playlist (M3U / M3U8 link)</string>
     <string name="ps_saved">Saved</string>
-    <string name="ps_replace">Paste a new link to replace</string>
-    <string name="ps_pl_example">http://… or https://…/playlist.m3u</string>
-    <string name="ps_pl_hint">Its channels show up in Live TV next to the free ones. The link stays on this TV and isn\'t shown again, as it often holds your login. Vesper comes with no lists.</string>
-    <string name="ps_guide_label">Guide (XMLTV) link</string>
-    <string name="ps_guide_example">.xml or .xml.gz</string>
-    <string name="ps_guide_first">Add a playlist first</string>
-    <string name="ps_guide_hint">Optional. Without it, the guide named inside your playlist is used.</string>
-    <string name="ps_guide_own">Use the playlist’s own guide</string>
     <string name="ps_nextdns_label">NextDNS Profile ID (optional)</string>
     <string name="ps_nextdns_example">6-character ID</string>
     <!-- %1$s: the link my.nextdns.io; %2$s: the setting's name (Ad & tracker blocking); %3$s: where on the TV (Settings → Device & storage) -->
@@ -1217,7 +1039,7 @@
     <string name="ps_profiles_intro">Rename profiles or upload a circular avatar photo from your phone. Photos stay locally on your TV.</string>
     <string name="ps_loading_profiles">Loading profiles…</string>
     <string name="ps_card_backup">Backup &amp; Restore</string>
-    <string name="ps_backup_intro">Save all settings, profiles, watchlists, Live TV favourites and profile photos to one file on your phone. Your TMDB key, NextDNS key and private playlist links are left out unless you tick the box below.</string>
+    <string name="ps_backup_intro">Save all settings, profiles, watchlists and profile photos to one file on your phone. Your TMDB key, NextDNS key, Jellyfin sign-in and Seerr key are left out unless you tick the box below.</string>
     <string name="ps_backup_secrets">Include TMDB key, NextDNS key &amp; private links</string>
     <string name="ps_pass_new">Passphrase to lock them (8+ characters)</string>
     <string name="ps_pass_again">The same passphrase again</string>
@@ -1236,8 +1058,6 @@
     <string name="ps_added_done">Added. Press Done on your TV.</string>
     <string name="ps_no_tv">Could not reach TV</string>
     <string name="ps_saving">Saving…</string>
-    <string name="ps_own_guide_done">Now using the guide named inside your playlist. Press Done on your TV.</string>
-    <string name="ps_checking_pl">Checking your playlist on the TV…</string>
     <string name="ps_saved_done">Saved. Press Done on your TV.</string>
     <string name="ps_change">Change</string>
     <string name="ps_reset">Reset</string>
@@ -1285,55 +1105,6 @@
     <!-- The page from an old QR code. %s: where on the TV (Settings → Phone setup (QR)) -->
     <string name="ps_expired_title">Setup link expired</string>
     <string name="ps_expired_text">This setup link is from an earlier session. Open %s on your TV and scan the new QR code.</string>
-    <!-- My playlist: why a playlist or its guide can't load, and its channel counts (Playlist), 1.7.0 -->
-    <!-- What the TV says about your playlist: in Settings, on the phone page and in the guide -->
-    <plurals name="pl_channels">
-        <item quantity="one">%d channel</item>
-        <item quantity="other">%d channels</item>
-    </plurals>
-    <!-- After the channel count, as in "155 channels · 20 with guide" -->
-    <plurals name="pl_with_guide">
-        <item quantity="one">%d with guide</item>
-        <item quantity="other">%d with guide</item>
-    </plurals>
-    <string name="pl_no_guide">no guide</string>
-    <!-- %s: what went wrong with the guide, starting with a small letter -->
-    <string name="pl_guide_problem">guide: %s</string>
-    <!-- Why the playlist couldn't load (shown on its own, or after "Playlist not saved:") -->
-    <string name="pl_none">No playlist is set</string>
-    <string name="pl_changed">The playlist was changed or removed meanwhile</string>
-    <string name="pl_not_loaded_yet">The playlist hasn\'t loaded yet</string>
-    <string name="pl_saved_unreadable">Couldn\'t read the saved playlist</string>
-    <string name="pl_store_failed">Couldn\'t store the channels on this TV: its storage may be full</string>
-    <string name="pl_too_big">The playlist is too big for this TV\'s memory</string>
-    <string name="pl_not_m3u">That link isn\'t an M3U playlist</string>
-    <string name="pl_single_stream">That link is a single video stream, not a list of channels</string>
-    <string name="pl_only_vod">It only has films and series, no live channels</string>
-    <string name="pl_no_channels">No live channels found in it</string>
-    <!-- "it": the playlist -->
-    <string name="pl_unreadable">Couldn\'t read it</string>
-    <string name="pl_too_large">That link is too large to be a playlist</string>
-    <string name="pl_bad_address">That isn\'t a valid web address</string>
-    <string name="pl_not_web">That link isn\'t a web address</string>
-    <string name="pl_no_server">Couldn\'t find that server (check the address)</string>
-    <string name="pl_offline">The TV is offline right now</string>
-    <!-- http:// and HTTP stay as they are -->
-    <string name="pl_secure_failed">The secure connection failed (if your provider only works over plain HTTP, use http://)</string>
-    <!-- "it": the server -->
-    <string name="pl_unreachable">Couldn\'t reach it right now</string>
-    <string name="pl_bad_redirect">The server sent a broken redirect</string>
-    <string name="pl_empty_redirect">The server sent an empty redirect</string>
-    <string name="pl_too_many_redirects">Too many redirects</string>
-    <!-- %d: the web server's answer code, like 403 or 500 -->
-    <string name="pl_http">The server answered HTTP %d</string>
-    <string name="pl_http_login">The server answered HTTP %d (check your login or subscription)</string>
-    <string name="pl_http_not_found">The server answered HTTP %d (not found: check the link)</string>
-    <!-- Why the guide (the XMLTV link) came up short; "it": the guide -->
-    <string name="pl_guide_too_big">The guide is too big for this TV\'s memory</string>
-    <string name="pl_guide_unreadable">Couldn\'t read the guide</string>
-    <string name="pl_guide_cut">It broke off before the end, so some channels may be missing; it tries again in a few hours</string>
-    <string name="pl_guide_cut_again">It broke off before the end again, so some channels may be missing; it tries again tomorrow</string>
-    <string name="pl_guide_big">It\'s too big to read in full, so some channels may be missing</string>
     <!-- Add-ons: what they are used for, how they are doing, and why one can't be added (Addons), 1.7.0 -->
     <!-- An add-on without a name of its own -->
     <string name="ad_default_name">Add-on</string>
@@ -1554,7 +1325,7 @@
     <string name="wn_screensaver_title">Ambient as the screensaver</string>
     <string name="wn_screensaver">Ambient can be the TV\'s own screensaver, over any app. Settings › Device &amp; storage › TV screensaver.</string>
     <string name="wn_remote_title">Remote buttons</string>
-    <string name="wn_remote">Give a spare remote button a job: an app, All apps, Live TV or Vesper settings. Settings › Device &amp; storage.</string>
+    <string name="wn_remote">Give a spare remote button a job: an app, All apps or Vesper settings. Settings › Device &amp; storage.</string>
     <string name="wn_language_title">Your language</string>
     <string name="wn_language">Vesper follows the TV\'s language: Dutch, French, German, Italian, Spanish, Portuguese (Brazil) and Polish.</string>
     <string name="wn_continue_title">Continue watching in order</string>

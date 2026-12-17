@@ -296,10 +296,6 @@ public class HomeButtonService extends AccessibilityService {
                 openVesper(true);
             } else if (Remap.HOME.equals(job)) {
                 openVesper();
-            } else if (Remap.GUIDE.equals(job)) {
-                // "Live TV" opens what Live TV on Home opens (1.7.0): the app chosen for it, else Vesper's guide
-                String app = Apps.liveTvApp(this);
-                if (app == null || !Apps.launchPackage(this, app)) Apps.start(this, new Intent(this, GuideActivity.class));
             } else if (Remap.SETTINGS.equals(job)) {
                 // the open one if there is one: pressed again, it never piles up a second Settings
                 Apps.start(this, new Intent(this, SettingsActivity.class)

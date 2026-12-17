@@ -133,9 +133,6 @@
     <!-- en: All apps -->
     <string name="remote_job_all_apps">Alle Apps</string>
 
-    <!-- en: Live TV -->
-    <string name="remote_job_live_tv">Live-TV</string>
-
     <!-- en: Vesper settings -->
     <string name="remote_job_settings">Vesper-Einstellungen</string>
 
@@ -565,66 +562,6 @@
     <!-- en: unhide restore streaming -->
     <string name="set_sources_hidden_services_words">einblenden wiederherstellen ausgeblendet streaming dienste</string>
 
-    <!-- en: Open TV guide -->
-    <string name="set_livetv_guide">TV-Programm öffnen</string>
-
-    <!-- en: Channels and listings from your playlist or Live TV add-on -->
-    <string name="set_livetv_guide_help">Sender und Sendungen aus deiner Playlist oder deinem Live-TV-Add-on</string>
-
-    <!-- en: epg channels listings -->
-    <string name="set_livetv_guide_words">epg sender programm sendungen fernsehprogramm</string>
-
-    <!-- en: Live TV on Home -->
-    <string name="set_livetv_home">Live-TV auf dem Startbildschirm</string>
-
-    <!-- en: Show Live TV in the dock (or the services row in Classic layout). Off, the guide still opens from here -->
-    <string name="set_livetv_home_help">Zeigt Live-TV im Dock (bzw. in der Dienste-Reihe im klassischen Layout). Ist es aus, öffnet sich das TV-Programm weiter von hier</string>
-
-    <!-- en: dock -->
-    <string name="set_livetv_home_words">dock</string>
-
-    <!-- en: Live TV opens -->
-    <string name="set_livetv_opens">Live-TV öffnet</string>
-
-    <!-- en: Vesper\'s TV guide, or another app with its own guide, such as Nuvio or an IPTV app -->
-    <string name="set_livetv_opens_help">Das TV-Programm von Vesper oder eine andere App mit eigenem TV-Programm, etwa Nuvio oder eine IPTV-App</string>
-
-    <!-- en: iptv app guide channels -->
-    <string name="set_livetv_opens_words">iptv app guide channels sender programm</string>
-
-    <!-- en: Vesper\'s TV guide -->
-    <string name="set_livetv_opens_vesper">TV-Programm von Vesper</string>
-
-    <!-- en: Another app… -->
-    <string name="set_livetv_opens_other">Eine andere App…</string>
-
-    <!-- en: My playlist -->
-    <string name="set_livetv_playlist">Meine Playlist</string>
-
-    <!-- en: Your own M3U list as a source in the TV guide. Add it with Phone setup (QR) -->
-    <string name="set_livetv_playlist_help">Deine eigene M3U-Liste als Quelle im TV-Programm. Hinzufügen über Einrichtung per Handy (QR)</string>
-
-    <!-- en: m3u iptv channels xmltv epg -->
-    <string name="set_livetv_playlist_words">m3u iptv sender xmltv epg playlist</string>
-
-    <!-- en: TV add-ons -->
-    <string name="set_livetv_addons">TV-Add-ons</string>
-
-    <!-- en: Channel lists from your add-ons show up in the guide next to your playlist. Add them with Phone setup (QR) -->
-    <string name="set_livetv_addons_help">Senderlisten aus deinen Add-ons erscheinen im TV-Programm neben deiner Playlist. Hinzufügen über Einrichtung per Handy (QR)</string>
-
-    <!-- en: addons channels -->
-    <string name="set_livetv_addons_words">addons sender</string>
-
-    <!-- en: Install Live TV in Nuvio -->
-    <string name="set_livetv_nuvio">Live-TV in Nuvio installieren</string>
-
-    <!-- en: Adds the add-on with the “TV GUIDE” link to the Nuvio profile in use -->
-    <string name="set_livetv_nuvio_help">Fügt dem aktiven Nuvio-Profil das Add-on mit dem Link „TV GUIDE“ hinzu</string>
-
-    <!-- en: addon -->
-    <string name="set_livetv_nuvio_words">addon</string>
-
     <!-- en: Clear app caches -->
     <string name="set_device_caches">App-Caches leeren</string>
 
@@ -790,8 +727,8 @@
     <!-- en: off bedtime -->
     <string name="set_rail_sleep_words">aus ausschalten standby schlafen schlafenszeit timer</string>
 
-    <!-- en: Give a spare button on the remote a job: an app, All apps, Live TV or Vesper\'s settings -->
-    <string name="set_device_remote_help">Gib einer freien Taste der Fernbedienung eine Aufgabe: eine App, Alle Apps, Live-TV oder die Vesper-Einstellungen</string>
+    <!-- en: Give a spare button on the remote a job: an app, All apps or Vesper\'s settings -->
+    <string name="set_device_remote_help">Gib einer freien Taste der Fernbedienung eine Aufgabe: eine App, Alle Apps oder die Vesper-Einstellungen</string>
 
     <!-- en: remap key shortcut map assign netflix -->
     <string name="set_device_remote_words">belegen tastenbelegung kurzbefehl zuweisen taste knopf netflix</string>
@@ -988,12 +925,6 @@
     <!-- en: TMDB key, icon pack, default player, add-ons, Watch Next and hidden items. -->
     <string name="page_sources_about">TMDB-Schlüssel, Icon-Paket, Standard-Player, Add-ons, Watch Next und Ausgeblendetes.</string>
 
-    <!-- en: Live TV -->
-    <string name="page_livetv">Live-TV</string>
-
-    <!-- en: TV guide, M3U playlist, TV add-ons and the Nuvio Live TV add-on. -->
-    <string name="page_livetv_about">TV-Programm, M3U-Playlist, TV-Add-ons und das Live-TV-Add-on von Nuvio.</string>
-
     <!-- en: Device & storage -->
     <string name="page_device">Gerät &amp; Speicher</string>
 
@@ -1062,9 +993,6 @@
 
     <!-- en: Apps & services -->
     <string name="sec_apps_services">Apps &amp; Dienste</string>
-
-    <!-- en: Live TV -->
-    <string name="sec_livetv">Live-TV</string>
 
     <!-- en: Vesper settings -->
     <string name="rail_brand">Einstellungen von Vesper</string>
@@ -1379,9 +1307,6 @@
     <!-- en: Open › -->
     <string name="value_open">Öffnen ›</string>
 
-    <!-- en: Add › -->
-    <string name="value_add">Hinzufügen ›</string>
-
     <!-- en: Allow › -->
     <string name="value_allow">Zulassen ›</string>
 
@@ -1396,9 +1321,6 @@
 
     <!-- en: Auto (%s) -->
     <string name="auto_value">Auto (%s)</string>
-
-    <!-- en: today %s -->
-    <string name="today_at">heute um %s</string>
 
     <!-- en: Projector changes -->
     <string name="sec_projector_changes">Änderungen am Beamer</string>
@@ -1571,8 +1493,8 @@
     <!-- en: Phone setup & backup (QR) -->
     <string name="backup_card_title">Einrichtung per Handy &amp; Sicherung (QR)</string>
 
-    <!-- en: Export or restore a single backup file, upload profile photos & icons, or paste TMDB & Live TV links -->
-    <string name="backup_card_desc">Eine Sicherungsdatei exportieren oder wiederherstellen, Profilfotos &amp; Icons hochladen oder TMDB- &amp; Live-TV-Links einfügen</string>
+    <!-- en: Export or restore a single backup file, upload profile photos & icons, or paste your TMDB key -->
+    <string name="backup_card_desc">Eine Sicherungsdatei exportieren oder wiederherstellen, Profilfotos &amp; Icons hochladen oder deinen TMDB-Schlüssel einfügen</string>
 
     <!-- en: The highlights of Vesper %s, as Home shows them once after an update -->
     <string name="whats_new_help">Die Highlights von Vesper %s, wie der Startbildschirm sie nach einem Update einmal zeigt</string>
@@ -1689,8 +1611,8 @@
     <!-- en: Film artwork and the time when nobody’s using the TV -->
     <string name="check_saver_help">Filmszenen und die Uhrzeit, wenn niemand den Fernseher nutzt</string>
 
-    <!-- en: Upload custom icons for apps, Live TV, All apps & Settings or set your weather city -->
-    <string name="check_phone_help">Eigene Icons für Apps, Live-TV, Alle Apps &amp; Einstellungen hochladen oder deinen Wetterort festlegen</string>
+    <!-- en: Upload custom icons for apps, All apps & Settings or set your weather city -->
+    <string name="check_phone_help">Eigene Icons für Apps, Alle Apps &amp; Einstellungen hochladen oder deinen Wetterort festlegen</string>
 
     <!-- en: Hide setup checklist -->
     <string name="check_hide">Einrichtungsliste ausblenden</string>
@@ -1782,69 +1704,6 @@
 
     <!-- en: Allow Continue watching access -->
     <string name="cw_allow_title">Zugriff auf Weiterschauen zulassen</string>
-
-    <!-- en: Reloading… -->
-    <string name="pl_reloading">Wird neu geladen…</string>
-
-    <!-- en: Not loaded yet -->
-    <string name="pl_not_loaded">Noch nicht geladen</string>
-
-    <!-- en: Reloading your playlist and its guide… -->
-    <string name="pl_reloading_help">Deine Playlist und ihr TV-Programm werden neu geladen…</string>
-
-    <!-- en: %s. -->
-    <string name="pl_note">%s.</string>
-
-    <!-- en: Couldn\'t reload: %s. The saved channels keep working. -->
-    <string name="pl_reload_failed_keep">Neu laden fehlgeschlagen: %s. Die gespeicherten Sender funktionieren weiter.</string>
-
-    <!-- en: Updated %s. -->
-    <string name="pl_updated">Aktualisiert %s.</string>
-
-    <!-- en: Loads when you open Live TV. -->
-    <string name="pl_loads_on_open">Wird geladen, wenn du Live-TV öffnest.</string>
-
-    <!-- en: Guide: %s. -->
-    <string name="pl_guide_error">TV-Programm: %s.</string>
-
-    <!-- en: Change the link with Phone setup (QR). -->
-    <string name="pl_change_link">Ändere den Link über Einrichtung per Handy (QR).</string>
-
-    <!-- en: Change link on your phone -->
-    <string name="pl_change_link_phone">Link am Handy ändern</string>
-
-    <!-- en: Use the playlist\'s own guide -->
-    <string name="pl_own_guide">TV-Programm aus der Playlist nutzen</string>
-
-    <!-- en: Couldn\'t reload -->
-    <string name="pl_reload_failed_short">Neu laden fehlgeschlagen</string>
-
-    <!-- en: updated %s -->
-    <string name="pl_updated_when">aktualisiert %s</string>
-
-    <!-- en: Couldn\'t reload: %s -->
-    <string name="pl_reload_failed">Neu laden fehlgeschlagen: %s</string>
-
-    <!-- en: Now using the guide named in your playlist -->
-    <string name="pl_using_own_guide">Jetzt mit dem TV-Programm, das in deiner Playlist steht</string>
-
-    <!-- en: Remove your playlist? -->
-    <string name="pl_remove_title">Deine Playlist entfernen?</string>
-
-    <!-- en: Removes the playlist link, its guide link, the saved channels and your favourites from it on this TV. The free channels stay. -->
-    <string name="pl_remove_text">Entfernt auf diesem Fernseher den Playlist-Link, den TV-Programm-Link, die gespeicherten Sender und deine Favoriten daraus. Die kostenlosen Sender bleiben.</string>
-
-    <!-- en: Your playlist was removed -->
-    <string name="pl_removed">Deine Playlist wurde entfernt</string>
-
-    <!-- en: Reloaded just now: %s -->
-    <string name="pl_reloaded_now">Gerade neu geladen: %s</string>
-
-    <!-- en: Set your Live TV add-on link first (see the setup guide) -->
-    <string name="livetv_set_link">Leg zuerst den Link deines Live-TV-Add-ons fest (siehe Einrichtungsanleitung)</string>
-
-    <!-- en: Nuvio isn\'t installed -->
-    <string name="nuvio_missing">Nuvio ist nicht installiert</string>
 
     <!-- en: See your player app and restore hidden apps or services -->
     <string name="page_sources_rail_help">Sieh deine Player-App und hol ausgeblendete Apps oder Dienste zurück</string>
@@ -2076,8 +1935,8 @@
     <!-- en: Turn off profiles? -->
     <string name="prof_turn_off_title">Profile ausschalten?</string>
 
-    <!-- en: Removes %s’s name, avatar and colour. The Watchlist, theme, language, For you picks and Live TV favourites stay on this TV. -->
-    <string name="prof_turn_off_text">Entfernt Namen, Avatar und Farbe von %s. Merkliste, Design, Sprache, Vorschläge für dich und Live-TV-Favoriten bleiben auf diesem Fernseher.</string>
+    <!-- en: Removes %s’s name, avatar and colour. The Watchlist, theme, language and For you picks stay on this TV. -->
+    <string name="prof_turn_off_text">Entfernt Namen, Avatar und Farbe von %s. Merkliste, Design, Sprache und Vorschläge für dich bleiben auf diesem Fernseher.</string>
 
     <!-- en: Turn off -->
     <string name="prof_turn_off_yes">Ausschalten</string>
@@ -2091,8 +1950,8 @@
     <!-- en: Delete %s? -->
     <string name="prof_delete_title">%s löschen?</string>
 
-    <!-- en: Removes %s’s Watchlist, For you picks, Live TV favourites and avatar photo. Shared TV settings stay intact. -->
-    <string name="prof_delete_text">Entfernt Merkliste, Vorschläge für dich, Live-TV-Favoriten und Avatarfoto von %s. Gemeinsame Einstellungen des Fernsehers bleiben erhalten.</string>
+    <!-- en: Removes %s’s Watchlist, For you picks and avatar photo. Shared TV settings stay intact. -->
+    <string name="prof_delete_text">Entfernt Merkliste, Vorschläge für dich und Avatarfoto von %s. Gemeinsame Einstellungen des Fernsehers bleiben erhalten.</string>
 
     <!-- en: Delete -->
     <string name="prof_delete_yes">Löschen</string>
@@ -2211,9 +2070,6 @@
     <!-- en: Profile: %s -->
     <string name="hm_profile_desc">Profil: %s</string>
 
-    <!-- en: Live TV guide -->
-    <string name="hm_live_guide_desc">Live-TV-Programm</string>
-
     <!-- en: Show %s -->
     <string name="hm_show_side">%s anzeigen</string>
 
@@ -2273,9 +2129,6 @@
 
     <!-- en: OK when done -->
     <string name="hm_ok_done">OK, wenn fertig</string>
-
-    <!-- en: OK to watch -->
-    <string name="hm_ok_watch">OK zum Ansehen</string>
 
     <!-- en: Movie -->
     <string name="hm_movie">Film</string>
@@ -2343,30 +2196,6 @@
     <!-- en: Show all hidden services (%d) -->
     <string name="hm_svc_show_hidden">Alle ausgeblendeten Dienste zeigen (%d)</string>
 
-    <!-- en: Live -->
-    <string name="hm_live">Live</string>
-
-    <!-- en: TV Guide -->
-    <string name="hm_tv_guide">TV-Programm</string>
-
-    <!-- en: Live TV Guide -->
-    <string name="hm_live_guide">Live-TV-Programm</string>
-
-    <!-- en: Live TV -->
-    <string name="hm_live_tv">Live-TV</string>
-
-    <!-- en: On now -->
-    <string name="hm_on_now">Jetzt läuft</string>
-
-    <!-- en: Channels with a full TV guide · watch here or in Nuvio -->
-    <string name="hm_live_line">Sender mit vollem TV-Programm · hier oder in Nuvio schauen</string>
-
-    <!-- en: Opens its own channels and TV guide -->
-    <string name="hm_live_app_line">Öffnet die Sender und das TV-Programm dieser App</string>
-
-    <!-- en: Live TV is hidden. Settings › Live TV brings it back -->
-    <string name="hm_live_hidden">Live-TV ist ausgeblendet. Unter Einstellungen › Live-TV wieder anzeigen</string>
-
     <!-- en: +15 minutes -->
     <string name="hm_sleep_15">+15 Minuten</string>
 
@@ -2414,217 +2243,6 @@
 
     <!-- en: %s. -->
     <string name="sentence">%s.</string>
-
-    <!-- en: Also live on %s -->
-    <string name="gd_also_live_on">Auch live auf %s</string>
-
-    <!-- en: Also live -->
-    <string name="gd_also_live">Auch live</string>
-
-    <!-- en: Press OK to open the TV guide -->
-    <string name="gd_press_ok_guide">Drück OK, um das TV-Programm zu öffnen</string>
-
-    <!-- en one: %d min left -->
-    <!-- en other: %d min left -->
-    <plurals name="gd_min_left">
-        <item quantity="one">noch %d Min.</item>
-        <item quantity="other">noch %d Min.</item>
-    </plurals>
-
-    <!-- en: Up next: %s -->
-    <string name="gd_up_next">Als Nächstes: %s</string>
-
-    <!-- en: Live TV -->
-    <string name="gd_live_tv">Live-TV</string>
-
-    <!-- en: Audio only -->
-    <string name="gd_audio_only">Nur Audio</string>
-
-    <!-- en: Loading channels… -->
-    <string name="gd_loading_channels">Sender werden geladen…</string>
-
-    <!-- en: Buffering… -->
-    <string name="gd_buffering">Puffern…</string>
-
-    <!-- en: Couldn\'t load channels. Check the internet connection. -->
-    <string name="gd_load_failed">Sender ließen sich nicht laden. Prüf die Internetverbindung.</string>
-
-    <!-- en: Couldn\'t load your playlist -->
-    <string name="gd_playlist_failed_title">Deine Playlist ließ sich nicht laden</string>
-
-    <!-- en: %s. Check it in Settings → Live TV, or pick another country at the top. -->
-    <string name="gd_playlist_failed">%s. Prüf sie unter Einstellungen → Live-TV oder wähl oben ein anderes Land.</string>
-
-    <!-- en: %s. Check the add-on in Settings → Apps & sources, or pick another list at the top. -->
-    <string name="gd_addon_failed">%s. Prüf das Add-on unter Einstellungen → Apps &amp; Quellen oder wähl oben eine andere Liste.</string>
-
-    <!-- en: Couldn\'t load %s -->
-    <string name="gd_addon_failed_title">%s ließ sich nicht laden</string>
-
-    <!-- en: Loading %s… -->
-    <string name="gd_loading_country">%s wird geladen…</string>
-
-    <!-- en: the add-on sent a list Vesper can\'t read -->
-    <string name="gd_addon_unreadable">das Add-on hat eine Liste geschickt, die Vesper nicht lesen kann</string>
-
-    <!-- en: This add-on was removed -->
-    <string name="gd_addon_removed">Dieses Add-on wurde entfernt</string>
-
-    <!-- en: Pick another list at the top. -->
-    <string name="gd_pick_other_list">Wähl oben eine andere Liste.</string>
-
-    <!-- en: No channels for this choice -->
-    <string name="gd_no_channels">Keine Sender für diese Auswahl</string>
-
-    <!-- en: Pick another category or language at the top -->
-    <string name="gd_pick_other_filter">Wähl oben eine andere Kategorie oder Sprache</string>
-
-    <!-- en: Tuning %s… -->
-    <string name="gd_tuning">%s wird eingestellt…</string>
-
-    <!-- en: No link for this channel -->
-    <string name="gd_no_link">Kein Link für diesen Sender</string>
-
-    <!-- en: This add-on doesn\'t give links to play its channels. -->
-    <string name="gd_addon_no_links">Dieses Add-on liefert keine Links zum Abspielen seiner Sender.</string>
-
-    <!-- en: Couldn\'t get this channel from the add-on -->
-    <string name="gd_addon_get_failed">Dieser Sender ließ sich nicht vom Add-on holen</string>
-
-    <!-- en: This channel isn\'t working right now -->
-    <string name="gd_not_working">Dieser Sender funktioniert gerade nicht</string>
-
-    <!-- en one: Its only link didn\'t answer. -->
-    <!-- en other: None of its %d links answered. -->
-    <plurals name="gd_links_failed">
-        <item quantity="one">Sein einziger Link hat nicht geantwortet.</item>
-        <item quantity="other">Keiner seiner %d Links hat geantwortet.</item>
-    </plurals>
-
-    <!-- en: It may be off air or not available where you are. -->
-    <string name="gd_off_air">Er sendet vielleicht gerade nicht oder ist bei dir nicht verfügbar.</string>
-
-    <!-- en: Press OK to try again. -->
-    <string name="gd_tip_retry">Drück OK, um es nochmal zu versuchen.</string>
-
-    <!-- en: Press ▲ or ▼ for another channel. -->
-    <string name="gd_tip_other">Drück ▲ oder ▼ für einen anderen Sender.</string>
-
-    <!-- en: Nuvio isn\'t installed -->
-    <string name="gd_nuvio_missing">Nuvio ist nicht installiert</string>
-
-    <!-- en one: %d channel -->
-    <!-- en other: %d channels -->
-    <plurals name="gd_channels">
-        <item quantity="one">%d Sender</item>
-        <item quantity="other">%d Sender</item>
-    </plurals>
-
-    <!-- en: %d with guide -->
-    <string name="gd_with_guide">%d mit TV-Programm</string>
-
-    <!-- en: from %s -->
-    <string name="gd_from_addon">aus %s</string>
-
-    <!-- en: loading guide… -->
-    <string name="gd_loading_guide_more">TV-Programm wird geladen…</string>
-
-    <!-- en: updated %s -->
-    <string name="gd_updated">aktualisiert %s</string>
-
-    <!-- en: All sources -->
-    <string name="gd_all_sources">Alle Quellen</string>
-
-    <!-- en: Working -->
-    <string name="gd_working">Funktionierende</string>
-
-    <!-- en: My add-ons -->
-    <string name="gd_my_addons">Meine Add-ons</string>
-
-    <!-- en: Validated list -->
-    <string name="gd_src_validated">Geprüfte Liste</string>
-
-    <!-- en: Health-checked list -->
-    <string name="gd_src_online">Auf Erreichbarkeit geprüft</string>
-
-    <!-- en: All categories -->
-    <string name="gd_all_categories">Alle Kategorien</string>
-
-    <!-- en: Favourites -->
-    <string name="gd_favourites">Favoriten</string>
-
-    <!-- en: Other -->
-    <string name="gd_other">Sonstige</string>
-
-    <!-- en: All languages -->
-    <string name="gd_all_languages">Alle Sprachen</string>
-
-    <!-- en: %d guide -->
-    <string name="gd_country_guide">%d mit TV-Programm</string>
-
-    <!-- en: add-on -->
-    <string name="gd_addon_unknown_count">Add-on</string>
-
-    <!-- en: Remove from favourites -->
-    <string name="gd_fav_remove">Aus Favoriten entfernen</string>
-
-    <!-- en: Add to favourites -->
-    <string name="gd_fav_add">Zu Favoriten hinzufügen</string>
-
-    <!-- en: Watch full screen -->
-    <string name="gd_watch_full">Im Vollbild ansehen</string>
-
-    <!-- en: Category -->
-    <string name="gd_category">Kategorie</string>
-
-    <!-- en: Language -->
-    <string name="gd_language">Sprache</string>
-
-    <!-- en: Try another link (%d) -->
-    <string name="gd_try_link">Anderen Link versuchen (%d)</string>
-
-    <!-- en: Next -->
-    <string name="gd_next">Danach</string>
-
-    <!-- en: Then -->
-    <string name="gd_then">Danach</string>
-
-    <!-- en: On now -->
-    <string name="gd_on_now">Jetzt läuft</string>
-
-    <!-- en: Today -->
-    <string name="gd_today">Heute</string>
-
-    <!-- en: Ended -->
-    <string name="gd_ended">Beendet</string>
-
-    <!-- en one: %d link -->
-    <!-- en other: %d links -->
-    <plurals name="gd_links">
-        <item quantity="one">%d Link</item>
-        <item quantity="other">%d Links</item>
-    </plurals>
-
-    <!-- en: hold OK to try another -->
-    <string name="gd_hold_ok_other">OK halten für einen anderen Link</string>
-
-    <!-- en: The add-on\'s guide didn\'t answer. It\'s asked again in a minute. -->
-    <string name="gd_addon_guide_busy">Das TV-Programm des Add-ons hat nicht geantwortet. In einer Minute wird nochmal gefragt.</string>
-
-    <!-- en: Loading the guide… -->
-    <string name="gd_loading_the_guide">TV-Programm wird geladen…</string>
-
-    <!-- en: Loading guide… -->
-    <string name="gd_loading_guide">TV-Programm wird geladen…</string>
-
-    <!-- en: No listing for this time -->
-    <string name="gd_no_listing">Keine Programmdaten für diese Zeit</string>
-
-    <!-- en: No TV guide for this channel -->
-    <string name="gd_no_guide_channel">Kein TV-Programm für diesen Sender</string>
-
-    <!-- en: No TV guide -->
-    <string name="gd_no_guide">Kein TV-Programm</string>
 
     <!-- en: From %s -->
     <string name="st_from_country">Herkunft: %s</string>
@@ -2893,27 +2511,6 @@
     <!-- en: That doesn\'t look like a TMDB API Key or Read Access Token. -->
     <string name="ps_tmdb_bad">Das sieht nicht nach einem API-Schlüssel oder Read Access Token von TMDB aus.</string>
 
-    <!-- en: Live TV add-on URL must be a valid https:// address. -->
-    <string name="ps_err_livetv_url">Die URL des Live-TV-Add-ons muss eine gültige https://-Adresse sein.</string>
-
-    <!-- en: The playlist link must be an http:// or https:// address. -->
-    <string name="ps_err_pl_url">Der Playlist-Link muss eine http://- oder https://-Adresse sein.</string>
-
-    <!-- en: The TV couldn\'t open the playlist right now (%s); it tries again when you open Live TV. -->
-    <string name="ps_pl_later">Der Fernseher konnte die Playlist gerade nicht öffnen (%s); er versucht es nochmal, wenn du Live-TV öffnest.</string>
-
-    <!-- en: Playlist not saved: %s. -->
-    <string name="ps_pl_failed">Playlist nicht gespeichert: %s.</string>
-
-    <!-- en: The guide (XMLTV) link must be an http:// or https:// address. -->
-    <string name="ps_err_guide_url">Der TV-Programm-Link (XMLTV) muss eine http://- oder https://-Adresse sein.</string>
-
-    <!-- en: The guide link wasn\'t saved either, as it goes with the new playlist. -->
-    <string name="ps_err_guide_with">Der TV-Programm-Link wurde auch nicht gespeichert, da er zur neuen Playlist gehört.</string>
-
-    <!-- en: Add a playlist link first; the guide link goes with it. -->
-    <string name="ps_err_guide_first">Füg zuerst einen Playlist-Link hinzu; der TV-Programm-Link gehört dazu.</string>
-
     <!-- en: Pick which of its lists show on the Watchlist shelf on your TV: %s. -->
     <string name="ps_addon_lists_note">Wähl auf deinem Fernseher, welche seiner Listen in der Merklisten-Reihe erscheinen: %s.</string>
 
@@ -2937,22 +2534,6 @@
 
     <!-- en: TMDB key (couldn\'t reach TMDB right now to verify) -->
     <string name="ps_f_tmdb_unchecked">TMDB-Schlüssel (TMDB war zum Prüfen gerade nicht erreichbar)</string>
-
-    <!-- en: Live TV URL -->
-    <string name="ps_f_livetv">Live-TV-URL</string>
-
-    <!-- en: My playlist -->
-    <string name="ps_f_playlist">Meine Playlist</string>
-
-    <!-- en one: My playlist (%d channel) -->
-    <!-- en other: My playlist (%d channels) -->
-    <plurals name="ps_f_playlist_n">
-        <item quantity="one">Meine Playlist (%d Sender)</item>
-        <item quantity="other">Meine Playlist (%d Sender)</item>
-    </plurals>
-
-    <!-- en: Guide link -->
-    <string name="ps_f_guide">TV-Programm-Link</string>
 
     <!-- en: NextDNS ID -->
     <string name="ps_f_nextdns">NextDNS-ID</string>
@@ -3029,47 +2610,11 @@
     <!-- en: e.g. Ghent, Belgium or Austin, TX -->
     <string name="ps_city_example">z. B. Köln, Deutschland oder Wien, Österreich</string>
 
-    <!-- en: Advanced (Live TV & NextDNS) -->
-    <string name="ps_advanced">Erweitert (Live-TV &amp; NextDNS)</string>
-
-    <!-- en: Live TV add-on URL (optional) -->
-    <string name="ps_livetv_label">URL des Live-TV-Add-ons (optional)</string>
-
-    <!-- en: Only needed if you self-host the Live TV Cloudflare add-on (%s). The built-in TV guide works without this. -->
-    <string name="ps_livetv_hint">Nur nötig, wenn du das Live-TV-Add-on für Cloudflare selbst hostest (%s). Das eingebaute TV-Programm funktioniert ohne.</string>
-
-    <!-- en: setup guide -->
-    <string name="ps_setup_guide">Einrichtungsanleitung</string>
-
-    <!-- en: My playlist (M3U / M3U8 link) -->
-    <string name="ps_pl_label">Meine Playlist (M3U-/M3U8-Link)</string>
+    <!-- en: Advanced (NextDNS) -->
+    <string name="ps_advanced">Erweitert (NextDNS)</string>
 
     <!-- en: Saved -->
     <string name="ps_saved">Gespeichert</string>
-
-    <!-- en: Paste a new link to replace -->
-    <string name="ps_replace">Zum Ersetzen neuen Link einfügen</string>
-
-    <!-- en: http://… or https://…/playlist.m3u -->
-    <string name="ps_pl_example">http://… oder https://…/playlist.m3u</string>
-
-    <!-- en: Its channels show up in Live TV next to the free ones. The link stays on this TV and isn\'t shown again, as it often holds your login. Vesper comes with no lists. -->
-    <string name="ps_pl_hint">Ihre Sender erscheinen in Live-TV neben den kostenlosen. Der Link bleibt auf diesem Fernseher und wird nicht wieder angezeigt, da er oft deine Zugangsdaten enthält. Vesper bringt keine Listen mit.</string>
-
-    <!-- en: Guide (XMLTV) link -->
-    <string name="ps_guide_label">TV-Programm-Link (XMLTV)</string>
-
-    <!-- en: .xml or .xml.gz -->
-    <string name="ps_guide_example">.xml oder .xml.gz</string>
-
-    <!-- en: Add a playlist first -->
-    <string name="ps_guide_first">Füg zuerst eine Playlist hinzu</string>
-
-    <!-- en: Optional. Without it, the guide named inside your playlist is used. -->
-    <string name="ps_guide_hint">Optional. Ohne ihn wird das TV-Programm genutzt, das in deiner Playlist steht.</string>
-
-    <!-- en: Use the playlist’s own guide -->
-    <string name="ps_guide_own">TV-Programm aus der Playlist nutzen</string>
 
     <!-- en: NextDNS Profile ID (optional) -->
     <string name="ps_nextdns_label">NextDNS-Profil-ID (optional)</string>
@@ -3128,8 +2673,8 @@
     <!-- en: Backup & Restore -->
     <string name="ps_card_backup">Sichern &amp; wiederherstellen</string>
 
-    <!-- en: Save all settings, profiles, watchlists, Live TV favourites and profile photos to one file on your phone. Your TMDB key, NextDNS key and private playlist links are left out unless you tick the box below. -->
-    <string name="ps_backup_intro">Speichert alle Einstellungen, Profile, Merklisten, Live-TV-Favoriten und Profilfotos in einer Datei auf deinem Handy. TMDB-Schlüssel, NextDNS-Schlüssel und private Playlist-Links bleiben draußen, außer du setzt unten das Häkchen.</string>
+    <!-- en: Save all settings, profiles, watchlists and profile photos to one file on your phone. Your TMDB key, NextDNS key, Jellyfin sign-in and Seerr key are left out unless you tick the box below. -->
+    <string name="ps_backup_intro">Speichert alle Einstellungen, Profile, Merklisten und Profilfotos in einer Datei auf deinem Handy. TMDB-Schlüssel, NextDNS-Schlüssel, Jellyfin-Anmeldung und Seerr-Schlüssel bleiben draußen, außer du setzt unten das Häkchen.</string>
 
     <!-- en: Include TMDB key, NextDNS key & private links -->
     <string name="ps_backup_secrets">TMDB-Schlüssel, NextDNS-Schlüssel &amp; private Links mitsichern</string>
@@ -3181,12 +2726,6 @@
 
     <!-- en: Saving… -->
     <string name="ps_saving">Wird gespeichert…</string>
-
-    <!-- en: Now using the guide named inside your playlist. Press Done on your TV. -->
-    <string name="ps_own_guide_done">Jetzt mit dem TV-Programm, das in deiner Playlist steht. Drück Fertig auf deinem Fernseher.</string>
-
-    <!-- en: Checking your playlist on the TV… -->
-    <string name="ps_checking_pl">Deine Playlist wird auf dem Fernseher geprüft…</string>
 
     <!-- en: Saved. Press Done on your TV. -->
     <string name="ps_saved_done">Gespeichert. Drück Fertig auf deinem Fernseher.</string>
@@ -3311,113 +2850,6 @@
 
     <!-- en: This setup link is from an earlier session. Open %s on your TV and scan the new QR code. -->
     <string name="ps_expired_text">Dieser Einrichtungslink stammt aus einer früheren Sitzung. Öffne %s auf deinem Fernseher und scanne den neuen QR-Code.</string>
-
-    <!-- en one: %d channel -->
-    <!-- en other: %d channels -->
-    <plurals name="pl_channels">
-        <item quantity="one">%d Sender</item>
-        <item quantity="other">%d Sender</item>
-    </plurals>
-
-    <!-- en one: %d with guide -->
-    <!-- en other: %d with guide -->
-    <plurals name="pl_with_guide">
-        <item quantity="one">%d mit TV-Programm</item>
-        <item quantity="other">%d mit TV-Programm</item>
-    </plurals>
-
-    <!-- en: no guide -->
-    <string name="pl_no_guide">kein TV-Programm</string>
-
-    <!-- en: guide: %s -->
-    <string name="pl_guide_problem">TV-Programm: %s</string>
-
-    <!-- en: No playlist is set -->
-    <string name="pl_none">Keine Playlist festgelegt</string>
-
-    <!-- en: The playlist was changed or removed meanwhile -->
-    <string name="pl_changed">Die Playlist wurde inzwischen geändert oder entfernt</string>
-
-    <!-- en: The playlist hasn\'t loaded yet -->
-    <string name="pl_not_loaded_yet">Die Playlist ist noch nicht geladen</string>
-
-    <!-- en: Couldn\'t read the saved playlist -->
-    <string name="pl_saved_unreadable">Die gespeicherte Playlist ließ sich nicht lesen</string>
-
-    <!-- en: Couldn\'t store the channels on this TV: its storage may be full -->
-    <string name="pl_store_failed">Die Sender ließen sich nicht auf diesem Fernseher speichern: Sein Speicher ist vielleicht voll</string>
-
-    <!-- en: The playlist is too big for this TV\'s memory -->
-    <string name="pl_too_big">Die Playlist ist zu groß für den Arbeitsspeicher dieses Fernsehers</string>
-
-    <!-- en: That link isn\'t an M3U playlist -->
-    <string name="pl_not_m3u">Dieser Link ist keine M3U-Playlist</string>
-
-    <!-- en: That link is a single video stream, not a list of channels -->
-    <string name="pl_single_stream">Dieser Link ist ein einzelner Videostream, keine Senderliste</string>
-
-    <!-- en: It only has films and series, no live channels -->
-    <string name="pl_only_vod">Sie enthält nur Filme und Serien, keine Live-Sender</string>
-
-    <!-- en: No live channels found in it -->
-    <string name="pl_no_channels">Keine Live-Sender darin gefunden</string>
-
-    <!-- en: Couldn\'t read it -->
-    <string name="pl_unreadable">Die Playlist ließ sich nicht lesen</string>
-
-    <!-- en: That link is too large to be a playlist -->
-    <string name="pl_too_large">Dieser Link ist zu groß für eine Playlist</string>
-
-    <!-- en: That isn\'t a valid web address -->
-    <string name="pl_bad_address">Das ist keine gültige Webadresse</string>
-
-    <!-- en: That link isn\'t a web address -->
-    <string name="pl_not_web">Dieser Link ist keine Webadresse</string>
-
-    <!-- en: Couldn\'t find that server (check the address) -->
-    <string name="pl_no_server">Server nicht gefunden (prüf die Adresse)</string>
-
-    <!-- en: The TV is offline right now -->
-    <string name="pl_offline">Der Fernseher ist gerade offline</string>
-
-    <!-- en: The secure connection failed (if your provider only works over plain HTTP, use http://) -->
-    <string name="pl_secure_failed">Die sichere Verbindung ist fehlgeschlagen (funktioniert dein Anbieter nur über einfaches HTTP, nimm http://)</string>
-
-    <!-- en: Couldn\'t reach it right now -->
-    <string name="pl_unreachable">Der Server ist gerade nicht erreichbar</string>
-
-    <!-- en: The server sent a broken redirect -->
-    <string name="pl_bad_redirect">Der Server hat eine fehlerhafte Weiterleitung geschickt</string>
-
-    <!-- en: The server sent an empty redirect -->
-    <string name="pl_empty_redirect">Der Server hat eine leere Weiterleitung geschickt</string>
-
-    <!-- en: Too many redirects -->
-    <string name="pl_too_many_redirects">Zu viele Weiterleitungen</string>
-
-    <!-- en: The server answered HTTP %d -->
-    <string name="pl_http">Der Server antwortete mit HTTP %d</string>
-
-    <!-- en: The server answered HTTP %d (check your login or subscription) -->
-    <string name="pl_http_login">Der Server antwortete mit HTTP %d (prüf deine Anmeldung oder dein Abo)</string>
-
-    <!-- en: The server answered HTTP %d (not found: check the link) -->
-    <string name="pl_http_not_found">Der Server antwortete mit HTTP %d (nicht gefunden: prüf den Link)</string>
-
-    <!-- en: The guide is too big for this TV\'s memory -->
-    <string name="pl_guide_too_big">Das TV-Programm ist zu groß für den Arbeitsspeicher dieses Fernsehers</string>
-
-    <!-- en: Couldn\'t read the guide -->
-    <string name="pl_guide_unreadable">Das TV-Programm ließ sich nicht lesen</string>
-
-    <!-- en: It broke off before the end, so some channels may be missing; it tries again in a few hours -->
-    <string name="pl_guide_cut">Es brach vor dem Ende ab, daher fehlen vielleicht einige Sender; in ein paar Stunden wird es nochmal versucht</string>
-
-    <!-- en: It broke off before the end again, so some channels may be missing; it tries again tomorrow -->
-    <string name="pl_guide_cut_again">Es brach wieder vor dem Ende ab, daher fehlen vielleicht einige Sender; morgen wird es nochmal versucht</string>
-
-    <!-- en: It\'s too big to read in full, so some channels may be missing -->
-    <string name="pl_guide_big">Es ist zu groß, um es ganz zu lesen, daher fehlen vielleicht einige Sender</string>
 
     <!-- en: Add-on -->
     <string name="ad_default_name">Add-on</string>
@@ -3901,8 +3333,8 @@
     <!-- en: Remote buttons -->
     <string name="wn_remote_title">Tasten der Fernbedienung</string>
 
-    <!-- en: Give a spare remote button a job: an app, All apps, Live TV or Vesper settings. Settings › Device & storage. -->
-    <string name="wn_remote">Belege eine freie Taste mit einer App, Alle Apps, Live-TV oder Vesper-Einstellungen. Einstellungen › Gerät &amp; Speicher.</string>
+    <!-- en: Give a spare remote button a job: an app, All apps or Vesper settings. Settings › Device & storage. -->
+    <string name="wn_remote">Belege eine freie Taste mit einer App, Alle Apps oder Vesper-Einstellungen. Einstellungen › Gerät &amp; Speicher.</string>
 
     <!-- en: Your language -->
     <string name="wn_language_title">Deine Sprache</string>

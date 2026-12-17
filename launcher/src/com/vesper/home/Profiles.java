@@ -57,9 +57,8 @@ final class Profiles {
             U.P_SPOT_REFRESH,  // New titles every
             "spot_batch_min"
     };
-    static final String[] PERSONAL_STRING_SETS = {
-            GuideActivity.P_FAV
-    };
+    /** Fork Pilou: empty since the TV guide (and its favourite channels, "guide_fav") is gone. */
+    static final String[] PERSONAL_STRING_SETS = {};
 
     static final int[] PALETTE = {
             0xFFE8634A, // Ember Coral
@@ -490,7 +489,7 @@ final class Profiles {
 
     /**
      * Turns profiles off from the last profile left: Vesper goes back to one shared Home, as on a TV that never had
-     * profiles. That profile's Watchlist, theme, language, For you and Live TV favourites stay as the TV's own (they
+     * profiles. That profile's Watchlist, theme, language, For you stay as the TV's own (they
      * live in "home" while it's active); its name, avatar and colour go, and so does who-watches-what in Continue
      * watching, so adding profiles again starts fresh.
      */
@@ -674,21 +673,6 @@ final class Profiles {
         }
         if (switched) Streaming.clearMemCache(); // outside the lock, as in switchTo
         return true;
-    }
-
-    /** Removes stale playlist channel favourites from every inactive profile store too. */
-    static synchronized void prunePlaylistFavs(Context c, Set<String> validKeys) {
-        if (validKeys == null) return;
-        String active = activeId(c);
-        for (Profile p : list(c)) {
-            if (p.id.equals(active)) continue;
-            SharedPreferences sp = profilePrefs(c, p.id);
-            Set<String> favs = sp.getStringSet(GuideActivity.P_FAV, Collections.emptySet());
-            if (favs == null || favs.isEmpty()) continue;
-            Set<String> keep = new HashSet<>();
-            for (String k : favs) if (!k.startsWith(Playlist.CC + ":") || validKeys.contains(k)) keep.add(k);
-            if (keep.size() != favs.size()) sp.edit().putStringSet(GuideActivity.P_FAV, keep).apply();
-        }
     }
 
     // ---------------------------------------------------------------- Continue watching ownership

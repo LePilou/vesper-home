@@ -69,9 +69,6 @@ final class U {
     static final String P_QUIET_NETFLIX = "quiet_netflix";
     /** Home shows its HDMI button (on a TV with HDMI inputs); TV-wide, 1.7.0. */
     static final String P_HDMI_BUTTON = "hdmi_button";
-    /** 1.7.0 (asked for on Reddit): what Live TV opens. Empty: Vesper's TV guide; else the package of the app chosen
-     *  (one with its own guide). TV-wide, like Live TV on Home: the TV's apps, not a profile's. */
-    static final String P_LIVE_OPENS = "live_opens";
     /** 1.7.0: apps that may not fill in Continue watching (and Home's picks) under "Fill in from other apps", one
      *  package per line. Empty: every app may, as before. TV-wide, like the switch itself. */
     static final String P_FILL_OFF = "fill_off";
@@ -97,8 +94,6 @@ final class U {
     static final String P_TEMP_F = "temp_f";
     static final String P_WX_REV = "wx_rev";
     static final String P_DOCK_ORDER = "dock_order";
-    /** Live TV has a tile on Home (the dock, or the services row in Classic layout). Shared by every profile. */
-    static final String P_LIVE_HOME = "live_home";
     static final String P_ATMOSPHERE = "atmosphere";
     static final String P_POSTER_LABELS = "poster_labels";
     static final String P_ICON_REV = "icon_rev";

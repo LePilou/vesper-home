@@ -91,7 +91,6 @@ public class SettingsActivity extends Activity {
         out.add(new Cat("profiles", R.string.page_profiles, Icon.USER, false, R.string.page_profiles_about));
         out.add(new Cat("layout", R.string.page_layout, Icon.SLIDERS, false, R.string.page_layout_about));
         out.add(new Cat("sources", R.string.page_sources, Icon.APPS, false, R.string.page_sources_about));
-        out.add(new Cat("livetv", R.string.page_livetv, Icon.TV, false, R.string.page_livetv_about));
         out.add(new Cat("device", R.string.page_device, Icon.STORAGE, false, R.string.page_device_about));
         out.add(new Cat("backup", R.string.page_backup, Icon.BACKUP, false, R.string.page_backup_about));
         return out;
@@ -1244,8 +1243,6 @@ public class SettingsActivity extends Activity {
             buildLayoutWeather();
         } else if ("sources".equals(page)) {
             buildSources();
-        } else if ("livetv".equals(page)) {
-            buildLiveTv();
         } else if ("device".equals(page)) {
             buildDevice();
         } else {
@@ -1645,22 +1642,6 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.HIDDEN_SERVICES, () -> Tr.n(R.plurals.hidden_count, hiddenServicesCount()), this::unhideAllServices);
     }
 
-    private void buildLiveTv() {
-        section(Tr.s(R.string.sec_livetv));
-        action(SettingsIndex.GUIDE, () -> "\u203a", () -> startActivity(new Intent(this, GuideActivity.class)));
-        toggle(SettingsIndex.LIVE_HOME, U.P_LIVE_HOME, true);
-        action(SettingsIndex.LIVE_OPENS, this::liveOpensLabel, this::pickLiveOpens); // 1.7.0
-        // never shows the link itself: playlist links usually contain a login
-        final LinearLayout plRow = action(SettingsIndex.PLAYLIST.title(), playlistHelp(), this::playlistValue, this::playlistMenu);
-        refreshers.add(() -> {
-            String h = playlistHelp();
-            rowHelp.put(plRow, h);
-            if (plRow.hasFocus()) helpText.setText(h);
-        });
-        action(SettingsIndex.TV_ADDONS, this::tvAddonsLabel, this::addonsMenu);
-        action(SettingsIndex.NUVIO_LIVE, () -> "\u203a", this::installLiveTv);
-    }
-
     // ------------------------------------------------------------------ icon packs
 
     private String iconPackLabel() {
@@ -1706,17 +1687,6 @@ public class SettingsActivity extends Activity {
             health.add(Addons.health(a));
         }
         return withProblems(TextUtils.join(", ", names), health);
-    }
-
-    private String tvAddonsLabel() {
-        List<String> names = new ArrayList<>();
-        List<Addons.Health> health = new ArrayList<>();
-        for (Addons.TvList t : Addons.tvLists(this)) {
-            if (names.contains(t.addonName)) continue;
-            names.add(t.addonName);
-            health.add(Addons.health(t.base));
-        }
-        return names.isEmpty() ? Tr.s(R.string.none) : withProblems(TextUtils.join(", ", names), health);
     }
 
     /** "A, B  ·  1 with a problem" (1.6.0): from requests Vesper made anyway; details in the add-on's own menu. */
@@ -2263,11 +2233,11 @@ public class SettingsActivity extends Activity {
     }
 
     private void pickJob(final int keyCode) {
-        final String[] jobs = {null, Remap.ALL_APPS, Remap.GUIDE, Remap.SETTINGS, Remap.HOME, Remap.NOTHING};
+        final String[] jobs = {null, Remap.ALL_APPS, Remap.SETTINGS, Remap.HOME, Remap.NOTHING};
         // The Shield's Netflix button (1.7.0): NVIDIA may still open Netflix for a moment; the app stays on
         boolean netflix = U.isShield() && keyCode == KeyEvent.KEYCODE_BUTTON_12;
         glassMenu.show(buttonName(keyCode), getString(netflix ? R.string.remote_pick_job_netflix : R.string.remote_pick_job), new String[] {
-                getString(R.string.remote_job_open_app_menu), getString(R.string.remote_job_all_apps), getString(R.string.remote_job_live_tv),
+                getString(R.string.remote_job_open_app_menu), getString(R.string.remote_job_all_apps),
                 getString(R.string.remote_job_settings), "Vesper Home", getString(R.string.remote_job_nothing_menu)}, -1, pick -> {
             if (pick == 0) pickAppFor(keyCode);
             else if (pick > 0 && pick < jobs.length) setRemoteJob(keyCode, jobs[pick]);
@@ -2280,7 +2250,7 @@ public class SettingsActivity extends Activity {
 
     /**
      * "Open which app?": the TV's apps by name, Vesper left out; {@code chosen} gets the package picked. Read off the
-     * main thread, their names take a moment on a slow TV. Remote buttons and Live TV opens (1.7.0) share it.
+     * main thread, their names take a moment on a slow TV. Remote buttons use it.
      */
     private void pickApp(final java.util.function.Consumer<String> chosen) {
         U.IO.execute(() -> {
@@ -2497,34 +2467,6 @@ public class SettingsActivity extends Activity {
             for (Runnable r : refreshers) r.run();
             showFillApps(apps, which); // stays open for the next tick
         });
-    }
-
-    // ------------------------------------------------------------------ Live TV opens (1.7.0)
-
-    /** The Live TV opens row: the app's icon and name, or Vesper's TV guide (also when the app chosen is gone). */
-    private CharSequence liveOpensLabel() {
-        String app = Apps.liveTvApp(this);
-        if (app == null) return Tr.s(R.string.set_livetv_opens_vesper);
-        return Glyphs.with(Glyphs.appIcon(this, app, U.s(15)), Apps.labelOf(this, app));
-    }
-
-    /** Vesper's TV guide, the app chosen now (ticked), or another app from the TV's apps. */
-    private void pickLiveOpens() {
-        final String app = Apps.liveTvApp(this);
-        final List<String> opts = new ArrayList<>();
-        opts.add((app == null ? "\u2713  " : "") + Tr.s(R.string.set_livetv_opens_vesper));
-        if (app != null) opts.add("\u2713  " + Apps.labelOf(this, app));
-        opts.add(Tr.s(R.string.set_livetv_opens_other));
-        glassMenu.show(SettingsIndex.LIVE_OPENS.title(), opts.toArray(new String[0]), app == null ? 0 : 1, which -> {
-            if (which == 0) setLiveOpens("");
-            else if (which == opts.size() - 1) pickApp(this::setLiveOpens);
-            // the ticked app again: nothing changes
-        });
-    }
-
-    private void setLiveOpens(String pkg) {
-        prefs.edit().putString(U.P_LIVE_OPENS, pkg).apply(); // Home follows through its settings listener
-        for (Runnable r : refreshers) r.run();
     }
 
     // ------------------------------------------------------------------ Ambient as the TV's screensaver (1.7.0)
@@ -2911,128 +2853,6 @@ public class SettingsActivity extends Activity {
             }
             return false;
         });
-    }
-
-    /** "Reload now" is running on the playlist thread. */
-    private boolean plReloading;
-    /** What the last "Reload now" on this screen came to, shown under the row until you leave Settings. */
-    private String plNote;
-
-    /** The playlist row's value: its size, "Reloading…", or a reload that failed (never any part of the link). */
-    private CharSequence playlistValue() {
-        if (!Playlist.configured(this)) return Tr.s(R.string.value_add);
-        if (plReloading) return Tr.s(R.string.pl_reloading);
-        if (!Playlist.lastError(this).isEmpty()) {
-            android.text.SpannableString sp = new android.text.SpannableString(Tr.s(R.string.pl_reload_failed_short) + "  \u203a");
-            sp.setSpan(new android.text.style.ForegroundColorSpan(0xFFFFB25C), 0, sp.length(), 0);
-            return sp;
-        }
-        String sum = Playlist.summary(this);
-        return (sum.isEmpty() ? Tr.s(R.string.pl_not_loaded) : sum) + "  \u203a";
-    }
-
-    /** The help line under the playlist row: when it was updated, or why the last reload didn't work. */
-    private String playlistHelp() {
-        if (!Playlist.configured(this)) return SettingsIndex.PLAYLIST.help();
-        if (plReloading) return Tr.s(R.string.pl_reloading_help);
-        String err = Playlist.lastError(this), gErr = Playlist.lastGuideError(this);
-        List<String> parts = new ArrayList<>();
-        if (plNote != null) parts.add(Tr.s(R.string.pl_note, plNote));
-        if (!err.isEmpty()) parts.add(Tr.s(R.string.pl_reload_failed_keep, err));
-        else if (plNote == null) {
-            long at = Playlist.updatedAt(this);
-            parts.add(at > 0 ? Tr.s(R.string.pl_updated, when(at)) : Tr.s(R.string.pl_loads_on_open));
-        }
-        if (!gErr.isEmpty() && plNote == null) parts.add(Tr.s(R.string.pl_guide_error, gErr));
-        parts.add(Tr.s(R.string.pl_change_link));
-        return TextUtils.join(" ", parts);
-    }
-
-    /** "today 14:02" or "6 Dec 14:02", in the clock style you picked. */
-    private String when(long ms) {
-        boolean h24 = prefs.getBoolean(U.P_CLOCK_24H, true);
-        java.text.SimpleDateFormat t = new java.text.SimpleDateFormat(h24 ? "HH:mm" : "h:mm a", java.util.Locale.getDefault());
-        java.util.Calendar a = java.util.Calendar.getInstance(), b = java.util.Calendar.getInstance();
-        a.setTimeInMillis(ms);
-        boolean today = a.get(java.util.Calendar.YEAR) == b.get(java.util.Calendar.YEAR) && a.get(java.util.Calendar.DAY_OF_YEAR) == b.get(java.util.Calendar.DAY_OF_YEAR);
-        if (today) return Tr.s(R.string.today_at, t.format(ms));
-        String day = Tr.datePattern(java.util.Locale.getDefault(), "d MMM", "dMMM");
-        return new java.text.SimpleDateFormat(day, java.util.Locale.getDefault()).format(ms) + " " + t.format(ms);
-    }
-
-    private void playlistMenu() {
-        if (!Playlist.configured(this)) { showPhoneSetup(); return; }
-        final boolean ownGuide = !Playlist.guideUrl(this).isEmpty();
-        final List<String> opts = new ArrayList<>();
-        opts.add(Tr.s(R.string.reload_now));
-        opts.add(Tr.s(R.string.pl_change_link_phone));
-        if (ownGuide) opts.add(Tr.s(R.string.pl_own_guide));
-        opts.add(Tr.s(R.string.remove_from_tv));
-        String sum = Playlist.summary(this);
-        long at = Playlist.updatedAt(this);
-        String sub = Playlist.lastError(this).isEmpty()
-                ? (at > 0 ? dot(sum.isEmpty() ? Tr.s(R.string.pl_not_loaded) : sum, Tr.s(R.string.pl_updated_when, when(at)))
-                        : sum.isEmpty() ? Tr.s(R.string.pl_not_loaded) : sum)
-                : Tr.s(R.string.pl_reload_failed, Playlist.lastError(this));
-        glassMenu.show(Tr.t(Playlist.NAME), sub, opts.toArray(new String[0]), opts.size() - 1, which -> {
-            String o = opts.get(which);
-            final android.content.Context app = getApplicationContext();
-            if (o.equals(Tr.s(R.string.reload_now))) reloadPlaylist();
-            else if (o.equals(Tr.s(R.string.pl_change_link_phone))) showPhoneSetup();
-            else if (o.equals(Tr.s(R.string.pl_own_guide))) {
-                // drops just the separate guide link; the guide named inside the playlist loads in the background
-                Playlist.setGuideUrl(app, "");
-                Playlist.refreshLater(app);
-                plNote = Tr.s(R.string.pl_using_own_guide);
-                for (Runnable r : refreshers) r.run();
-            } else glassMenu.confirmDanger(Tr.s(R.string.pl_remove_title),
-                    Tr.s(R.string.pl_remove_text),
-                    Tr.s(R.string.remove), () -> {
-                        Playlist.clear(app);
-                        plNote = null;
-                        say(Tr.s(R.string.pl_removed), Toast.LENGTH_SHORT);
-                        for (Runnable r : refreshers) r.run();
-                    });
-        });
-    }
-
-    /** Reloads on the playlist thread; the row says "Reloading…" and then what came of it. */
-    private void reloadPlaylist() {
-        if (plReloading) return;
-        plReloading = true;
-        plNote = null;
-        for (Runnable r : refreshers) r.run();
-        final android.content.Context app = getApplicationContext();
-        Playlist.BG.execute(() -> {
-            String msg;
-            try {
-                msg = Tr.s(R.string.pl_reloaded_now, Playlist.reload(app));
-            } catch (Playlist.Failure f) {
-                msg = Playlist.lastError(app).isEmpty() ? Tr.s(R.string.pl_reload_failed, f.getMessage()) : null; // never contains the link
-            }
-            final String m = msg;
-            U.MAIN.post(() -> {
-                plReloading = false;
-                plNote = m;
-                if (!isFinishing() && !isDestroyed()) for (Runnable r : refreshers) r.run();
-            });
-        });
-    }
-
-    private void installLiveTv() {
-        if (GuideActivity.src(this).isEmpty()) {
-            say(Tr.s(R.string.livetv_set_link), Toast.LENGTH_LONG);
-            return;
-        }
-        String m = GuideActivity.src(this) + "/manifest.json";
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(m.replaceFirst("^https", "stremio")));
-            i.setPackage(U.nuvioPkg(this));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-        } catch (Exception e) {
-            say(Tr.s(R.string.nuvio_missing), Toast.LENGTH_SHORT);
-        }
     }
 
     /** Fork Pilou: the player is always Wholphin; the row names it, and OK opens it (or says to install it). */

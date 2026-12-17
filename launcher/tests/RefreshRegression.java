@@ -122,7 +122,6 @@ public final class RefreshRegression {
         v112Checks();
         v12Checks();
         v13Checks();
-        playlistChecks();
         homeAfterUpdateChecks();
         logoFitChecks();
         nuvioDeepLinkChecks();
@@ -131,7 +130,6 @@ public final class RefreshRegression {
         regionChecks();
         profilesChecks();
         profileHardeningChecks();
-        liveVideoChecks();
         v150Checks();
         v150ReviewChecks();
         v150CodexChecks();
@@ -272,10 +270,10 @@ public final class RefreshRegression {
         truth(readSource("Streaming.java").contains("String id = Jellyfin.find(app, it);"), "Open looks the title up in the library");
 
         // the phone page's Jellyfin card
-        String withJf = PhoneSetup.page("t0k", "", "", "", "", false, false, "", "", "http://jellyfin.local:8096", "Viewer");
+        String withJf = PhoneSetup.page("t0k", "", "", "", "", "http://jellyfin.local:8096", "Viewer");
         truth(withJf.contains("value='http://jellyfin.local:8096'") && withJf.contains("Signed in as Viewer"), "the phone page shows the address and who's signed in");
         truth(withJf.contains("<input id=jfpass type=password"), "the password field hides what's typed");
-        truth(!PhoneSetup.page("t0k", "", "", "", "", false, false, "", "").contains("Signed in as"), "nobody signed in: no mark");
+        truth(!PhoneSetup.page("t0k", "", "", "", "").contains("Signed in as"), "nobody signed in: no mark");
         jellyfinRowChecks(idx, seriesId, movieId);
     }
 
@@ -375,7 +373,7 @@ public final class RefreshRegression {
         String src = readSource("Seerr.java").replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\n]*", "");
         truth(!src.contains("Log.") && !src.contains("System.out"), "Seerr logs nothing");
         truth(!src.toLowerCase(java.util.Locale.ROOT).contains("apikey="), "the key never goes in an address");
-        String withSr = PhoneSetup.page("t0k", "", "", "", "", false, false, "", "", "", null, "http://seerr.local:5055", true);
+        String withSr = PhoneSetup.page("t0k", "", "", "", "", "", null, "http://seerr.local:5055", true);
         truth(withSr.contains("value='http://seerr.local:5055'") && withSr.contains("<input id=srkey type=password"), "the phone page: the address, a hidden key field");
         truth(!withSr.contains("id=srkey type=password autocomplete=off autocapitalize=none autocorrect=off spellcheck=false value="), "the key never put back");
     }
@@ -670,13 +668,13 @@ public final class RefreshRegression {
     private static void v150ShipChecks() throws Exception {
         String[][] oldSettings = {
                 {"theme", "s"}, {"watchlist_v1", "s"}, {"profiles_v1", "s"},
-                {"profile_active", "s"}, {"pl_url", "s"}, {"pl_guide_url", "s"},
+                {"profile_active", "s"},
                 {"tmdb_key", "s"}, {"wx_city", "s"}, {"wx_manual", "b"},
                 {"weather", "b"}, {"art_colours", "b"}, {"cinema_dock", "b"},
                 {"ambient_min", "i"}, {"poster_labels", "i"}, {"edge", "i"},
-                {"wx_lat", "l"}, {"wx_lon", "l"}, {"guide_fav", "ss"},
+                {"wx_lat", "l"}, {"wx_lon", "l"},
                 {"hide_com.example.app", "b"}, {"pin_com.example.app", "b"},
-                {"cat_com.example.app", "s"}, {"guide_cat_be", "s"}, {"guide_lang_be", "s"},
+                {"cat_com.example.app", "s"},
                 {"svc_hide_example", "b"}, {"svc_pin_example", "b"}
         };
         truth(Backup.Policy.isValidHeader("vesper-home-backup", 1), "1.4 backup header is still accepted");
@@ -684,6 +682,12 @@ public final class RefreshRegression {
             truth(Backup.Policy.typeFits(old[0], old[1], null), "1.4 type accepted on a clean TV: " + old[0]);
             truth(!Backup.Policy.typeFits(old[0], "s".equals(old[1]) ? "i" : "s", null),
                     "wrong type rejected even when optional setting is absent: " + old[0]);
+        }
+        // fork Pilou (step 5): an older backup's settings of removed features are skipped on restore, never exported
+        for (String gone : new String[] {"pl_url", "pl_guide_url", "guide_fav", "guide_cat_be", "guide_lang_be", "guide_src",
+                "live_home", "live_opens"}) {
+            truth(!Backup.Policy.shouldRestoreKey(gone), "a removed feature's setting isn't restored: " + gone);
+            truth(!Backup.Policy.shouldExportSharedKey(gone, true), "nor exported: " + gone);
         }
         truth(!Backup.Policy.shouldExportSharedKey(Addons.P_LIST, false), "1.5 add-on credentials excluded by default");
         truth(Backup.Policy.shouldExportSharedKey(Addons.P_LIST, true), "1.5 add-on credentials require explicit opt-in");
@@ -1308,21 +1312,6 @@ public final class RefreshRegression {
     /** 1.5.0 review (round 3): fixes for the findings a third review traced in the code. */
     /** The fixes from the 1.5.0-beta.4 QA ride on the Shield. */
     private static void v150QaFixChecks() {
-        // a player stuck on its way out holds the guide's video surface: the link gets a second try, once
-        // (1.7.0: after waiting for that player, see v170FreeTestFixChecks)
-        truth(LiveVideo.Surfaces.retry(1, false), "a player still letting go: try the link again");
-        truth(!LiveVideo.Surfaces.retry(0, false), "no player letting go: a real error, no second try");
-        truth(!LiveVideo.Surfaces.retry(2, true), "this link already had its second try: no third");
-
-        // a channel that never shows a picture moves on to its next link instead of "Tuning..." for ever
-        truth(GuideActivity.tuneStuck(false, GuideActivity.COVER_TUNING), "no picture, still tuning: stuck");
-        truth(GuideActivity.tuneStuck(false, GuideActivity.COVER_BUFFERING), "no picture, buffering: stuck");
-        truth(!GuideActivity.tuneStuck(true, GuideActivity.COVER_BUFFERING), "a picture came, then buffering: not stuck");
-        truth(!GuideActivity.tuneStuck(false, GuideActivity.COVER_AUDIO), "a radio station (sound, no picture): not stuck");
-        truth(!GuideActivity.tuneStuck(false, GuideActivity.COVER_ERROR), "already showing an error: left alone");
-        truth(GuideActivity.TUNE_LIMIT_MS >= 10_000 && GuideActivity.TUNE_LIMIT_MS <= 30_000,
-                "a slow link gets 10-30 s before the next one is tried");
-
         // typing while Search's Voice button has focus goes into the field; Space still presses the button
         truth(SearchSheet.typed('a') && SearchSheet.typed('Z') && SearchSheet.typed('7') && SearchSheet.typed('\u00e9'),
                 "letters, digits and accented letters are typed");
@@ -1429,8 +1418,6 @@ public final class RefreshRegression {
                 "add-on list: text only");
         truth(!Backup.Policy.typeFits(IconPacks.P_PACK, "b", null) && Backup.Policy.typeFits(IconPacks.P_PACK, "s", null),
                 "icon pack: text only");
-        truth(!Backup.Policy.typeFits(U.P_LIVE_HOME, "s", null) && Backup.Policy.typeFits(U.P_LIVE_HOME, "b", null),
-                "Live TV on Home: a switch only");
 
         // An icon pack's file is read for a bounded time, whatever its tags
         truth(IconPacks.MAX_EVENTS >= IconPacks.MAX_ITEMS * 3 && IconPacks.MAX_EVENTS <= IconPacks.MAX_ITEMS * 10,
@@ -1597,41 +1584,6 @@ public final class RefreshRegression {
         equal(32 * 1024, Img.Budget.kb(Img.Budget.MID, 256 * mb), "a 2 GB TV: 32 MB");
         equal(48 * 1024, Img.Budget.kb(Img.Budget.HIGH, 512 * mb), "others: 48 MB");
         equal((int) (128 * mb / 7), Img.Budget.kb(Img.Budget.MID, 128 * mb), "never more than a share of a small heap");
-
-        // ---- Live TV: the link that worked first, the ones that failed last
-        GuideActivity.LinkMemory links = new GuideActivity.LinkMemory();
-        final long day = GuideActivity.LinkMemory.FAILED_MS;
-        List<String> urls = Arrays.asList("https://a.example/one.m3u8?token=1", "https://a.example/two.m3u8?token=1",
-                "https://a.example/three.m3u8?token=1");
-        equal("[0, 1, 2]", Arrays.toString(links.order("cc:1", urls, now)), "nothing known: as given");
-        links.failed("cc:1", urls.get(0), now);
-        equal("[1, 2, 0]", Arrays.toString(links.order("cc:1", urls, now)), "a link that just failed goes last");
-        equal("[1, 2, 0]", Arrays.toString(links.order("cc:1", urls, now + day - 1)), "for 3 hours");
-        equal("[0, 1, 2]", Arrays.toString(links.order("cc:1", urls, now + day)), "then as given again");
-        links.worked("cc:1", "https://a.example/three.m3u8?token=2");
-        equal("[2, 1, 0]", Arrays.toString(links.order("cc:1", urls, now)), "the one that worked first (with a new token too), the failed one last");
-        links.failed("cc:1", urls.get(1), now + 1000);
-        equal("[2, 0, 1]", Arrays.toString(links.order("cc:1", urls, now + 2000)), "failed ones by when: longest ago first");
-        links.failed("cc:1", urls.get(2), now + 1500);
-        equal("[0, 1, 2]", Arrays.toString(links.order("cc:1", urls, now + 3000)), "the one that worked fails too: no longer first");
-        links.worked("cc:1", urls.get(1));
-        equal("[1, 0, 2]", Arrays.toString(links.order("cc:1", urls, now + 3000)), "working again: first, and no longer a failure");
-        equal("[0, 1, 2]", Arrays.toString(links.order("cc:2", urls, now)), "another channel knows nothing of these");
-        GuideActivity.LinkMemory cap = new GuideActivity.LinkMemory();
-        List<String> lots = new ArrayList<>();
-        for (int i = 0; i <= GuideActivity.LinkMemory.MAX_FAILED + 1; i++) lots.add("https://b.example/" + i + ".ts");
-        for (int i = 0; i <= GuideActivity.LinkMemory.MAX_FAILED; i++) cap.failed("cc:9", lots.get(i), now + i);
-        int[] capped = cap.order("cc:9", lots, now + 100);
-        truth(capped[0] == 0 && capped[1] == GuideActivity.LinkMemory.MAX_FAILED + 1 && capped[2] == 1,
-                "at most 12 failures a channel: the oldest is let go (" + Arrays.toString(capped) + ")");
-        String key = GuideActivity.LinkMemory.linkKey("https://user:secret@host.example/live/user/pass/1.ts?token=abc");
-        truth(!key.contains("secret") && !key.contains("host") && !key.contains("pass") && !key.contains("abc"), "no part of a link is kept");
-        equal(GuideActivity.LinkMemory.linkKey("https://h.example/x.m3u8?t=1"), GuideActivity.LinkMemory.linkKey("https://h.example/x.m3u8?t=2#y"),
-                "known without its query");
-        GuideActivity.LinkMemory many = new GuideActivity.LinkMemory();
-        for (int i = 0; i <= GuideActivity.LinkMemory.MAX_CHANNELS; i++) many.failed("cc:" + i, urls.get(0), now);
-        equal("[0, 1, 2]", Arrays.toString(many.order("cc:0", urls, now)), "at most 300 channels: the oldest is let go");
-        equal("[1, 2, 0]", Arrays.toString(many.order("cc:" + GuideActivity.LinkMemory.MAX_CHANNELS, urls, now)), "the newest kept");
 
         // ---- Age ratings
         List<String[]> film = Arrays.asList(new String[] {"US", "PG-13", "3"}, new String[] {"BE", "", "3"},
@@ -2817,38 +2769,6 @@ public final class RefreshRegression {
         truth(Stremio.isRedirect(301) && Stremio.isRedirect(302) && Stremio.isRedirect(303) && Stremio.isRedirect(307) && Stremio.isRedirect(308)
                 && !Stremio.isRedirect(200) && !Stremio.isRedirect(304) && !Stremio.isRedirect(404), "redirect codes");
         truth(Stremio.MAX_REDIRECTS == 3, "at most 3 redirects");
-
-        // a refreshed add-on list keeps fresh schedules and links, and drops stale ones
-        long now = 10_000_000L;
-        Class<?> unsafeClass = Class.forName("sun.misc.Unsafe");
-        Field singleton = unsafeClass.getDeclaredField("theUnsafe");
-        singleton.setAccessible(true);
-        Object unsafe = singleton.get(null);
-        org.json.JSONArray links = (org.json.JSONArray) unsafeClass.getMethod("allocateInstance", Class.class).invoke(unsafe, org.json.JSONArray.class);
-        GuideActivity.Ch fresh = ch("ao.1", "a"), stale = ch("ao.1", "b"), gone = ch("ao.1", "c"), busy = ch("ao.1", "d");
-        fresh.full = true; fresh.fullAt = now - 60_000L; fresh.guide = true; fresh.progs.add(new GuideActivity.Prog());
-        fresh.streams = links; fresh.streamsAt = now - 9 * 60_000L;
-        stale.full = true; stale.fullAt = now - 16 * 60_000L; stale.guide = true; stale.progs.add(new GuideActivity.Prog());
-        stale.streams = links; stale.streamsAt = now - 11 * 60_000L;
-        busy.aoFailAt = now - 30_000L;
-        GuideActivity.Ch nFresh = ch("ao.1", "a"), nStale = ch("ao.1", "b"), nNew = ch("ao.1", "e"), nBusy = ch("ao.1", "d");
-        GuideActivity.carryOver(Arrays.asList(nFresh, nStale, nNew, nBusy), Arrays.asList(fresh, stale, gone, busy), now);
-        truth(nFresh.full && nFresh.guide && nFresh.progs == fresh.progs && nFresh.fullAt == fresh.fullAt, "a schedule loaded a minute ago stays");
-        truth(nFresh.streams == links && nFresh.streamsAt == fresh.streamsAt, "links fetched 9 minutes ago stay (Try another link)");
-        truth(!nStale.full && !nStale.guide && nStale.progs.isEmpty(), "a schedule older than 15 minutes is fetched again");
-        truth(nStale.streams == null, "links older than 10 minutes are fetched again");
-        truth(!nNew.full && nNew.streams == null, "a new channel starts empty");
-        equal(busy.aoFailAt, nBusy.aoFailAt, "a busy add-on keeps its minute");
-        GuideActivity.Ch other = ch("ao.2", "a");
-        GuideActivity.carryOver(Arrays.asList(other), Arrays.asList(fresh), now);
-        truth(!other.full && other.streams == null, "only the same channel of the same list");
-    }
-
-    private static GuideActivity.Ch ch(String cc, String id) {
-        GuideActivity.Ch c = new GuideActivity.Ch();
-        c.cc = cc;
-        c.id = id;
-        return c;
     }
 
     /** 1.5.0: Stremio add-ons (links, resource URLs, schedules), Live TV on Home, wallpapers and icon packs. */
@@ -2908,7 +2828,7 @@ public final class RefreshRegression {
         truth(cc.indexOf(':') < 0, "no ':' (it separates a channel's key)");
         equal(cc, Addons.tvCc("0123456789abcdef", "tv", "live_it"), "the same list keeps its place");
         truth(!cc.equals(Addons.tvCc("0123456789abcdef", "tv", "live_de")), "another list gets another place");
-        truth(Addons.isTvCc(cc) && !Addons.isTvCc("it") && !Addons.isTvCc(null) && !Addons.isTvCc(Playlist.CC), "add-on lists are told apart from countries");
+        truth(Addons.isTvCc(cc) && !Addons.isTvCc("it") && !Addons.isTvCc(null), "add-on lists are told apart from countries");
         equal("fp|movie|top", Addons.homeKey("fp", "movie", "top"), "shelf list key");
         equal(Arrays.asList("a", "b", "c"), Addons.parseShelf("a\n\n b \na\nc\nd"), "picked lists: no blanks or repeats, at most three");
         equal(new ArrayList<String>(), Addons.parseShelf(null), "nothing picked");
@@ -2933,7 +2853,7 @@ public final class RefreshRegression {
         truth(Backup.Policy.shouldExportSharedKey(Addons.P_LIST, true), "add-on links in the backup when asked");
         truth(!Backup.Policy.shouldExportSharedKey(Addons.P_REV, true), "the add-on counter never goes in a backup");
         truth(!Backup.Policy.shouldExportSharedKey(Wallpapers.P_REV, true), "the wallpaper counter never goes in a backup");
-        truth(Backup.Policy.shouldExportSharedKey(U.P_LIVE_HOME, false), "Live TV on Home goes in a backup");
+        truth(!Backup.Policy.shouldExportSharedKey("live_home", false), "Live TV on Home (gone, fork Pilou) stays out of a backup");
         truth(Backup.Policy.shouldExportSharedKey(IconPacks.P_PACK, false), "the icon pack goes in a backup");
         equal("s", Backup.Policy.expectedType(Addons.P_SHELF), "picked shelf lists are per profile text");
         equal("s", Backup.Policy.expectedType(Addons.P_SHELF_SIDE), "the shelf side is per profile text");
@@ -2966,40 +2886,6 @@ public final class RefreshRegression {
         truth(IconPacks.componentOf("com.app/com.app.Main") == null && IconPacks.componentOf("ComponentInfo{com.app/}") == null
                 && IconPacks.componentOf(null) == null, "broken entries are skipped");
         truth(!IconPacks.componentKey("com.app", "com.app.Main").equals(IconPacks.packageKey("com.app")), "by activity and by package don't mix");
-    }
-
-    /** v1.4.1: the live TV picture sizes like VideoView did, and a stuck player is released off the main thread. */
-    private static void liveVideoChecks() throws Exception {
-        final int exactly = android.view.View.MeasureSpec.EXACTLY, atMost = android.view.View.MeasureSpec.AT_MOST;
-        final int unspecified = android.view.View.MeasureSpec.UNSPECIFIED;
-        equal("1920x1080", size(LiveVideo.fit(exactly, 1920, exactly, 1080, 1280, 720)), "16:9 fills a 16:9 box");
-        equal("1440x1080", size(LiveVideo.fit(exactly, 1920, exactly, 1080, 640, 480)), "4:3 is pillarboxed, not stretched");
-        equal("1000x562", size(LiveVideo.fit(exactly, 1000, exactly, 1000, 1920, 1080)), "wide picture is letterboxed");
-        equal("800x300", size(LiveVideo.fit(exactly, 800, atMost, 300, 1920, 1080)), "height capped by an at-most box");
-        equal("533x300", size(LiveVideo.fit(atMost, 1920, atMost, 300, 1920, 1080)), "both at-most keeps the aspect");
-        equal("1280x720", size(LiveVideo.fit(unspecified, 0, unspecified, 0, 1280, 720)), "unbounded uses the picture size");
-
-        // A reset that waits on the network (here 1.5 s) must not hold up the caller, i.e. Android's main thread.
-        final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
-        final String[] ranOn = new String[1];
-        long t0 = System.nanoTime();
-        LiveVideo.releaseOffMain(() -> {
-            try { Thread.sleep(1500); } catch (InterruptedException ignored) {}
-            ranOn[0] = Thread.currentThread().getName();
-            done.countDown();
-        });
-        long waitedMs = (System.nanoTime() - t0) / 1_000_000L;
-        truth(waitedMs < 250, "handing a player over for release returns at once (" + waitedMs + " ms)");
-        // A second release isn't queued behind the stuck one.
-        final java.util.concurrent.CountDownLatch second = new java.util.concurrent.CountDownLatch(1);
-        LiveVideo.releaseOffMain(second::countDown);
-        truth(second.await(500, java.util.concurrent.TimeUnit.MILLISECONDS), "a second release doesn't wait for a stuck one");
-        truth(done.await(5, java.util.concurrent.TimeUnit.SECONDS), "the slow release still finishes");
-        equal("vesper-player-release", ranOn[0], "players are released on their own thread");
-    }
-
-    private static String size(int[] s) {
-        return s[0] + "x" + s[1];
     }
 
     /** v1.4.0: profiles model, migration, 24 avatars, and per-profile Continue watching ownership. */
@@ -3151,7 +3037,7 @@ public final class RefreshRegression {
         // Backup policy: secrets excluded by default, transient keys always skipped
         truth(!Backup.Policy.shouldExportSharedKey("tmdb_key", false), "TMDB key excluded by default");
         truth(Backup.Policy.shouldExportSharedKey("tmdb_key", true), "TMDB key exported when opted in");
-        truth(!Backup.Policy.shouldExportSharedKey(Playlist.P_URL, false), "My playlist URL excluded by default");
+        truth(!Backup.Policy.shouldExportSharedKey("pl_url", true), "My playlist link (gone, fork Pilou) never goes in a backup");
         truth(!Backup.Policy.shouldExportSharedKey("wx_temp", true), "transient weather cache never exported");
         truth(Backup.Policy.shouldExportSharedKey("wx_lat", false, true), "a hand-picked city keeps its coordinates in a backup");
         truth(Backup.Policy.shouldExportSharedKey("wx_lon", false, true), "a hand-picked city keeps its longitude in a backup");
@@ -3164,7 +3050,6 @@ public final class RefreshRegression {
         equal("s", Backup.Policy.expectedType("theme"), "theme must be restored as text");
         equal("i", Backup.Policy.expectedType(U.P_ATMOSPHERE), "atmosphere must be restored as a number");
         equal("b", Backup.Policy.expectedType(U.P_FY_ON), "For you on/off must be restored as a switch");
-        equal("ss", Backup.Policy.expectedType(GuideActivity.P_FAV), "Live TV favourites must be restored as a set");
         equal("s", Backup.Policy.expectedType(U.P_PROFILES), "the profile list must be restored as text");
         equal("s", Backup.Policy.expectedType("wx_city"), "a manual weather city must be restored as text (typed since 1.5.0)");
         truth(Backup.Policy.expectedType("a_key_no_version_wrote") == null, "other keys go by the TV's own value");
@@ -3422,11 +3307,6 @@ public final class RefreshRegression {
         equal("O&#39;Fallon", PhoneSetup.escHtml("O'Fallon"), "escHtml escapes apostrophes for single-quoted HTML attributes");
         equal("St. John&#39;s &amp; &quot;Test&quot;", PhoneSetup.escHtml("St. John's & \"Test\""), "escHtml escapes all special HTML chars");
 
-        // PhoneSetup Live TV URL normalization strips /manifest.json like ConfigReceiver
-        equal("https://my-worker.workers.dev/abc123", PhoneSetup.normalizeLiveTvUrl("https://my-worker.workers.dev/abc123/manifest.json"),
-                "normalizeLiveTvUrl strips trailing /manifest.json");
-        equal("https://my-worker.workers.dev/abc123", PhoneSetup.normalizeLiveTvUrl("my-worker.workers.dev/abc123/manifest.json/"),
-                "normalizeLiveTvUrl strips trailing slash and /manifest.json on bare host");
 
         // 1.7.2 (GitHub #9): from Android 13 on an APK file locks the Home button service at every update, a session doesn't
         for (int sdk = 26; sdk <= 40; sdk++) {
@@ -3778,8 +3658,8 @@ public final class RefreshRegression {
         // Two-panel Settings category model (v1.4.0-beta.13)
         List<SettingsActivity.Cat> catsDone = SettingsActivity.categories(false);
         List<SettingsActivity.Cat> catsSetup = SettingsActivity.categories(true);
-        equal(8, catsDone.size(), "completed setup shows 8 left-rail categories");
-        equal(9, catsSetup.size(), "incomplete setup prepends Setup checklist category");
+        equal(7, catsDone.size(), "completed setup shows 7 left-rail categories (fork Pilou: no Live TV)");
+        equal(8, catsSetup.size(), "incomplete setup prepends Setup checklist category");
         equal("setup", catsSetup.get(0).id, "Setup checklist leads rail when setup incomplete");
         equal("look", catsDone.get(0).id, "Look & theme leads rail once setup is complete");
         equal("backup", catsDone.get(catsDone.size() - 1).id, "Backup & updates sits at bottom of rail");
@@ -3977,13 +3857,6 @@ public final class RefreshRegression {
                 PhoneSetup.cleanTmdbKey("  a1b2c3d4 e5f6a7b8\nc9d0e1f2\ta3b4c5d6 "), "cleanTmdbKey strips accidental whitespace");
         equal(null, PhoneSetup.validateTmdbKeyFormat(PhoneSetup.cleanTmdbKey("a1b2c3d4 e5f6a7b8 c9d0e1f2 a3b4c5d6")),
                 "cleaned key with spaces passes format validation");
-        equal("", PhoneSetup.normalizeLiveTvUrl("   "), "blank Live TV URL stays blank");
-        equal("https://tv.example.workers.dev", PhoneSetup.normalizeLiveTvUrl("tv.example.workers.dev/"),
-                "Live TV URL without scheme gets https:// and trailing slash trimmed");
-        equal("https://tv.example.workers.dev", PhoneSetup.normalizeLiveTvUrl("https://tv.example.workers.dev///"),
-                "Live TV https URL trims trailing slashes");
-        equal(null, PhoneSetup.normalizeLiveTvUrl("http://tv.example.workers.dev"), "plain http:// rejected");
-        equal(null, PhoneSetup.normalizeLiveTvUrl("not a url"), "non-URL with spaces rejected");
         equal("Cleared Live TV URL", PhoneSetup.formatChangeSummary(new ArrayList<>(), Arrays.asList("Live TV URL")),
                 "cleared-only summary avoids awkward Saved ... cleared");
         equal("Saved TMDB key; cleared NextDNS ID",
@@ -4169,305 +4042,6 @@ public final class RefreshRegression {
         truth(!ForYou.sameProfile(3, "p1", 3, "p2"), "different profile id at same rev rejected");
         truth(ForYou.sameProfile(0, "", 0, "p1"), "empty expected id still checks rev");
         truth(!ForYou.sameProfile(0, "", 1, "p1"), "empty expected id rejects rev mismatch");
-    }
-
-    /** "My playlist": M3U parsing, the compact cache, XMLTV matching/windowing and the guide cache (no device). */
-    private static void playlistChecks() throws Exception {
-        String m3u = "﻿#EXTM3U x-tvg-url=\"https://guide.example/epg.xml.gz,https://other.example/e.xml\"\r\n"
-                + "#EXTINF:-1 tvg-id=\"One.be@SD\" tvg-name=\"One\" tvg-logo=\"https://logo.example/one.png\" group-title=\"News, Weather\",One (1080p)\r\n"
-                + "#EXTVLCOPT:http-user-agent=TestAgent/1.0\r\n"
-                + "#EXTVLCOPT:http-referrer=https://ref.example/\r\n"
-                + "https://cdn.example/one/master.m3u8\r\n"
-                + "#EXTINF:-1 tvg-id=\"One.be@SD\" tvg-name=\"One\" group-title=\"News, Weather\",One (1080p)\r\n"
-                + "https://backup.example/one.m3u8\r\n"
-                + "\r\n"
-                + "#EXTINF:0,Second Channel\r\n"
-                + "#EXTGRP:Sports\r\n"
-                + "http://iptv.example:8080/live/u/p/2.ts|User-Agent=Pipe%20Agent&Referer=https%3A%2F%2Fp.example%2F&Origin=https%3A%2F%2Fo.example\r\n"
-                + "#EXTINF:-1 tvg-id=\"\" group-title='Kids' tvg-logo=\"\" http-user-agent=\"AttrAgent\",Cartoons\r\n"
-                + "https://cdn.example/kids.m3u8\r\n"
-                + "#EXTINF:-1 group-title=\"Films\",Some Film (2020)\r\n"
-                + "http://iptv.example:8080/movie/u/p/99.mkv\r\n"
-                + "#EXTINF:-1 group-title=\"Series\",Some Show S01E01\r\n"
-                + "http://iptv.example:8080/series/u/p/100.mkv\r\n"
-                + "#EXTINF:-1 tvg-id=\"Other.uk\",One (1080p)\r\n"
-                + "https://cdn.example/other-one.m3u8\r\n"
-                + "#EXTINF:-1,Multicast\r\n"
-                + "udp://239.0.0.1:1234\r\n"
-                + "https://cdn.example/bare.m3u8\r\n";
-        PlaylistParser.Result r = PlaylistParser.parseM3u(reader(m3u));
-        equal("https://guide.example/epg.xml.gz", r.tvgUrl, "x-tvg-url header gives the first guide link");
-        equal(5, r.channels.size(), "live channels kept, duplicates merged");
-        equal(2, r.skippedVod, "films and series left out");
-        equal(1, r.skippedOther, "unplayable scheme left out");
-        truth(!r.notPlaylist && !r.hlsStream && !r.truncated, "a normal list isn't flagged");
-        PlaylistParser.Entry one = r.channels.get(0);
-        equal("One (1080p)", one.id, "first channel id is its name");
-        equal("One.be@SD", one.tvgId, "tvg-id read");
-        equal("One", one.tvgName, "tvg-name read");
-        equal("https://logo.example/one.png", one.logo, "tvg-logo read");
-        equal("News, Weather", one.group, "quoted comma stays inside group-title");
-        equal(2, one.streams.size(), "same channel twice becomes two links");
-        equal("TestAgent/1.0", one.streams.get(0).ua, "#EXTVLCOPT user agent");
-        equal("https://ref.example/", one.streams.get(0).ref, "#EXTVLCOPT referrer");
-        equal(null, one.streams.get(1).ua, "options don't leak into the next entry");
-        PlaylistParser.Entry second = r.channels.get(1);
-        equal("Sports", second.group, "#EXTGRP is the group when group-title is missing");
-        equal("http://iptv.example:8080/live/u/p/2.ts", second.streams.get(0).url, "pipe headers are cut off the link");
-        equal("Pipe Agent", second.streams.get(0).ua, "pipe User-Agent decoded");
-        equal("https://p.example/", second.streams.get(0).ref, "pipe Referer decoded");
-        equal("https://o.example", second.streams.get(0).extra.get("Origin"), "other pipe headers kept");
-        PlaylistParser.Entry kids = r.channels.get(2);
-        equal("Kids", kids.group, "single-quoted attribute");
-        equal(null, kids.logo, "empty logo is no logo");
-        equal("AttrAgent", kids.streams.get(0).ua, "http-user-agent attribute");
-        equal("One (1080p) #2", r.channels.get(3).id, "same name, different tvg-id stays a separate channel");
-        equal("Channel 5", r.channels.get(4).name, "a bare link gets a name");
-        equal(Arrays.asList("g:General", "g:Music"), Arrays.asList(GuideActivity.groupCats("General;Music; ;Music")), "iptv-org style groups split into categories");
-        equal(Arrays.asList(GuideActivity.OTHER), Arrays.asList(GuideActivity.groupCats("")), "no group counts as Other");
-        equal(Arrays.asList(GuideActivity.OTHER, "g:News"), Arrays.asList(GuideActivity.groupCats("Undefined;News;other")), "Undefined and Other are one Other group");
-        equal("OB", GuideActivity.monogram("Omroep Brabant"), "monogram from two words");
-        equal("CA", GuideActivity.monogram("Cartoons"), "monogram from one word");
-        equal("N3", GuideActivity.monogram("NPO 3 HD"), "monogram keeps digits");
-        equal("L1 TV", GuideActivity.clean("L1 TV (720p) [Not 24/7]"), "playlist names lose iptv-org tags whatever their case");
-        equal("NPO 1 HD", GuideActivity.clean("NPO 1 HD (720p) [Geo-blocked]"), "geo-blocked tag is dropped");
-
-        // compact cache round trip
-        java.io.StringWriter sw = new java.io.StringWriter();
-        PlaylistParser.writeM3u(r, sw);
-        PlaylistParser.Result back = PlaylistParser.parseM3u(reader(sw.toString()));
-        equal(r.tvgUrl, back.tvgUrl, "cache keeps the guide link");
-        equal(r.channels.size(), back.channels.size(), "cache keeps every channel");
-        for (int i = 0; i < r.channels.size(); i++) {
-            PlaylistParser.Entry a = r.channels.get(i), b = back.channels.get(i);
-            equal(a.id, b.id, "cache keeps channel id " + i);
-            equal(a.group, b.group, "cache keeps group " + i);
-            equal(a.logo, b.logo, "cache keeps logo " + i);
-            equal(PlaylistParser.guideKey(a), PlaylistParser.guideKey(b), "cache keeps guide key " + i);
-            equal(a.streams.size(), b.streams.size(), "cache keeps links " + i);
-            for (int k = 0; k < a.streams.size(); k++) {
-                equal(a.streams.get(k).url, b.streams.get(k).url, "cache keeps link " + i + "/" + k);
-                equal(a.streams.get(k).ua, b.streams.get(k).ua, "cache keeps user agent " + i + "/" + k);
-                equal(a.streams.get(k).ref, b.streams.get(k).ref, "cache keeps referrer " + i + "/" + k);
-                equal(a.streams.get(k).extra, b.streams.get(k).extra, "cache keeps headers " + i + "/" + k);
-            }
-        }
-
-        // not a channel list
-        truth(PlaylistParser.parseM3u(reader("<!DOCTYPE html><html><body>Login</body></html>")).notPlaylist, "an HTML page isn't a playlist");
-        truth(PlaylistParser.parseM3u(reader("{\"user_info\":{}}")).notPlaylist, "JSON isn't a playlist");
-        truth(PlaylistParser.parseM3u(reader("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nlow.m3u8\n")).hlsStream, "an HLS master is a single stream");
-        truth(PlaylistParser.parseM3u(reader("#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6.0,\nseg1.ts\n")).hlsStream, "an HLS media playlist is a single stream");
-        equal(0, PlaylistParser.parseM3u(reader("#EXTM3U\n")).channels.size(), "an empty list has no channels");
-        java.util.Map<String, String> at = new java.util.HashMap<>();
-        equal("Name, with comma", PlaylistParser.parseExtinf("#EXTINF:-1 tvg-name=\"A, B\",Name, with comma", at), "name keeps its own commas");
-        equal("A, B", at.get("tvg-name"), "quoted value keeps its comma");
-        truth(PlaylistParser.isVod("http://h:8080/series/u/p/1.mp4") && PlaylistParser.isVod("http://h:8080/movie/u/p/2.ts")
-                && PlaylistParser.isVod("https://h/x/film.mkv?token=1"), "VOD links recognised");
-        truth(!PlaylistParser.isVod("http://h:8080/live/u/p/1.ts") && !PlaylistParser.isVod("http://h:8080/u/p/123"), "live links aren't VOD");
-        truth(!PlaylistParser.isVod("https://cdn.example/play/live_a.flv") && !PlaylistParser.isVod("https://h.example:4433/c7827.mp4"),
-                "live HTTP-FLV and live MP4 channels aren't VOD");
-
-        // stream probing: free lists always, your playlist only for HLS manifests (one-connection / one-time-token providers)
-        truth(PlaylistParser.looksHls("https://cdn.example/one/master.m3u8?token=abc") && PlaylistParser.looksHls("http://h:8080/live/u/p/1.M3U8"),
-                "HLS manifest links recognised");
-        truth(!PlaylistParser.looksHls("http://h:8080/live/u/p/1.ts") && !PlaylistParser.looksHls("http://h:8080/u/p/123")
-                && !PlaylistParser.looksHls("https://h/x.mp4?f=.m3u8") && !PlaylistParser.looksHls(null), "raw video and Xtream links aren't HLS");
-        truth(GuideActivity.shouldProbe("nl", "http://h/x.ts"), "free-list links are still checked for variants");
-        truth(!GuideActivity.shouldProbe(Playlist.CC, "http://h:8080/live/u/p/1.ts"), "playlist .ts links go straight to the player");
-        truth(!GuideActivity.shouldProbe(Playlist.CC, "http://h:8080/u/p/123"), "playlist Xtream links go straight to the player");
-        truth(GuideActivity.shouldProbe(Playlist.CC, "https://cdn.example/one/master.m3u8"), "playlist HLS links still get the sharpest variant");
-
-        // gzip and size cap
-        java.io.ByteArrayOutputStream gz = new java.io.ByteArrayOutputStream();
-        try (java.util.zip.GZIPOutputStream z = new java.util.zip.GZIPOutputStream(gz)) { z.write(m3u.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
-        java.io.InputStream un = PlaylistParser.maybeGunzip(new java.io.ByteArrayInputStream(gz.toByteArray()));
-        equal(5, PlaylistParser.parseM3u(new java.io.BufferedReader(new java.io.InputStreamReader(un, java.nio.charset.StandardCharsets.UTF_8))).channels.size(), "gzipped playlist unwrapped");
-        java.io.InputStream plain = PlaylistParser.maybeGunzip(new java.io.ByteArrayInputStream("#EXTM3U\n".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
-        equal('#', (char) plain.read(), "plain text passes through");
-        boolean capped = false;
-        try (java.io.InputStream cs = new PlaylistParser.Capped(new java.io.ByteArrayInputStream(new byte[100]), 10)) {
-            byte[] buf = new byte[64];
-            while (cs.read(buf, 0, buf.length) > 0) { /* drain */ }
-        } catch (java.io.IOException e) { capped = "too large".equals(e.getMessage()); }
-        truth(capped, "endless or huge downloads stop at the cap");
-
-        // links
-        equal("", PlaylistParser.normalizeUrl("  "), "blank link stays blank");
-        equal("https://example.com/list.m3u", PlaylistParser.normalizeUrl("example.com/list.m3u"), "bare host gets https");
-        equal("http://h.example:8080/get.php?u=a&p=b&type=m3u_plus", PlaylistParser.normalizeUrl(" http://h.example:8080/get.php?u=a&p=b&type=m3u_plus "), "http kept for IPTV providers");
-        equal(null, PlaylistParser.normalizeUrl("ftp://h.example/x.m3u"), "other schemes refused");
-        equal(null, PlaylistParser.normalizeUrl("javascript:alert(1)"), "script links refused");
-        equal(null, PlaylistParser.normalizeUrl("http://h.example/a b.m3u"), "spaces refused");
-        equal(null, PlaylistParser.normalizeUrl("http://h.example/a\r\nb.m3u"), "line breaks inside a link refused");
-        equal(null, PlaylistParser.normalizeUrl("http://h.example/a\u00A0b.m3u"), "no-break space inside a link refused");
-        equal("http://h.example/x.m3u", PlaylistParser.normalizeUrl("\u00A0http://h.example/x.m3u\u200B\r\n"), "pasted no-break and zero-width spaces trimmed");
-        equal("http://192.168.1.10:34400/playlist.m3u", PlaylistParser.normalizeUrl("192.168.1.10:34400/playlist.m3u"), "a bare home-network address gets http");
-        equal("http://10.0.0.5/x.m3u", PlaylistParser.normalizeUrl("10.0.0.5/x.m3u"), "10.x is a home network");
-        equal("http://172.20.1.1/x.m3u", PlaylistParser.normalizeUrl("172.20.1.1/x.m3u"), "172.16-31.x is a home network");
-        equal("https://172.40.1.1/x.m3u", PlaylistParser.normalizeUrl("172.40.1.1/x.m3u"), "172.40.x is not");
-        equal("http://nas:8080/playlist.m3u", PlaylistParser.normalizeUrl("nas:8080/playlist.m3u"), "a one-word host with a port gets http");
-        equal("http://tvheadend.local:9981/playlist", PlaylistParser.normalizeUrl("tvheadend.local:9981/playlist"), ".local gets http");
-        equal("http://localhost/x.m3u", PlaylistParser.normalizeUrl("localhost/x.m3u"), "localhost gets http");
-        equal(null, PlaylistParser.normalizeUrl("playlist"), "a single word isn't a link");
-        equal(16, PlaylistParser.fingerprint("http://h/x?p=secret").length(), "fingerprint is short");
-        truth(!PlaylistParser.fingerprint("http://h/x?p=secret").contains("secret"), "fingerprint doesn't contain the link");
-        truth(!PlaylistParser.fingerprint("a").equals(PlaylistParser.fingerprint("b")), "fingerprints differ per link");
-
-        // XMLTV times
-        equal(java.time.OffsetDateTime.of(2026, 12, 7, 18, 30, 0, 0, java.time.ZoneOffset.ofHours(1)).toEpochSecond(),
-                PlaylistParser.xmltvTime("20261207183000 +0100"), "XMLTV time with offset");
-        equal(java.time.OffsetDateTime.of(2026, 12, 7, 18, 30, 0, 0, java.time.ZoneOffset.ofHours(-5)).toEpochSecond(),
-                PlaylistParser.xmltvTime("202612071830 -05:00"), "XMLTV time without seconds, colon offset");
-        equal(java.time.OffsetDateTime.of(2026, 2, 28, 23, 59, 59, 0, java.time.ZoneOffset.UTC).toEpochSecond(),
-                PlaylistParser.xmltvTime("20260228235959"), "XMLTV time without zone is UTC");
-        equal(-1L, PlaylistParser.xmltvTime("20261307000000 +0000"), "bad month refused");
-        equal(-1L, PlaylistParser.xmltvTime("soon"), "garbage refused");
-        equal("vrt1", PlaylistParser.normName("BE: VRT 1 HD (1080p)"), "name match ignores prefix, quality and tags");
-        equal("een", PlaylistParser.normName("Één"), "name match ignores accents");
-
-        // XMLTV streaming: id match (with @feed), name match, window, filled stop, other channels dropped
-        long from = java.time.OffsetDateTime.of(2026, 12, 7, 18, 0, 0, 0, java.time.ZoneOffset.UTC).toEpochSecond();
-        long to = from + 30 * 3600;
-        StringBuilder longDesc = new StringBuilder();
-        for (int i = 0; i < 50; i++) longDesc.append("long words ");
-        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE tv SYSTEM \"xmltv.dtd\">\n<tv>"
-                + "<channel id=\"One.be\"><display-name>One</display-name></channel>"
-                + "<channel id=\"one.dup\"><display-name>One</display-name></channel>"
-                + "<channel id=\"cartoons.xx\"><display-name lang=\"en\">Cartoons HD</display-name></channel>"
-                + "<channel id=\"unrelated\"><display-name>Nope</display-name></channel>"
-                + "<programme start=\"20261207160000 +0000\" stop=\"20261207170000 +0000\" channel=\"One.be\"><title>Old</title></programme>"
-                + "<programme start=\"20261207183000 +0100\" stop=\"20261207193000 +0100\" channel=\"One.be\"><title lang=\"en\">News at Six &amp; More</title>"
-                + "<title lang=\"fr\">Infos</title><sub-title>Part 1</sub-title><desc><![CDATA[Today's <b>news</b>.]]></desc><category>News</category>"
-                + "<icon src=\"https://img.example/n.jpg\"/></programme>"
-                + "<programme start=\"20261207183000 +0000\" stop=\"20261207190000 +0000\" channel=\"One.be\"><title>Next</title><desc>" + longDesc + "</desc></programme>"
-                + "<programme start=\"20261207183000 +0000\" stop=\"20261207184500 +0000\" channel=\"one.dup\"><title>Dup</title></programme>"
-                + "<programme start=\"20261209010000 +0000\" stop=\"20261209020000 +0000\" channel=\"One.be\"><title>Too far</title></programme>"
-                + "<programme start=\"20261207170000 +0000\" channel=\"cartoons.xx\"><title>Toons A</title></programme>"
-                + "<programme start=\"20261207181500 +0000\" stop=\"20261207190000 +0000\" channel=\"cartoons.xx\"><title>Toons B</title></programme>"
-                + "<programme start=\"20261207180000 +0000\" stop=\"20261207190000 +0000\" channel=\"unrelated\"><title>Nope</title></programme>"
-                + "</tv>";
-        java.util.Map<String, List<PlaylistParser.Prog>> g = PlaylistParser.parseXmltv(stax(xml), PlaylistParser.want(r.channels), from, to);
-        List<PlaylistParser.Prog> ones = g.get(PlaylistParser.guideKey(one));
-        truth(ones != null, "tvg-id with @feed matches the guide's plain id");
-        equal(2, ones.size(), "ended, too-far and duplicate-feed programmes dropped");
-        equal("News at Six & More", ones.get(0).t, "entities decoded, first title kept");
-        equal(from - 1800, ones.get(0).s, "start converted from +0100");
-        equal("Part 1", ones.get(0).sub, "sub-title kept");
-        equal("Today's <b>news</b>.", ones.get(0).desc, "CDATA description kept");
-        equal("News", ones.get(0).cat, "category kept");
-        equal("https://img.example/n.jpg", ones.get(0).icon, "icon kept");
-        equal("Next", ones.get(1).t, "next programme kept");
-        equal(PlaylistParser.MAX_DESC, ones.get(1).desc.length(), "long description shortened");
-        List<PlaylistParser.Prog> toons = g.get(PlaylistParser.guideKey(kids));
-        truth(toons != null && toons.size() == 2, "channel without tvg-id matches on display name");
-        equal(toons.get(1).s, toons.get(0).e, "missing stop time filled from the next programme");
-        equal(2, g.size(), "channels outside the playlist are dropped");
-        equal(null, g.get(PlaylistParser.guideKey(r.channels.get(3))), "a different tvg-id doesn't borrow a name match");
-
-        // options before #EXTINF, unique ids, a space-separated guide list
-        PlaylistParser.Result opt = PlaylistParser.parseM3u(reader("#EXTM3U url-tvg=\"https://a.example/1.xml https://b.example/2.xml\"\n"
-                + "#EXTVLCOPT:http-user-agent=Before/1\n#EXTGRP:Early\n#EXTINF:-1,Opt First\nhttp://x.example/1.ts\n"
-                + "#EXTINF:-1,Plain\nhttp://x.example/2.ts\n"
-                + "#EXTINF:-1,A #2\nhttp://x.example/a2.ts\n#EXTINF:-1 tvg-id=\"a1\",A\nhttp://x.example/a.ts\n#EXTINF:-1 tvg-id=\"a2\",A\nhttp://x.example/b.ts\n"));
-        equal("https://a.example/1.xml", opt.tvgUrl, "space-separated url-tvg gives the first guide link");
-        equal("Before/1", opt.channels.get(0).streams.get(0).ua, "#EXTVLCOPT before #EXTINF still applies");
-        equal("Early", opt.channels.get(0).group, "#EXTGRP before #EXTINF still applies");
-        equal(null, opt.channels.get(1).streams.get(0).ua, "early options don't leak into the next entry");
-        equal("", opt.channels.get(1).group, "early group doesn't leak into the next entry");
-        java.util.Set<String> optIds = new java.util.HashSet<>();
-        for (PlaylistParser.Entry e : opt.channels) optIds.add(e.id.toLowerCase(java.util.Locale.ROOT));
-        equal(opt.channels.size(), optIds.size(), "channel ids stay unique next to a channel called \"A #2\"");
-        equal("A #3", opt.channels.get(4).id, "the second A skips the taken \"A #2\"");
-
-        // one guide id fills both feeds; a missing stop ends at the next later start; a cut-off guide is flagged
-        PlaylistParser.Result feeds = PlaylistParser.parseM3u(reader("#EXTM3U\n#EXTINF:-1 tvg-id=\"One.be@HD\",One HD\nhttp://x.example/hd.ts\n"
-                + "#EXTINF:-1 tvg-id=\"One.be@SD\",One SD\nhttp://x.example/sd.ts\n"));
-        String fx = "<tv><channel id=\"One.be\"><display-name>One</display-name></channel>"
-                + "<programme start=\"20261207180000 +0000\" channel=\"One.be\"><title>A</title></programme>"
-                + "<programme start=\"20261207180000 +0000\" stop=\"20261207190000 +0000\" channel=\"One.be\"><title>A again</title></programme>"
-                + "<programme start=\"20261207183000 +0000\" stop=\"20261207190000 +0000\" channel=\"One.be\"><title>B</title></programme>"
-                + "</tv>";
-        String[] cut = {null};
-        java.util.Map<String, List<PlaylistParser.Prog>> fg = PlaylistParser.parseXmltv(stax(fx), PlaylistParser.want(feeds.channels), from, to, cut);
-        List<PlaylistParser.Prog> hd = fg.get(PlaylistParser.guideKey(feeds.channels.get(0))), sd = fg.get(PlaylistParser.guideKey(feeds.channels.get(1)));
-        truth(hd != null && sd != null, "a guide's plain id fills both @HD and @SD channels");
-        equal(2, hd.size(), "same-start duplicate dropped, the later programme kept");
-        equal(from + 1800, hd.get(0).e, "missing stop ends at the next programme that starts later");
-        equal("B", hd.get(1).t, "the overlap rule keeps the real next programme");
-        truth(cut[0] == null, "a complete guide isn't flagged as cut off");
-        String broken = fx.substring(0, fx.indexOf("<programme start=\"20261207183000"));
-        broken += "<programme start=\"20261207183000 +0000\" stop=\"20261207190000 +0000\" channel=\"One.be\"><title>B</ti";
-        java.util.Map<String, List<PlaylistParser.Prog>> bg = PlaylistParser.parseXmltv(stax(broken), PlaylistParser.want(feeds.channels), from, to, cut);
-        equal("cut", cut[0], "a guide that breaks off is flagged");
-        truth(bg.get(PlaylistParser.guideKey(feeds.channels.get(0))) != null, "what was read before the break is kept");
-        equal(40000, PlaylistParser.MAX_PROGS, "programme cap sized for the TV's memory");
-
-        // TLS errors: a dropped connection may pass, a certificate or plain-HTTP server won't
-        truth(Playlist.dropped(new javax.net.ssl.SSLException("Read error: ssl=0x7: I/O error during system call, Connection reset by peer")),
-                "a reset mid-download is temporary");
-        truth(Playlist.dropped(new javax.net.ssl.SSLHandshakeException("Connection closed by peer")), "a hang-up in the handshake is temporary");
-        truth(!Playlist.dropped(new javax.net.ssl.SSLHandshakeException("SSL handshake aborted: ssl=0x7: Failure in SSL library, usually a protocol error\n"
-                + "error:100000f7:SSL routines:OPENSSL_internal:WRONG_VERSION_NUMBER")), "https to a plain-HTTP server is permanent");
-        javax.net.ssl.SSLHandshakeException certBad = new javax.net.ssl.SSLHandshakeException("Trust anchor for certification path not found.");
-        certBad.initCause(new java.security.cert.CertificateException("untrusted"));
-        truth(!Playlist.dropped(certBad), "a certificate problem is permanent");
-
-        // guide cache round trip, now-only reading and expiry
-        java.io.StringWriter gw = new java.io.StringWriter();
-        PlaylistParser.writeGuide(g, gw);
-        java.util.Map<String, List<PlaylistParser.Prog>> gb = PlaylistParser.readGuide(reader(gw.toString()), from, false);
-        equal(2, gb.size(), "guide cache keeps channels");
-        equal(ones.get(0).t, gb.get(PlaylistParser.guideKey(one)).get(0).t, "guide cache keeps titles");
-        equal(ones.get(0).desc, gb.get(PlaylistParser.guideKey(one)).get(0).desc, "guide cache keeps descriptions");
-        equal(ones.get(1).e, gb.get(PlaylistParser.guideKey(one)).get(1).e, "guide cache keeps times");
-        equal(1, PlaylistParser.readGuide(reader(gw.toString()), ones.get(0).e, false).get(PlaylistParser.guideKey(one)).size(), "ended programmes drop out of the cache");
-        PlaylistParser.Prog tab = new PlaylistParser.Prog();
-        tab.s = 1; tab.e = to; tab.t = "A\tB\nC";
-        java.util.Map<String, List<PlaylistParser.Prog>> tg = new java.util.HashMap<>();
-        tg.put("i:x", new ArrayList<>(Arrays.asList(tab, tab, tab)));
-        java.io.StringWriter tw = new java.io.StringWriter();
-        PlaylistParser.writeGuide(tg, tw);
-        java.util.Map<String, List<PlaylistParser.Prog>> tb = PlaylistParser.readGuide(reader(tw.toString()), 0, true);
-        equal("A B C", tb.get("i:x").get(0).t, "tabs and newlines can't break the cache");
-        equal(2, tb.get("i:x").size(), "home screen reads only now and next");
-        equal(0, PlaylistParser.readGuide(reader("not a guide\n"), 0, false).size(), "foreign file ignored");
-    }
-
-    private static java.io.BufferedReader reader(String s) {
-        return new java.io.BufferedReader(new java.io.StringReader(s));
-    }
-
-    /** The JDK's StAX parser behind the XmlPullParser interface, standing in for Android's parser on the host. */
-    private static org.xmlpull.v1.XmlPullParser stax(String xml) throws Exception {
-        javax.xml.stream.XMLInputFactory f = javax.xml.stream.XMLInputFactory.newInstance();
-        f.setProperty(javax.xml.stream.XMLInputFactory.SUPPORT_DTD, false);
-        f.setProperty(javax.xml.stream.XMLInputFactory.IS_COALESCING, true);
-        final javax.xml.stream.XMLStreamReader x = f.createXMLStreamReader(new java.io.StringReader(xml));
-        final int[] ev = {org.xmlpull.v1.XmlPullParser.START_DOCUMENT};
-        return (org.xmlpull.v1.XmlPullParser) java.lang.reflect.Proxy.newProxyInstance(RefreshRegression.class.getClassLoader(),
-                new Class<?>[] {org.xmlpull.v1.XmlPullParser.class}, (proxy, m, args) -> {
-                    switch (m.getName()) {
-                        case "getEventType": return ev[0];
-                        case "getName": return x.getLocalName();
-                        case "getText": return x.getText();
-                        case "getAttributeValue": return x.getAttributeValue(null, (String) args[1]);
-                        case "next":
-                            while (true) {
-                                if (!x.hasNext()) return ev[0] = org.xmlpull.v1.XmlPullParser.END_DOCUMENT;
-                                switch (x.next()) {
-                                    case javax.xml.stream.XMLStreamConstants.START_ELEMENT: return ev[0] = org.xmlpull.v1.XmlPullParser.START_TAG;
-                                    case javax.xml.stream.XMLStreamConstants.END_ELEMENT: return ev[0] = org.xmlpull.v1.XmlPullParser.END_TAG;
-                                    case javax.xml.stream.XMLStreamConstants.CHARACTERS:
-                                    case javax.xml.stream.XMLStreamConstants.CDATA:
-                                    case javax.xml.stream.XMLStreamConstants.SPACE: return ev[0] = org.xmlpull.v1.XmlPullParser.TEXT;
-                                    case javax.xml.stream.XMLStreamConstants.END_DOCUMENT: return ev[0] = org.xmlpull.v1.XmlPullParser.END_DOCUMENT;
-                                    default: break;
-                                }
-                            }
-                        default: throw new UnsupportedOperationException(m.getName());
-                    }
-                });
     }
 
     private static ForYou.Cand fyCand(String type, long id, String title, String orig, double vote, int votes, String date, int[] genres) {
@@ -4778,11 +4352,9 @@ public final class RefreshRegression {
             v170SettingsPilotChecks(en);
             v170SettingsMoveChecks(en);
             v170HomeMoveChecks(en);
-            v170GuideMoveChecks(en);
             v170TextLanguageChecks(en);
             v170StreamingMoveChecks(en);
             v170PhoneSetupMoveChecks(en);
-            v170PlaylistMoveChecks(en);
             v170AddonsMoveChecks(en);
             v170DetailsMoveChecks(en);
             v170DatesSearchMoveChecks(en);
@@ -4892,10 +4464,6 @@ public final class RefreshRegression {
             truth(!settings.replace("glassMenu.show(\"Vesper Home v\" + ver,", "").contains(call),
                     "no heading, row, button or message written in English (the update menu's title is Vesper's name): " + call);
         }
-        for (String[] opt : new String[][] {{"reload_now", "reloadPlaylist();"}, {"pl_change_link_phone", "showPhoneSetup();"}, {"pl_own_guide", "{"}}) {
-            truth(settings.contains("opts.add(Tr.s(R.string." + opt[0] + "));") && settings.contains("o.equals(Tr.s(R.string." + opt[0] + "))) " + opt[1]),
-                    "the playlist menu matches what it picked by the same text it showed: " + opt[0]);
-        }
         HostText texts = HostText.read("launcher/res/values/strings.xml");
         String xml = file("launcher/res/values/strings.xml");
         java.util.regex.Matcher hint = java.util.regex.Pattern.compile("<string name=\"(hint_[a-z_]+)\">([^<]*)</string>").matcher(xml);
@@ -4960,77 +4528,13 @@ public final class RefreshRegression {
         handled.add("hm_app_info"); // the last else: App info
         equal(offered.toString(), handled.toString(), "every item of an app's menu does what it says, and nothing else is handled");
         equal(8, offered.size(), "the eight items");
-        equal(2, count(home, "Tr.s(R.string.hm_live_guide)"), "Live TV's dock name and the check that it's focused read the same text");
-        String guide = readSource("GuideActivity.java");
-        truth(settings.contains("Tr.datePattern(java.util.Locale.getDefault(), \"d MMM\", \"dMMM\")")
-                && count(home, "Tr.datePattern(Locale.getDefault(), \"EEEE, d MMMM\", \"EEEEdMMMM\")") == 2
-                && guide.contains("new SimpleDateFormat(Tr.datePattern(Locale.getDefault(), \"EEE d MMM\", \"EEEdMMM\"), Locale.getDefault())"),
-                "dates on Home, in Settings and in the guide ask Tr for their pattern");
-        for (String f : new String[] {"HomeActivity.java", "SettingsActivity.java", "GuideActivity.java", "AmbientDream.java"}) {
+        truth(count(home, "Tr.datePattern(Locale.getDefault(), \"EEEE, d MMMM\", \"EEEEdMMMM\")") == 2,
+                "dates on Home ask Tr for their pattern");
+        for (String f : new String[] {"HomeActivity.java", "SettingsActivity.java", "AmbientDream.java"}) {
             String src = readSource(f);
             truth(!src.contains("getBestDateTimePattern") && !java.util.regex.Pattern.compile("DateFormat\\.format\\(\"[^\"]*[dM]").matcher(src).find(),
                     "no day or month pattern of its own in " + f + " (times like HH:mm may be)");
         }
-    }
-
-    /** The TV guide through strings.xml (1.7.0): counts, names Java already has in every language, and its source. */
-    private static void v170GuideMoveChecks(final HostText en) throws Exception {
-        Tr.use(en);
-        equal("1 channel", Tr.n(R.plurals.gd_channels, 1), "one channel (it said \"1 channels\")");
-        equal("5 channels", Tr.n(R.plurals.gd_channels, 5), "several");
-        equal("None of its 3 links answered.", Tr.n(R.plurals.gd_links_failed, 3), "every link failed");
-        equal("12 min left", Tr.n(R.plurals.gd_min_left, 12), "minutes left");
-        equal("Timed out.", Tr.s(R.string.sentence, "Timed out"), "a reason from elsewhere, ended as a sentence");
-        equal("Open in Nuvio", Tr.s(R.string.open_in, "Nuvio"), "the menu's Nuvio item, shared with Home");
-
-        java.util.Locale nl = new java.util.Locale("nl"), de = java.util.Locale.GERMAN, fr = java.util.Locale.FRENCH;
-        equal("Dutch", Tr.languageName("nl", "Dutch", java.util.Locale.ENGLISH), "English keeps the guide's own names");
-        equal("Dutch", Tr.languageName("nl", "Dutch", null), "no language: English");
-        equal("Niederl\u00e4ndisch", Tr.languageName("nl", "Dutch", de), "German names it itself");
-        equal("Fran\u00e7ais", Tr.languageName("fr", "French", fr), "with a capital, as at the start of a menu item");
-        equal("Xyz", Tr.languageName("xyz", "Xyz", nl), "a code nobody knows: the English");
-        equal("Duitsland", Tr.countryName("de", "Germany", nl), "a country in Dutch");
-        equal("India", Tr.countryName("in", "India", java.util.Locale.ENGLISH), "in English the list's own name");
-        equal("International", Tr.countryName("int", "International", nl), "not a country code: the list's own name");
-        List<String> unnamed = new ArrayList<>();
-        for (String lang : new String[] {"nl", "fr", "de", "it", "es", "pt", "pl"}) {
-            java.util.Locale in = new java.util.Locale(lang);
-            for (java.util.Map.Entry<String, String> e : GuideActivity.LANGS.entrySet()) {
-                String iso = GuideActivity.LANG_ISO.get(e.getKey());
-                String name = Tr.languageName(iso, e.getValue(), in);
-                if (iso == null || iso.isEmpty() || name.isEmpty() || !Character.isUpperCase(name.charAt(0)) || name.equalsIgnoreCase(iso)) {
-                    unnamed.add(lang + ":" + e.getKey());
-                }
-            }
-        }
-        equal("[]", unnamed.toString(), "every language in the guide has a code and a name in each of the seven languages");
-        equal(new java.util.TreeSet<>(GuideActivity.LANGS.keySet()).toString(), new java.util.TreeSet<>(GuideActivity.LANG_ISO.keySet()).toString(),
-                "the same languages in both");
-
-        String guide = readSource("GuideActivity.java");
-        List<String> left = new ArrayList<>();
-        for (String line : file("launcher/tests/texts-to-move.tsv").split("\n")) {
-            if (line.startsWith("move\tGuideActivity")) left.add(line);
-        }
-        equal("[]", left.toString(), "nothing on the guide's screens is still English in the code (only names, patterns and web headers)");
-        for (String call : new String[] {"iTitle.setText(\"", "iMeta.setText(\"", "iNext.setText(\"", "Toast.makeText(this, \"", "V.caps(this, \"",
-                "V.text(this, \"", "COVER_ERROR, \"", "COVER_TUNING, \"", "COVER_AUDIO, playing.name, \""}) {
-            truth(!java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(call) + "[A-Za-z]").matcher(guide).find(),
-                    "nothing written in English on the guide: " + call);
-        }
-        String names = cut(guide, "private String srcName(String k) {", "private TextView openChip;");
-        truth(!java.util.regex.Pattern.compile("return \"[A-Za-z]").matcher(names).find(), "the chips' names come from strings.xml or Java");
-        int items = count(guide, "menuItem(\"");
-        java.util.regex.Matcher item = java.util.regex.Pattern.compile("menuItem\\(\"\\\\u[0-9a-f]{4}  \" \\+ Tr\\.s\\(R\\.string\\.").matcher(guide);
-        int symbolThenText = 0;
-        while (item.find()) symbolThenText++;
-        truth(items >= 5 && items == symbolThenText,
-                "every channel menu item is its symbol and then a text from strings.xml (" + symbolThenText + " of " + items + ")");
-        truth(guide.contains("!\"Other\".equals(cat1) && !Tr.s(R.string.gd_other).equals(cat1)"),
-                "a channel's line leaves out Other, the list's English and the TV's language");
-        truth(guide.contains("if (\"validated\".equals(k)) return Tr.s(R.string.gd_src_validated);")
-                && guide.contains("\"validated\",\"\",\"online\",\"\""), "the two described sources are named in the TV's language");
-        truth(guide.contains("Tr.countryName(k, c.optString(\"name\"), Tr.locale())"), "countries are named in the texts' language");
     }
 
     /** Streaming through strings.xml (1.7.0): its sentences, names in the texts' language, and the pick known by a flag. */
@@ -5165,20 +4669,19 @@ public final class RefreshRegression {
         // English: the page reads as it did
         equal("Settings \u2192 Look & theme \u2192 Backdrop",
                 PhoneSetup.path(R.string.search_rail_page, R.string.page_look, R.string.set_look_backdrop), "a place on the TV, as Settings names it");
-        String page = PhoneSetup.page("t0k", "", "", "", "", false, false, "", "");
+        String page = PhoneSetup.page("t0k", "", "", "", "");
         truth(page.contains("<li>Tap <a href='https://www.themoviedb.org/settings/api' target=_blank>Get free key</a> above, create a free TMDB"),
                 "English: the first step, its link in place");
         truth(page.contains("pick them on your TV in <b>Settings \u2192 Apps &amp; sources \u2192 Lists on the Watchlist shelf</b>."),
                 "English: the Watchlist shelf's place");
         truth(page.contains("up to 20. They\u2019re cropped") && page.contains("<b>Settings \u2192 Look &amp; theme \u2192 Backdrop</b> (each profile"),
                 "English: the wallpapers' line, with how many and where");
-        truth(page.contains("placeholder='Paste your TMDB API Key'") && page.contains("placeholder='Add a playlist first' disabled"),
+        truth(page.contains("placeholder='Paste your TMDB API Key'"),
                 "English: an empty TV's placeholders");
         truth(!page.contains(PhoneSetup.MARK1) && !page.contains(PhoneSetup.MARK2) && !page.contains(PhoneSetup.MARK3),
                 "no stand-in is left on the page");
-        String filled = PhoneSetup.page("t0k", PhoneSetup.maskSecret("0123456789abcdef0123456789abcdef"), "", "", "", true, true, "Mine", "");
-        truth(filled.contains("placeholder='Saved (\u2026cdef) \u2014 paste new to replace'") && filled.contains("\u2713 Saved \u00b7 Mine</span>")
-                && filled.contains("placeholder='Paste a new link to replace'"), "English: a set-up TV's placeholders and marks");
+        String filled = PhoneSetup.page("t0k", PhoneSetup.maskSecret("0123456789abcdef0123456789abcdef"), "", "", "");
+        truth(filled.contains("placeholder='Saved (\u2026cdef) \u2014 paste new to replace'"), "English: a set-up TV's placeholder");
         // the script: two parts, every T.x it uses is there, and wpAdded counts up to the most wallpapers
         int s0 = page.indexOf("<script>"), s1 = page.indexOf("</script><script>"), s2 = page.lastIndexOf("</script>");
         truth(s0 > 0 && s1 > s0 && s2 > s1 && count(page, "<script>") == 2, "the script comes in two parts");
@@ -5210,8 +4713,8 @@ public final class RefreshRegression {
         });
         try {
             List<String> english = new ArrayList<>();
-            for (String p : new String[] {PhoneSetup.page("t0k", "", "", "", "", false, false, "", ""),
-                    PhoneSetup.page("t0k", PhoneSetup.maskSecret("0123456789abcdef0123456789abcdef"), "x", "y", "z", true, true, "", ""),
+            for (String p : new String[] {PhoneSetup.page("t0k", "", "", "", ""),
+                    PhoneSetup.page("t0k", PhoneSetup.maskSecret("0123456789abcdef0123456789abcdef"), "y", "z", ""),
                     PhoneSetup.expiredPage()}) {
                 String shown = p.replaceAll("(?s)<style>.*?</style>", "").replaceAll("(?s)<script>.*?</script>", "")
                         .replaceAll("(?s)<script>.*$", "").replaceAll("</?b>|<a [^>]*>|</a>", ""); // a sentence is read whole
@@ -5237,8 +4740,8 @@ public final class RefreshRegression {
             truth(n > 60 && plain.isEmpty(), "every message of the script follows the TV's language " + plain);
             truth(t.contains("profilesOff:\"\u00abProfiles are off on this TV. Add one on the TV under \u00abSettings\u00bb \u2192 \u00abProfiles\u00bb,"),
                     "a place on the TV is named in the TV's language too");
-            equal("\u00abSaved \u00abTMDB key\u00bb; cleared \u00abGuide link\u00bb\u00bb",
-                    PhoneSetup.formatChangeSummary(Arrays.asList(Tr.s(R.string.ps_f_tmdb)), Arrays.asList(Tr.s(R.string.ps_f_guide))),
+            equal("\u00abSaved \u00abTMDB key\u00bb; cleared \u00abNextDNS ID\u00bb\u00bb",
+                    PhoneSetup.formatChangeSummary(Arrays.asList(Tr.s(R.string.ps_f_tmdb)), Arrays.asList(Tr.s(R.string.ps_f_nextdns))),
                     "what a save changed, in the TV's language");
             equal("\u00abSaved (\u2026cdef)\u00bb", PhoneSetup.maskSecret("0123456789abcdef0123456789abcdef"), "a saved key's mark");
             truth(PhoneSetup.validateTmdbKeyFormat("short").startsWith("\u00ab"), "a key's format message");
@@ -5257,7 +4760,7 @@ public final class RefreshRegression {
             @Override public java.util.Locale locale() { return java.util.Locale.ENGLISH; }
         });
         try {
-            String bad = PhoneSetup.page("t0k", "", "", "", "", false, false, "", "") + PhoneSetup.expiredPage();
+            String bad = PhoneSetup.page("t0k", "", "", "", "") + PhoneSetup.expiredPage();
             truth(!bad.contains("<img") && count(bad, "</script>") == 2 && bad.contains("placeholder='&lt;img src=x onerror=alert(1)&gt;&#39;&quot;"),
                     "a translation's markup and quotes are shown as text, never run, and can't end an attribute or the script");
             truth(PhoneSetup.scriptTexts().contains("\\u003cimg src=x onerror=alert(1)\\u003e'\\\"\\u003c/script\\u003e"), "nor a script text");
@@ -5277,68 +4780,6 @@ public final class RefreshRegression {
             if (line.startsWith("move\tPhoneSetup.")) left.add(line);
         }
         equal(new ArrayList<String>(), left, "nothing of Phone setup's is still to move");
-    }
-
-    /**
-     * My playlist through strings.xml (1.7.0): why a playlist or its guide can't load and its channel counts come
-     * from the texts; a guide that broke off before is still known when its note was saved in another language or by
-     * 1.6; a reason put inside a sentence starts small, except in German; the name of a nameless channel stays
-     * "Channel N", as a channel's id is made from it (a language change mustn't lose its favourites).
-     */
-    private static void v170PlaylistMoveChecks(final HostText en) throws Exception {
-        equal("1 channel", Tr.n(R.plurals.pl_channels, 1), "one channel");
-        equal("155 channels", Tr.n(R.plurals.pl_channels, 155), "155 channels");
-        equal("20 with guide", Tr.n(R.plurals.pl_with_guide, 20), "how many have a guide");
-        equal("The server answered HTTP 403 (check your login or subscription)", Tr.s(R.string.pl_http_login, 403), "a login problem");
-        String cut = "It broke off before the end, so some channels may be missing; it tries again in a few hours";
-        truth(Playlist.said(cut, R.string.pl_guide_cut) && !Playlist.said(cut, R.string.pl_guide_cut_again)
-                && !Playlist.said("", R.string.pl_guide_cut) && !Playlist.said(null, R.string.pl_guide_cut), "a saved note is known by its text");
-        equal("the TV is offline right now", Tr.lowerFirst("The TV is offline right now"), "a reason inside a sentence starts small");
-        equal("TV off", Tr.lowerFirst("TV off"), "a word like TV keeps its capitals");
-        truth(Tr.lowerFirst(null) == null && "A".equals(Tr.lowerFirst("A")), "nothing, or one letter, as it is");
-        truth(looksShown("The secure connection failed (if your provider only works over plain HTTP, use http://)", null)
-                && !looksShown("https://example.com/list.m3u?user=a", null), "a sentence with an address in it is still a sentence");
-
-        final String[] lang = {"nl"};
-        Tr.use(new Tr.Source() {
-            @Override public String text(int id, boolean english) {
-                if (english) return en.text(id, true);
-                if (id == R.string.tr_language) return lang[0];
-                return "«" + en.text(id, true) + "»";
-            }
-            @Override public String plural(int id, int count, boolean english) {
-                return english ? en.plural(id, count, true) : "«" + en.plural(id, count, true) + "»";
-            }
-            @Override public java.util.Locale locale() { return new java.util.Locale(lang[0]); }
-        });
-        try {
-            truth(Playlist.said("«" + cut + "»", R.string.pl_guide_cut), "a note saved in the TV's language is known");
-            truth(Playlist.said(cut, R.string.pl_guide_cut), "and one 1.6 saved in English");
-            truth(!Playlist.said("«It's too big to read in full, so some channels may be missing»", R.string.pl_guide_cut),
-                    "another note isn't taken for it");
-            equal("«3 channels»", Tr.n(R.plurals.pl_channels, 3), "the count in the TV's language");
-            equal("de tv staat uit", Tr.lowerFirst("De tv staat uit"), "Dutch: small inside a sentence");
-            lang[0] = "de";
-            equal("Der Fernseher ist offline", Tr.lowerFirst("Der Fernseher ist offline"), "German keeps its capital");
-        } finally {
-            Tr.use(en);
-        }
-
-        String pl = readSource("Playlist.java"), guide = readSource("GuideActivity.java"), settings = readSource("SettingsActivity.java");
-        java.util.regex.Pattern english = java.util.regex.Pattern.compile("new Failure\\(\"|why = \"|d channels\"|(with guide|no guide|guide: )\"");
-        truth(!english.matcher(pl.replaceAll("(?s)/\\*.*?\\*/", "")).find(),
-                "no reason or count of Playlist's written in English (its comments may quote them)");
-        truth(pl.contains("static final int NAME = R.string.set_livetv_playlist;") && count(guide, "Tr.t(Playlist.NAME)") == 2
-                && count(settings, "Tr.t(Playlist.NAME)") == 1 && !guide.contains("Playlist.SRC, Playlist.NAME"),
-                "the playlist is named by Settings' text, wherever it's named");
-        truth(!pl.contains("private static String lower(") && !readSource("PhoneSetup.java").contains("private static String lowerFirst("),
-                "one way to put a reason inside a sentence: Tr.lowerFirst");
-        truth(readSource("PlaylistParser.java").contains(": \"Channel \" + (res.channels.size() + 1);"), "a nameless channel's name stays as its id");
-        List<String> left = new ArrayList<>();
-        for (String line : file("launcher/tests/texts-to-move.tsv").split("\n")) {
-            if (line.startsWith("move\tPlaylist")) left.add(line);
-        }
-        equal(new ArrayList<String>(), left, "nothing of Playlist's is still to move");
     }
 
     /**
@@ -5463,12 +4904,6 @@ public final class RefreshRegression {
         truth(readSource("HomeButtonService.java").contains(
                 "netflixJob = Remap.netflixJobAtPress(ask != null, screenOn(), Remap.current.get(KeyEvent.KEYCODE_BUTTON_12));"),
                 "the service asks whether the TV is awake at the press");
-
-        // Gemini's final 1.7.0 review, P3-5: a link refused at once also waits for an older player to let go first
-        truth(ordered(cut(readSource("LiveVideo.java"), "} catch (Exception e) {", "\n        }\n    }"),
-                "if (Surfaces.retry(releasing, freshTried)) {", "waitForRelease();", "return;", "state = ERROR;",
-                "if (onError != null) onError.onError(mp, MediaPlayer.MEDIA_ERROR_UNKNOWN, 0);"),
-                "an open that fails at once waits like an error that comes later, then reports");
     }
 
     /** Codex's last review of 1.7.0 (beta.8, 2ebd0cd): F1, F2, F4, F5, F6, F7, and F3 as 1.6.1 did it. */
@@ -5730,51 +5165,15 @@ public final class RefreshRegression {
     }
 
     private static void v170RedditAskChecks() throws Exception {
-        // Live TV opens: Vesper's guide, or a chosen app that's still on the TV
-        java.util.Set<String> onTv = new java.util.HashSet<>(Arrays.asList("com.iptv.player", "com.vesper.home"));
-        java.util.function.Predicate<String> has = onTv::contains;
-        equal(null, Apps.liveTvApp("", "com.vesper.home", has), "nothing chosen: Vesper's guide");
-        equal(null, Apps.liveTvApp(null, "com.vesper.home", has), "never set: Vesper's guide");
-        equal("com.iptv.player", Apps.liveTvApp("com.iptv.player", "com.vesper.home", has), "a chosen app on the TV opens");
-        equal("com.iptv.player", Apps.liveTvApp(" com.iptv.player ", "com.vesper.home", has), "spaces around it don't matter");
-        equal(null, Apps.liveTvApp("com.gone.app", "com.vesper.home", has), "an uninstalled app falls back to the guide");
-        equal(null, Apps.liveTvApp("com.vesper.home", "com.vesper.home", has), "Vesper itself is never the app");
-        equal(null, Apps.liveTvApp("not a package", "com.vesper.home", s -> true), "a broken value (a hand-made backup) too");
+        // package names (fork Pilou: Live TV opens, which used this first, is gone with the TV guide)
         for (String pkg : new String[] {"com.a", "com.vesper.home", "a_b.c9"}) truth(Apps.packageName(pkg), "a package name: " + pkg);
         for (String pkg : new String[] {"x", "1com.a", "com..a", "com.a.", "", " com.a", null}) truth(!Apps.packageName(pkg), "not one: " + pkg);
         String rule = "[a-zA-Z][a-zA-Z0-9_]*(\\\\.[a-zA-Z0-9_]+)+\"";
         truth(readSource("U.java").contains(rule) && readSource("Apps.java").contains(rule), "Apps' package rule is U's");
-        equal(null, Apps.liveTvApp("com.iptv.player", "com.vesper.home", null), "nothing known about the TV: the guide");
         String home = readSource("HomeActivity.java");
-        String openLive = cut(home, "private void openLiveGuide() {", "\n    }");
-        truth(ordered(openLive, "String app = Apps.liveTvApp(this);", "if (Apps.launchPackage(this, app)) return;",
-                "Intent i = new Intent(this, GuideActivity.class);"), "OK on Live TV opens the app first, the guide if it won't open");
-        String liveHero = cut(home, "private void showLiveHero() {", "\n    }");
-        truth(ordered(liveHero, "String app = Apps.liveTvApp(this);", "Apps.labelOf(this, app)", "return;",
-                "GuideActivity.LiveNow ln = liveNow;"), "the spotlight names the app, without Vesper's on now");
-        truth(cut(home, "private void loadLiveNow(boolean force) {", "\n    }").contains("if (Apps.liveTvApp(this) != null) return;"),
-                "Vesper's guide isn't read for an app");
-        truth(cut(home, "private void startLivePreview() {", "final int token = ++liveToken;").contains("if (Apps.liveTvApp(this) != null) return;"),
-                "no muted preview of Vesper's channels for an app");
-        truth(ordered(home, "} else if (U.P_LIVE_OPENS.equals(key)) {", "liveOpensChanged();"), "Home follows the choice at once");
-        String opensChanged = cut(home, "private void liveOpensChanged() {", "\n    }");
-        truth(opensChanged.contains("stopLivePreview();") && opensChanged.contains("liveNow = null;")
-                && opensChanged.contains("showLiveHero();"), "a change stops the preview, forgets on now and redraws the spotlight");
-        String service = readSource("HomeButtonService.java");
-        truth(ordered(cut(service, "} else if (Remap.GUIDE.equals(job)) {", "} else if (Remap.SETTINGS.equals(job)) {"),
-                "String app = Apps.liveTvApp(this);", "if (app == null || !Apps.launchPackage(this, app)) Apps.start(this, new Intent(this, GuideActivity.class));"),
-                "a remote button set to Live TV opens the same");
         String settings = readSource("SettingsActivity.java");
-        truth(ordered(cut(settings, "private void buildLiveTv() {", "\n    }"), "toggle(SettingsIndex.LIVE_HOME, U.P_LIVE_HOME, true);",
-                "action(SettingsIndex.LIVE_OPENS, this::liveOpensLabel, this::pickLiveOpens);"), "the row sits under Live TV on Home");
         truth(cut(settings, "private void pickAppFor(final int keyCode) {", "\n    }").contains("pickApp(pkg -> setRemoteJob(keyCode, Remap.APP + pkg));"),
-                "Remote buttons and Live TV share one app picker");
-        String pickLive = cut(settings, "private void pickLiveOpens() {", "\n    }");
-        truth(pickLive.contains("if (which == 0) setLiveOpens(\"\");") && pickLive.contains("pickApp(this::setLiveOpens);"),
-                "the guide clears the choice; another app goes through the picker");
-        truth(cut(settings, "private void setLiveOpens(String pkg) {", "\n    }").contains("putString(U.P_LIVE_OPENS, pkg)"), "the choice is saved");
-        equal("livetv.opens", firstHit("iptv", ""), "\"iptv\" finds Live TV opens");
-        equal("livetv.opens", firstHit("live tv opens", ""), "and its name does");
+                "Remote buttons use the app picker");
 
         // Apps that fill in: every app may, except those turned off
         equal(new java.util.LinkedHashSet<>(Arrays.asList("com.a.b", "com.c.d")), Apps.fillOff("com.a.b\n\n com.c.d \nbad\ncom.a.b"),
@@ -5829,8 +5228,8 @@ public final class RefreshRegression {
         for (SettingsIndex.Def d : SettingsIndex.find(searchAll(), "youtube", "", 6)) youtube.add(d.id);
         truth(youtube.contains("sources.fill_apps"), "\"youtube\" finds Apps that fill in: " + youtube);
 
-        // both choices are the TV's, and go in a backup as text
-        for (String k : new String[] {U.P_LIVE_OPENS, U.P_FILL_OFF}) {
+        // the choice is the TV's, and goes in a backup as text
+        for (String k : new String[] {U.P_FILL_OFF}) {
             equal("s", Backup.Policy.expectedType(k), k + " is text in a backup");
             truth(Backup.Policy.shouldExportSharedKey(k, false), k + " goes in a backup");
             truth(Backup.Policy.typeFits(k, "s", null) && !Backup.Policy.typeFits(k, "b", null), k + ": only text restores");
@@ -6127,7 +5526,6 @@ public final class RefreshRegression {
         equal(2, count(home, "final Nuvio.Item title = lastArtTitle;"), "put back after Ambient or after a film: with its title too");
         equal(3, count(home, "showOnWall(bm, 0, title)"), "all three of them show it with that title");
         truth(cut(home, "private void showWallpaperId(final String id) {", "\n    }\n").contains("showOnWall(bm, 0, null);"), "your own wallpapers have none");
-        equal(2, count(cut(home, "private void showLiveBackdrop() {", "\n    }\n"), ", 0, null);"), "nor has Live TV");
         String enter = cut(home, "private void enterAmbient() {", "\n    }");
         truth(enter.contains("showCredit(900);") && cut(home, "private void showCredit(int fadeMs) {", "\n    }").contains("formatCredit(wallTitle)"), "Ambient starts with the name of the picture that's up");
         truth(cut(home, "void showOnWall(", "\n    }").contains("if (ambient) showCredit(600);"), "and follows every next one");
@@ -6159,41 +5557,6 @@ public final class RefreshRegression {
     }
 
     private static void v170FreeTestFixChecks() throws Exception {
-        // F7: a channel whose first link hangs used to burn through its other links in milliseconds, each failing
-        // with "surface already connected" while the hung player let go; now a link waits for that, then tries again
-        truth(LiveVideo.Surfaces.reopen(0, true), "the last older player is released: the waiting link opens");
-        truth(!LiveVideo.Surfaces.reopen(1, true), "another older player still holds the surface: keep waiting");
-        truth(!LiveVideo.Surfaces.reopen(0, false), "nothing waiting: a release opens nothing");
-        truth(LiveVideo.Surfaces.WAIT_MS >= 5_000 && LiveVideo.Surfaces.WAIT_MS <= 20_000,
-                "a link waits 5-20 s for the surface before trying anyway");
-        equal(1_000L, LiveVideo.Surfaces.tuneLeft(true, 40_000, 10_000, 15_000), "still waiting for the surface: not timed yet");
-        equal(5_000L, LiveVideo.Surfaces.tuneLeft(false, 20_000, 10_000, 15_000), "opened 10 s ago: 5 s left");
-        equal(0L, LiveVideo.Surfaces.tuneLeft(false, 25_000, 10_000, 15_000), "15 s since it opened: time's up");
-        equal(0L, LiveVideo.Surfaces.tuneLeft(false, 90_000, 10_000, 15_000), "long past: time's up, never negative");
-        String live = readSource("LiveVideo.java");
-        String onError = cut(live, "mp.setOnErrorListener((p, what, extra) -> {", "\n            });");
-        truth(onError.contains("Surfaces.retry(releasing, freshTried)") && onError.contains("waitForRelease();")
-                && !onError.contains("swapSurface()"), "a surface failure waits for the older player, not just a swap");
-        String waitFor = cut(live, "private void waitForRelease() {", "\n    }");
-        truth(waitFor.contains("freshTried = true;") && waitFor.contains("release(false);")
-                && waitFor.contains("postDelayed(stopWaiting, Surfaces.WAIT_MS)"),
-                "the wait marks the second try, lets go of the failed player and has an end");
-        truth(cut(live, "releaseOffMain(() -> {", "});\n").contains("Surfaces.reopen(releasing, waitingForRelease)) open();"),
-                "each finished release may open the waiting link");
-        String open = cut(live, "private void open() {", "requestAudioFocus();");
-        truth(open.contains("waitingForRelease = false;") && open.contains("openedAt = SystemClock.elapsedRealtime();"),
-                "opening ends any wait and starts the link's clock");
-        truth(cut(live, "void stopPlayback() {", "\n    }").contains("removeCallbacks(stopWaiting)"),
-                "stopping the channel ends a wait too");
-        String guide = readSource("GuideActivity.java");
-        truth(guide.contains("checkTuning(token, TUNE_LIMIT_MS);") && !guide.contains("}, TUNE_LIMIT_MS);"),
-                "the guide's tuning limit goes through checkTuning");
-        truth(cut(guide, "private void checkTuning(final int token, long delay) {", "\n    }")
-                .contains("LiveVideo.Surfaces.tuneLeft(video.waiting(), android.os.SystemClock.elapsedRealtime(), video.openedAt(), TUNE_LIMIT_MS)"),
-                "it counts from the real open and skips a wait");
-        truth(cut(guide, "private void checkTuning(final int token, long delay) {", "\n    }").contains("if (left > 0) checkTuning(token, left);"),
-                "time left: it looks again then, instead of moving on");
-
         // F1: Search settings names the TV's settings row as the screen does, and finds it by that name
         equal(0, SettingsIndex.systemTag("shield"), "a Shield shows the Shield's name");
         equal(0, SettingsIndex.systemTag("shield hdmi"), "with inputs too");
@@ -6627,7 +5990,7 @@ public final class RefreshRegression {
         truth(remote.moved() && remote.titleId == R.string.remote_title && remote.helpId == R.string.set_device_remote_help
                 && remote.wordsId == R.string.set_device_remote_words, "Remote buttons takes its texts from strings.xml");
         equal("Remote buttons", remote.title(), "the English title");
-        equal("Give a spare button on the remote a job: an app, All apps, Live TV or Vesper's settings", remote.help(), "and help line");
+        equal("Give a spare button on the remote a job: an app, All apps or Vesper's settings", remote.help(), "and help line");
         equal("[Remote buttons]", remote.tags().toString(), "found on screen by the title it shows");
         equal("device.remote", firstHit("remote buttons", ""), "Search finds it in English");
         equal("device.remote", firstHit("remap", ""), "and by its other words");
@@ -7536,10 +6899,10 @@ public final class RefreshRegression {
                 "Settings, Input and Menu are spare buttons on many remotes: none of them can lock anyone out");
 
         // 2. Jobs
-        for (String ok : new String[] {"apps", "guide", "settings", "home", "none", "app:com.example.player", "app:a.b_c.D9"}) {
+        for (String ok : new String[] {"apps", "settings", "home", "none", "app:com.example.player", "app:a.b_c.D9"}) {
             truth(Remap.validAction(ok), "a real job: " + ok);
         }
-        for (String bad : new String[] {null, "", "search", "APPS", "app:", "app:player", "app:com.example;reboot", "app:com.example player",
+        for (String bad : new String[] {null, "", "search", "guide", "APPS", "app:", "app:player", "app:com.example;reboot", "app:com.example player",
                 "app:.com.example", "app:9com.example", "apps ", "app:com.example/.Main", "intent:#Intent;end"}) {
             truth(!Remap.validAction(bad), "not a job: " + bad);
         }
@@ -7552,18 +6915,19 @@ public final class RefreshRegression {
         equal(null, Remap.appOf(null), "nor in none");
 
         // 3. The saved list, read with suspicion
-        java.util.Map<Integer, String> m = Remap.parse("183=app:com.example.player;172=guide;126=none", false);
+        java.util.Map<Integer, String> m = Remap.parse("183=app:com.example.player;172=settings;126=none", false);
         equal("[183, 172, 126]", m.keySet().toString(), "in the order it was saved");
         equal("app:com.example.player", m.get(RED), "the job comes back");
-        equal("183=app:com.example.player;172=guide;126=none", Remap.format(m), "written the way it's read");
+        equal("183=app:com.example.player;172=settings;126=none", Remap.format(m), "written the way it's read");
+        equal("{183=apps}", Remap.parse("183=apps;172=guide", false).toString(), "fork Pilou: a TV guide job (gone) is dropped");
         equal("", Remap.format(new java.util.LinkedHashMap<Integer, String>()), "an empty list");
         equal("", Remap.format(null), "no list");
         truth(Remap.parse(null, false).isEmpty() && Remap.parse("", false).isEmpty() && Remap.parse(";;=;x=apps;183;183=", false).isEmpty(),
                 "nothing usable: an empty list");
         equal("{183=apps}", Remap.parse(" 183 = apps ;183=guide;4=apps;184=bogus;abc=apps", false).toString(),
                 "spaces are fine; a second job for a button, a needed button, a made-up job and a non-number are dropped");
-        equal("{199=apps, 172=guide}", Remap.parse("199=apps;172=guide", true).toString(), "on a Shield the Netflix button keeps its job from a restored list (1.7.0)");
-        equal(2, Remap.parse("199=apps;172=guide", false).size(), "elsewhere it stays");
+        equal("{199=apps, 172=settings}", Remap.parse("199=apps;172=settings", true).toString(), "on a Shield the Netflix button keeps its job from a restored list (1.7.0)");
+        equal(2, Remap.parse("199=apps;172=settings", false).size(), "elsewhere it stays");
         StringBuilder many = new StringBuilder();
         for (int k = 300; k < 330; k++) many.append(k).append("=none;");
         equal(Remap.MAX, Remap.parse(many.toString(), false).size(), "never more than the limit");
@@ -7573,15 +6937,15 @@ public final class RefreshRegression {
 
         // 4. Changing the list
         java.util.Map<Integer, String> one = Remap.with(new java.util.LinkedHashMap<Integer, String>(), RED, "apps", false);
-        java.util.Map<Integer, String> two = Remap.with(one, GUIDE_KEY, "guide", false);
+        java.util.Map<Integer, String> two = Remap.with(one, GUIDE_KEY, "settings", false);
         equal("{183=apps}", one.toString(), "a change makes a new list; the old one is as it was");
-        equal("{183=home, 172=guide}", Remap.with(two, RED, "home", false).toString(), "a new job for a button keeps its place");
+        equal("{183=home, 172=settings}", Remap.with(two, RED, "home", false).toString(), "a new job for a button keeps its place");
         equal(null, Remap.with(two, RED, "bogus", false), "a made-up job is refused");
-        equal("{183=apps, 172=guide, 199=none}", Remap.with(two, NETFLIX, "none", true).toString(), "the Netflix button on a Shield can have a job (1.7.0)");
+        equal("{183=apps, 172=settings, 199=none}", Remap.with(two, NETFLIX, "none", true).toString(), "the Netflix button on a Shield can have a job (1.7.0)");
         equal(null, Remap.with(two, 4, "apps", true), "Back still can't");
-        equal("{172=guide}", Remap.without(two, RED).toString(), "giving a button back");
-        equal("{183=apps, 172=guide}", two.toString(), "again without touching the list it came from");
-        equal("{183=apps, 172=guide}", Remap.without(two, 999).toString(), "a button that had no job: nothing changes");
+        equal("{172=settings}", Remap.without(two, RED).toString(), "giving a button back");
+        equal("{183=apps, 172=settings}", two.toString(), "again without touching the list it came from");
+        equal("{183=apps, 172=settings}", Remap.without(two, 999).toString(), "a button that had no job: nothing changes");
         java.util.Map<Integer, String> full = Remap.parse(many.toString(), false);
         equal(null, Remap.with(full, RED, "apps", false), "a full list takes no more buttons");
         truth(Remap.with(full, 300, "apps", false) != null, "but a button already in it can change its job");
@@ -7657,7 +7021,6 @@ public final class RefreshRegression {
         equal("Open Player", Remap.actionLabel("app:com.example.player", "Player"), "an app job by the app's name");
         equal("An app that can't be opened", Remap.actionLabel("app:com.example.player", null), "an app that's gone or turned off");
         equal("All apps", Remap.actionLabel("apps", null), "All apps");
-        equal("Live TV", Remap.actionLabel("guide", null), "Live TV");
         equal("Vesper settings", Remap.actionLabel("settings", null), "Vesper settings");
         equal("Vesper Home", Remap.actionLabel("home", null), "Vesper Home");
         equal("Nothing", Remap.actionLabel("none", null), "Nothing");
@@ -7692,7 +7055,7 @@ public final class RefreshRegression {
         truth(!svc.contains("takenKey"), "what's taken is the gate's to remember, nowhere else");
         String job = svc.substring(svc.indexOf("private void doJob(int code, String job) {"));
         job = job.substring(0, job.indexOf("\n    }\n"));
-        truth(job.contains("Apps.launchPackage(this, pkg)") && job.contains("openVesper(true);") && job.contains("GuideActivity.class")
+        truth(job.contains("Apps.launchPackage(this, pkg)") && job.contains("openVesper(true);") && !job.contains("GuideActivity.class")
                 && job.contains("SettingsActivity.class") && job.contains("} catch (Throwable ignored) {"), "each job, and none can take the service down");
         truth(job.contains("if (!Apps.launchPackage(this, pkg)) {") && job.contains("Tr.s(R.string.remote_app_cant_open,")
                 && job.contains("Toast.LENGTH_LONG).show();"), "an app that's gone or turned off says so, so the button doesn't just seem broken");
@@ -9711,7 +9074,6 @@ public final class RefreshRegression {
         truth(readSource("SearchSheet.java").contains("Tr.s(R.string.sr_press_voice, Tr.s(R.string.sr_voice))")
                 && "Press Voice or type to search movies, series, actors, directors, and apps.".equals(Tr.s(R.string.sr_press_voice, Tr.s(R.string.sr_voice))),
                 "search: the Voice button, any remote");
-        truth(SettingsIndex.NUVIO_LIVE.help().contains("“TV GUIDE” link"), "Nuvio's own link name, quoted as its label");
         truth(SettingsIndex.SHELF_LISTS.help().startsWith("Up to 3 film or series lists from your add-ons as more sides of the Watchlist shelf"), "lists, no names");
     }
 
@@ -10731,7 +10093,7 @@ public final class RefreshRegression {
         for (SettingsActivity.Cat c : SettingsActivity.categories(true)) cats.add(c.id);
         equal("[]", SettingsIndex.check(searchAll(), cats).toString(), "the definitions are sound (ids, pages, no links or keys)");
         for (String id : new String[] {"look.theme", "look.atmosphere", "spotlight.language", "layout.weather", "layout.clock_24h",
-                "sources.addons", "sources.tmdb_key", "livetv.playlist", "device.ambient", "backup.phone", "rail.sleep"}) {
+                "sources.addons", "sources.tmdb_key", "device.ambient", "backup.phone", "rail.sleep"}) {
             truth(SettingsIndex.byId(id) != null, "stable id kept: " + id);
         }
 
@@ -10748,8 +10110,7 @@ public final class RefreshRegression {
         equal("device.network", firstHit("wifi", ""), "a synonym");
         equal("device.screensaver", firstHit("screensaver", ""), "screensaver is the TV screensaver row (1.7.0)");
         equal("sources.tmdb_key", firstHit("tmdb", ""), "the title beats help lines that mention it");
-        equal("page.livetv", firstHit("live tv", ""), "a page by its name");
-        equal("livetv.playlist", firstHit("m3u", ""), "m3u finds the playlist");
+        truth(SettingsIndex.byId("livetv.playlist") == null && SettingsIndex.byId("livetv.guide") == null, "fork Pilou: no Live TV settings");
         equal("look.wallpapers", firstHit("wallpapers", ""), "plural");
         equal("look.wallpapers", firstHit("wallpaper", ""), "singular");
         equal("spotlight.language", firstHit("language", ""), "language");
@@ -10932,7 +10293,7 @@ public final class RefreshRegression {
         truth(PhoneSetup.Restore.isWrapped("{\"vesperRestore\":1,\"passphrase\":\"p\",\"backup\":\"{}\"}"), "the page's wrapped restore");
         truth(!PhoneSetup.Restore.isWrapped("{\n  \"format\": \"vesper-home-backup\""), "a backup file itself isn't wrapped");
         truth(!PhoneSetup.Restore.isWrapped(null) && !PhoneSetup.Restore.isWrapped(""), "nothing isn't wrapped");
-        for (String k : new String[] {"tmdb_key", "nextdns_id", "nextdns_key", Playlist.P_URL, Playlist.P_GUIDE, Addons.P_LIST}) {
+        for (String k : new String[] {"tmdb_key", "nextdns_id", "nextdns_key", Addons.P_LIST}) {
             truth(Backup.Policy.isSecretKey(k), "sealed restore takes only secret keys: " + k);
         }
         truth(!Backup.Policy.isSecretKey("theme") && !Backup.Policy.isSecretKey(U.P_PROFILES), "and nothing else");

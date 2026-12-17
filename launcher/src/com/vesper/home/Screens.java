@@ -5,7 +5,7 @@ import android.app.Application;
 import android.os.Bundle;
 
 /**
- * How many of Vesper's own screens are on the TV right now, for the whole app: Home, Settings, the TV guide, All
+ * How many of Vesper's own screens are on the TV right now, for the whole app: Home, Settings, All
  * apps and the service pages. Home lets go of its pictures once none is (see HomeActivity.Away). Android's own
  * signal for that, onTrimMemory(UI_HIDDEN), never comes while the Home-button helper is on: Android keeps the app
  * in the foreground for the helper. Main thread only.

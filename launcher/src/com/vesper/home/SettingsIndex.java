@@ -274,20 +274,6 @@ final class SettingsIndex {
     static final Def HIDDEN_SERVICES = def("sources.hidden_services", "sources", R.string.set_sources_hidden_services,
             0, R.string.set_sources_hidden_services_words);
 
-    // ---- Live TV
-    static final Def GUIDE = def("livetv.guide", "livetv", R.string.set_livetv_guide,
-            R.string.set_livetv_guide_help, R.string.set_livetv_guide_words);
-    static final Def LIVE_HOME = def("livetv.home", "livetv", R.string.set_livetv_home,
-            R.string.set_livetv_home_help, R.string.set_livetv_home_words);
-    static final Def LIVE_OPENS = def("livetv.opens", "livetv", R.string.set_livetv_opens,
-            R.string.set_livetv_opens_help, R.string.set_livetv_opens_words); // 1.7.0
-    static final Def PLAYLIST = def("livetv.playlist", "livetv", R.string.set_livetv_playlist,
-            R.string.set_livetv_playlist_help, R.string.set_livetv_playlist_words);
-    static final Def TV_ADDONS = def("livetv.addons", "livetv", R.string.set_livetv_addons,
-            R.string.set_livetv_addons_help, R.string.set_livetv_addons_words);
-    static final Def NUVIO_LIVE = def("livetv.nuvio", "livetv", R.string.set_livetv_nuvio,
-            R.string.set_livetv_nuvio_help, R.string.set_livetv_nuvio_words);
-
     // ---- Device & storage
     static final Def CACHES = def("device.caches", "device", R.string.set_device_caches,
             R.string.set_device_caches_help, R.string.set_device_caches_words);

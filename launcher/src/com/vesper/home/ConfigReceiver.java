@@ -8,7 +8,8 @@ import android.util.Log;
 
 /**
  * Receives setup values pushed over ADB (protected by android.permission.DUMP so ordinary apps
- * on the device cannot overwrite API keys, NextDNS profile IDs, or the Live TV server URL).
+ * on the device cannot overwrite API keys or NextDNS profile IDs). Fork Pilou: the old "livetv" and "nuvio_pkg"
+ * extras are ignored (the TV guide and Nuvio are gone).
  */
 public class ConfigReceiver extends BroadcastReceiver {
     private static final String TAG = "VesperConfig";
@@ -72,16 +73,6 @@ public class ConfigReceiver extends BroadcastReceiver {
         if (nm != null) {
             ed.putString(U.P_NAME, nm.trim());
             changed = true;
-        }
-        String lt = intent.getStringExtra("livetv");
-        if (lt != null) {
-            String norm = PhoneSetup.normalizeLiveTvUrl(lt);
-            if (norm != null) {
-                ed.putString(GuideActivity.P_SRC, norm);
-                changed = true;
-            } else {
-                Log.w(TAG, "Ignored non-HTTPS livetv URL");
-            }
         }
         String np = intent.getStringExtra("nuvio_pkg");
         if (np != null) {

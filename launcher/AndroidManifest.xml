@@ -152,24 +152,6 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode" />
 
         <activity
-            android:name=".GuideActivity"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="com.vesper.home.guide"
-            android:label="Live TV"
-            android:screenOrientation="landscape"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="vesper" android:host="guide" />
-                <!-- Live TV add-ons deployed before the rename still send horizon:// links -->
-                <data android:scheme="horizon" android:host="guide" />
-            </intent-filter>
-        </activity>
-
-        <activity
             android:name=".SettingsActivity"
             android:exported="true"
             android:label="Vesper Home settings"

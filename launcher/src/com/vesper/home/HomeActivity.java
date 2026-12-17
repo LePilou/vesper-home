@@ -11,11 +11,8 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.animation.ValueAnimator;
 import android.graphics.Bitmap;
-import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.media.AudioManager;
-import android.media.MediaPlayer;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
@@ -67,7 +64,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private Shade shade;
     private float shadeLevel = 1f;
     private boolean showHdmi;
-    private Bitmap liveWallBitmap;
     /** Card pictures (link and width by view), so they can be let go while a film plays and loaded again after. */
     private final Map<ImageView, Object[]> cardArt = new WeakHashMap<>();
     /** The backdrop and card pictures were let go while Home was out of sight; onStart brings them back. */
@@ -144,16 +140,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private Object heroKey, pendingHeroKey, displayedHeroKey;
     private Nuvio.Item displayedTrendItem;
     private int heroToken;
-    private GuideActivity.LiveNow liveNow;
-    private long liveNowAt;
-    // Live preview: the channel on now plays muted behind Live TV once it has had focus for a moment.
-    private LiveVideo liveVideo;
-    private boolean livePlaying;
-    private int liveToken;
-    private View liveFocusView;
-    private final Runnable liveStart = this::startLivePreview;
-    private List<String[]> liveChips;
-    private LinearLayout heroLineRow, heroChips;
+    private LinearLayout heroLineRow;
     // Evening cinema mode and the sleep timer's moon chip.
     private boolean evening;
     private ValueAnimator toneAnim;
@@ -306,8 +293,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final Runnable staggerTrend = () -> {
         if (started && needsTrendBatch()) loadTrending();
     };
-    private final Runnable staggerLiveWeather = () -> {
-        if (started) { loadLiveNow(false); loadWeather(); }
+    private final Runnable staggerLiveWeather = () -> { // fork Pilou: weather only (the TV guide is gone)
+        if (started) loadWeather();
     };
 
     private boolean needsTrendBatch() {
@@ -538,7 +525,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             loadWeather();
             loadNuvio();
             loadTrending();
-            loadLiveNow(false);
         } else {
             // Returning from a film or app: let the cached Home frame paint immediately, then stagger refreshes.
             U.MAIN.postDelayed(staggerNuvio, 240);
@@ -561,16 +547,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (hasStartedOnce && nuvioAt > 0 && System.currentTimeMillis() - nuvioAt > 45000) {
             U.MAIN.removeCallbacks(staggerNuvio);
             U.MAIN.postDelayed(staggerNuvio, 240);
-        }
-        if (liveNowGone()) {
-            // the playlist it came from was removed or replaced (Settings): don't show or play that channel
-            liveNow = null;
-            stopLivePreview();
-            if ("svc:live".equals(heroKey)) { heroKey = null; showLiveHero(); } // also loads what's on now
-            else loadLiveNow(true);
-        } else if (hasStartedOnce && liveNowAt > 0 && (System.currentTimeMillis() - liveNowAt > 5 * 60_000L || (liveNow != null && !liveNow.isCurrent()))) {
-            U.MAIN.removeCallbacks(staggerLiveWeather);
-            U.MAIN.postDelayed(staggerLiveWeather, 600);
         }
         refreshUpdateBadge();
         Updater.check(this, false, (ok, hasNew, ver) -> {
@@ -645,7 +621,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.MAIN.removeCallbacks(wakePicker);
         U.MAIN.removeCallbacks(updateOffer);
         HomeButtonService.noteHomeInFront(this, false);
-        stopLivePreview();
         stopDockMove(); // leaving Home ends moving an app
         if (searchSheet != null) searchSheet.stopVoiceListening();
     }
@@ -656,7 +631,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         started = false;
         if (wall != null) wall.pause();
         if (atmosphere != null) atmosphere.setPaused(true, false);
-        stopLivePreview();
         U.MAIN.removeCallbacks(idleTick);
         U.MAIN.removeCallbacks(resumeWall);
         disarmTrend();
@@ -704,7 +678,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         wpActive = false;
         wpAsked = false;
         wpToken++; // a wallpaper still loading isn't put up behind the film
-        liveWallBitmap = null; // drawn again when Live TV has focus
         for (ImageView iv : cardArt.keySet()) iv.setImageDrawable(null);
         if (heroLogo != null) heroLogo.setImageDrawable(null); // the title's logo: heroLogoUrl brings it back
         Img.cancel(this); // pictures still on their way: restorePictures asks again
@@ -757,8 +730,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (wall == null || wall.hasImage()) return;
         if (wallpaperMode()) {
             showWallpaper(false);
-        } else if ("svc:live".equals(heroKey)) {
-            showLiveBackdrop();
         } else if (lastArt != null) {
             final int token = heroToken;
             final Nuvio.Item title = lastArtTitle;
@@ -1193,10 +1164,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             wallpapersChanged();
         } else if (Addons.P_SHELF.equals(key) || Addons.P_REV.equals(key)) {
             loadAddonShelf(); // lists picked or dropped in Settings, or an add-on added, reloaded or removed
-        } else if (U.P_LIVE_HOME.equals(key)) {
-            liveHomeChanged();
-        } else if (U.P_LIVE_OPENS.equals(key)) {
-            liveOpensChanged();
         } else if (U.P_ICON_REV.equals(key)) {
             loadApps();
             refreshSettingsButtonIcon();
@@ -1259,7 +1226,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      */
     private void build(boolean restyle) {
         EDGE = V.edge(this);
-        stopLivePreview();
         final boolean keep = restyle && !ambient && wall != null && wall.hasImage()
                 && shade != null && heroScrim != null && topScrim != null && atmosphere != null;
         final HeroState replay = keep ? lastHero : null;
@@ -1303,8 +1269,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!keep) wpActive = false;
         // a new backdrop, or a profile switch to one who picked their wallpapers
         if (wallpaperMode() && !wpActive) showWallpaper(false);
-        liveVideo = null;
-        livePlaying = false;
         evening = eveningNow();
         wall.setTone(evening ? 1f : 0f);
         reducedMotion = prefs.getBoolean(U.P_REDUCED_MOTION, false);
@@ -2151,10 +2115,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroLineRow = U.row(this);
         heroLineRow.setGravity(Gravity.CENTER_VERTICAL);
         heroLineRow.addView(heroLine);
-        heroChips = U.row(this);
-        heroChips.setGravity(Gravity.CENTER_VERTICAL);
-        heroChips.setVisibility(View.GONE);
-        heroLineRow.addView(heroChips, lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
         hero.addView(heroLineRow, lp(U.WRAP, U.WRAP, 0, 7, 0, 0));
         heroProgRow = U.row(this);
         FrameLayout track = new FrameLayout(this);
@@ -2233,8 +2193,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             heroLogoUrl = null;
             heroLine.setText(line == null ? "" : line);
             U.gone(heroLine, TextUtils.isEmpty(line));
-            fillHeroChips("svc:live".equals(key) ? liveChips : null);
-            U.gone(heroLineRow, TextUtils.isEmpty(line) && heroChips.getVisibility() != View.VISIBLE);
+            U.gone(heroLineRow, TextUtils.isEmpty(line));
             heroProgRow.setVisibility(progress > 0 || !TextUtils.isEmpty(remaining) ? View.VISIBLE : View.GONE);
             heroProgFill.setScaleX(Math.max(0.01f, progress));
             heroProgFill.setVisibility(progress > 0 ? View.VISIBLE : View.INVISIBLE);
@@ -2339,18 +2298,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     }
 
-    /** Wallpapers are off now and one is up or still on its way: back to the film (or Live TV) in focus. */
+    /** Wallpapers are off now and one is up or still on its way: back to the film in focus. */
     static boolean leavingWallpapers(boolean wallpaperMode, boolean shown, boolean asked) {
         return !wallpaperMode && (shown || asked);
     }
 
-    /** Back to the films and series after wallpapers: the backdrop of the title (or Live TV) in focus. */
+    /** Back to the films and series after wallpapers: the backdrop of the title in focus. */
     private void leaveWallpapers() {
         wpToken++;
         wpActive = false;
         wpAsked = false;
-        if ("svc:live".equals(heroKey)) showLiveBackdrop();
-        else if (lastHero != null && !TextUtils.isEmpty(lastHero.art)) showBackdrop(lastHero.key, lastHero.art, heroToken);
+        if (lastHero != null && !TextUtils.isEmpty(lastHero.art)) showBackdrop(lastHero.key, lastHero.art, heroToken);
     }
 
     /** The backdrop of the title (or service) in focus, once focus has rested on it. */
@@ -2876,7 +2834,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return top.getChildAt(0);
     }
 
-    /** Restores Spotlight hero & backdrop whenever returning from Live TV or Shelves to the Cinema Dock. */
+    /** Restores Spotlight hero & backdrop whenever returning from Shelves to the Cinema Dock. */
     private void restoreSpotlightIfNeeded() {
         if (trend.isEmpty()) return;
         boolean onTrend = heroKey instanceof String && ((String) heroKey).startsWith("trend:");
@@ -2942,11 +2900,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /**
      * With the shelves open the row a card sits in already says what it is, so the hero drops its eyebrow
-     * line. Live TV keeps it: "On now" isn't shown anywhere else.
+     * line.
      */
     private void syncHeroEyebrow(Object key) {
         if (heroLabel == null) return;
-        boolean hide = cinemaDock && shelvesOpen && !"svc:live".equals(key);
+        boolean hide = cinemaDock && shelvesOpen;
         heroLabel.setVisibility(hide ? View.GONE : View.VISIBLE);
     }
 
@@ -3024,7 +2982,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             dockCaption.setText("\u25c0  \u25b6  " + Tr.s(R.string.hm_move_app, focusedName) + "  \u00b7  " + Tr.s(R.string.hm_ok_done));
             return;
         }
-        if (livePlaying && Tr.s(R.string.hm_live_guide).equals(focusedName)) focusedName = Tr.s(R.string.hm_ok_watch);
         boolean has = !TextUtils.isEmpty(focusedName);
         List<String> names = new ArrayList<>();
         if (shelfShown(cwBlock, cwRow)) names.add(Tr.s(R.string.hm_cw));
@@ -4249,8 +4206,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         showPlayerName(); // the app list changed: Auto's player may have too
         svcRow.removeAllViews();
         int tw = tileW(), th = tileH();
-        // With the Cinema Dock, Live TV already has its own dock icon on the first page.
-        if (!cinemaDock && liveOnHome()) addLiveTile(tw, th);
         List<Streaming.Service> ordered = new ArrayList<>();
         for (Streaming.Service sv : Streaming.ALL) {
             if (!prefs.getBoolean("svc_hide_" + sv.key, false) && prefs.getBoolean("svc_pin_" + sv.key, false)) ordered.add(sv);
@@ -4368,287 +4323,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    private void addLiveTile(int tw, int th) {
-        final int pad = V.dp(3);
-        final FrameLayout wrap = new FrameLayout(this);
-        wrap.setFocusable(true);
-        wrap.setFocusableInTouchMode(true);
-        wrap.setClipChildren(false);
-        wrap.setClipToPadding(false);
-        wrap.setLayoutParams(new LinearLayout.LayoutParams(tw + pad * 2, th + pad * 2));
-
-        final FrameLayout t = new FrameLayout(this);
-        V.round(t, 11);
-        t.setBackground(V.shape(0x1FFF5A5A, 11, V.HAIRLINE));
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        col.setPadding(V.dp(14), 0, V.dp(10), 0);
-        TextView dot = V.caps(this, "\u25cf " + Tr.s(R.string.hm_live), 8.5f, 0xFFFF6B6B);
-        dot.setSingleLine(true);
-        col.addView(dot, new LinearLayout.LayoutParams(-2, -2));
-        TextView name = V.text(this, Tr.s(R.string.hm_tv_guide), 13, 800, V.TEXT);
-        name.setSingleLine(true);
-        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-2, -2);
-        np.topMargin = V.dp(2);
-        col.addView(name, np);
-        t.addView(col, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
-        wrap.addView(t, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
-
-        final View ring = new View(this);
-        GradientDrawable rg = V.shape(0, 14, 0);
-        rg.setStroke(V.dp(1.5f), V.FOCUS);
-        ring.setBackground(rg);
-        ring.setAlpha(0f);
-        wrap.addView(ring, new FrameLayout.LayoutParams(-1, -1));
-
-        wrap.setContentDescription(Tr.s(R.string.hm_live_guide_desc));
-        wrap.setOnFocusChangeListener((v, has) -> {
-            wrap.animate().scaleX(cardZoom(wrap, has)).scaleY(cardZoom(wrap, has))
-                    .setDuration(focusMs()).setInterpolator(new DecelerateInterpolator()).start();
-            if (!glideFocus(wrap, has)) ring.animate().alpha(has ? 1f : 0f).setDuration(focusMs()).start();
-            if (has) {
-                showLiveHero();
-                showLiveBackdrop();
-                liveFocusView = wrap;
-                queueLivePreview();
-            } else {
-                stopLivePreview();
-            }
-        });
-        wrap.setTag("svc:live");
-        wrap.setOnClickListener(v -> openLiveGuide());
-        wrap.setOnLongClickListener(v -> { liveTileMenu(); return true; });
-        addToRow(svcRow, wrap);
-    }
-
-    /** Shows currently airing Live TV program in the hero when the Live TV tile is focused. */
-    private void showLiveHero() {
-        String app = Apps.liveTvApp(this);
-        if (app != null) {
-            // Live TV opens another app (1.7.0): its name, no "on now" from Vesper's guide
-            liveChips = null;
-            setHero("svc:live", Tr.s(R.string.hm_live_tv), Apps.labelOf(this, app), null,
-                    Tr.s(R.string.hm_live_app_line), 0, null, null);
-            return;
-        }
-        GuideActivity.LiveNow ln = liveNow;
-        if (ln != null && ln.isCurrent()) {
-            liveChips = ln.others.isEmpty() ? null : ln.others;
-            setHero("svc:live", "\u25cf " + Tr.s(R.string.hm_live_tv) + "  \u00b7  " + Tr.s(R.string.hm_on_now), ln.titleLine(), null,
-                    ln.subtitleShort(), ln.progress(), ln.remainingLine(), null);
-        } else {
-            liveChips = null; // not the channels of a playlist that was removed meanwhile
-            setHero("svc:live", Tr.s(R.string.hm_live_tv), Tr.s(R.string.hm_tv_guide), null,
-                    Tr.s(R.string.hm_live_line), 0, null, null);
-        }
-        if (ln == null || !ln.isCurrent() || System.currentTimeMillis() - liveNowAt > 5 * 60_000L) {
-            loadLiveNow(false);
-        }
-    }
-
-    private void loadLiveNow(boolean force) {
-        if (!liveOnHome()) return; // nothing on Home shows what's on now
-        if (Apps.liveTvApp(this) != null) return; // Live TV opens another app: Vesper's guide isn't read (1.7.0)
-        if (!force && liveNow != null && liveNow.isCurrent() && System.currentTimeMillis() - liveNowAt < 5 * 60_000L) return;
-        liveNowAt = System.currentTimeMillis();
-        final Context app = getApplicationContext();
-        U.IO.execute(() -> {
-            final GuideActivity.LiveNow ln = GuideActivity.loadOnNow(app);
-            U.MAIN.post(() -> {
-                if (ln == null && liveNow == null) return;
-                liveNow = ln; // nothing on now any more (or its playlist is gone): the plain Live TV tile
-                if ("svc:live".equals(heroKey) || "svc:live".equals(pendingHeroKey)) {
-                    heroKey = null;
-                    showLiveHero();
-                }
-            });
-        });
-    }
-
-    /** Dedicated dark atmospheric crimson/indigo broadcast backdrop when the TV Guide tile is focused. */
-    private void showLiveBackdrop() {
-        if (wallpaperMode()) return; // your wallpaper stays
-        if (picturesAway()) return; // restorePictures draws it when Home is back
-        final int token = heroToken;
-        if (liveWallBitmap != null && !liveWallBitmap.isRecycled()) {
-            if (wall != null) {
-                showOnWall(liveWallBitmap, 0, null);
-                wpActive = false;
-                if (root.getBackground() != null) root.setBackground(null);
-                setTextShade(Tone.NONE); // Vesper's own dark picture
-            }
-            if (prefs.getBoolean("art_colours", true)) setAccent(0xFFFF5A5A);
-            return;
-        }
-        U.IO.execute(() -> {
-            final Bitmap bm = bakeLiveBackdrop(1280, 720); // sharper than the old 960x540 when stretched to 4K
-            U.MAIN.post(() -> {
-                if (picturesAway()) return; // Home let go of its pictures meanwhile: drawn again when it's back
-                liveWallBitmap = bm;
-                if ((token != heroToken && !"svc:live".equals(heroKey)) || wallpaperMode()) return;
-                if (wall != null) {
-                    showOnWall(bm, 0, null);
-                    wpActive = false;
-                    if (root.getBackground() != null) root.setBackground(null);
-                    setTextShade(Tone.NONE);
-                }
-                if (prefs.getBoolean("art_colours", true)) setAccent(0xFFFF5A5A);
-            });
-        });
-    }
-
-    // ------------------------------------------------------------------ live preview behind Live TV
-
-    /** After Live TV has had focus for a moment, the channel on now starts playing muted behind it. */
-    private void queueLivePreview() {
-        U.MAIN.removeCallbacks(liveStart);
-        U.MAIN.postDelayed(liveStart, 1500);
-    }
-
-    /** The "on now" channel is from a playlist that has been removed or replaced since. */
-    private boolean liveNowGone() {
-        GuideActivity.LiveNow ln = liveNow;
-        return ln != null && ln.plId != null && !ln.plId.equals(Playlist.id(this));
-    }
-
-    private void startLivePreview() {
-        final GuideActivity.LiveNow ln = liveNow;
-        if (!started || ambient || ln == null || !ln.isCurrent() || ln.streams == null || ln.streams.length() == 0) return;
-        if (Apps.liveTvApp(this) != null) return; // Live TV opens another app: no preview of Vesper's channels (1.7.0)
-        if (liveNowGone()) return;
-        if (liveFocusView == null || !liveFocusView.hasFocus()) return;
-        JSONObject st = ln.streams.optJSONObject(0);
-        if (st == null) return;
-        final String url = st.optString("u");
-        if (TextUtils.isEmpty(url)) return;
-        final java.util.Map<String, String> h = GuideActivity.headers(st);
-        final int token = ++liveToken;
-        U.IO.execute(() -> {
-            // A 720p variant is plenty behind the Home text and keeps the Shield light. Links from your own playlist
-            // are only looked into when they're HLS (one-connection and one-time-token providers).
-            String cc = ln.chKey != null && ln.chKey.indexOf(':') > 0 ? ln.chKey.substring(0, ln.chKey.indexOf(':')) : "";
-            final String[] best = GuideActivity.shouldProbe(cc, url) ? GuideActivity.bestVariant(url, h, 720, Playlist.CC.equals(cc)) : new String[] {url, null};
-            U.MAIN.post(() -> {
-                if (token != liveToken || !started || liveFocusView == null || !liveFocusView.hasFocus()) return;
-                ensureLiveVideo();
-                try {
-                    liveVideo.setVisibility(View.VISIBLE);
-                    liveVideo.setVideoURI(Uri.parse(best[0]), h);
-                    liveVideo.start();
-                } catch (Throwable t) {
-                    stopLivePreview();
-                }
-            });
-        });
-    }
-
-    private void ensureLiveVideo() {
-        if (liveVideo != null) return;
-        liveVideo = new LiveVideo(this);
-        // Never take focus or sound from Home: the remote stays on Live TV and other audio keeps playing.
-        liveVideo.setFocusable(false);
-        liveVideo.setFocusableInTouchMode(false);
-        liveVideo.setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE);
-        liveVideo.setOnPreparedListener(mp -> { mp.setVolume(0f, 0f); mp.setLooping(false); });
-        liveVideo.setOnInfoListener((mp, what, extra) -> {
-            if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) revealLive();
-            return false;
-        });
-        liveVideo.setOnErrorListener((mp, what, extra) -> { stopLivePreview(); return true; });
-        liveVideo.setOnCompletionListener(mp -> stopLivePreview());
-        liveVideo.setVisibility(View.GONE);
-        // Behind the backdrop: the backdrop fading out is what reveals the picture.
-        int at = wall == null ? 0 : Math.max(0, root.indexOfChild(wall));
-        root.addView(liveVideo, at, new FrameLayout.LayoutParams(U.MATCH, U.MATCH, Gravity.CENTER));
-    }
-
-    private void revealLive() {
-        if (livePlaying || liveVideo == null || liveVideo.getVisibility() != View.VISIBLE) return;
-        livePlaying = true;
-        if (wall != null) wall.animate().alpha(0f).setDuration(900).setInterpolator(new DecelerateInterpolator()).start();
-        refreshDockCaption();
-    }
-
-    private void stopLivePreview() {
-        U.MAIN.removeCallbacks(liveStart);
-        liveToken++;
-        boolean was = livePlaying;
-        livePlaying = false;
-        if (liveVideo != null) {
-            try { liveVideo.stopPlayback(); } catch (Throwable ignored) {}
-            liveVideo.setVisibility(View.GONE);
-        }
-        if (wall != null && wall.getAlpha() < 1f) wall.animate().alpha(1f).setDuration(was ? 350 : 0).start();
-        if (was) refreshDockCaption();
-    }
-
-    /**
-     * OK on Live TV: the app chosen under Settings › Live TV › Live TV opens (1.7.0); otherwise full screen on the
-     * channel already playing, or the TV guide. An app that won't open falls back to the guide.
-     */
-    private void openLiveGuide() {
-        String app = Apps.liveTvApp(this);
-        if (app != null) {
-            stopLivePreview();
-            if (Apps.launchPackage(this, app)) return;
-        }
-        Intent i = new Intent(this, GuideActivity.class);
-        GuideActivity.LiveNow ln = liveNow;
-        if (livePlaying && ln != null && ln.chKey != null && ln.chKey.indexOf(':') > 0 && !liveNowGone()) {
-            String[] k = ln.chKey.split(":", 2);
-            i.setData(Uri.parse("vesper://guide?cc=" + Uri.encode(k[0]) + "&ch=" + Uri.encode(k[1]) + "&play=1"));
-        }
-        stopLivePreview();
-        startActivity(i);
-    }
-
-    /** "Also live" channels as small glass chips; logos on a clear background become white silhouettes. */
-    private void fillHeroChips(List<String[]> chans) {
-        if (heroChips == null) return;
-        heroChips.removeAllViews();
-        if (chans == null || chans.isEmpty()) { heroChips.setVisibility(View.GONE); return; }
-        for (int k = 0; k < chans.size() && k < 3; k++) {
-            final String[] ch = chans.get(k);
-            final FrameLayout chip = new FrameLayout(this);
-            chip.setBackground(V.shape(0x1CFFFFFF, 11, V.EDGE_LIGHT));
-            chip.setPadding(V.dp(9), 0, V.dp(9), 0);
-            chip.setContentDescription(ch[0]);
-            TextView name = V.text(this, ch[0], 10.5f, 600, U.alpha(V.TEXT, 0.92f));
-            name.setSingleLine(true);
-            chip.addView(name, new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.CENTER));
-            heroChips.addView(chip, lp(U.WRAP, V.dp(22), k == 0 ? 0 : 6, 0, 0, 0));
-            if (!TextUtils.isEmpty(ch[1])) {
-                Img.load(this, ch[1], V.dp(96), bm -> {
-                    if (bm == null || !clearLogo(bm) || chip.getParent() != heroChips) return;
-                    ImageView iv = new ImageView(this);
-                    iv.setAdjustViewBounds(true);
-                    iv.setMaxWidth(V.dp(58));
-                    iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                    iv.setImageBitmap(bm);
-                    iv.setColorFilter(0xEBFFFFFF, PorterDuff.Mode.SRC_IN);
-                    chip.removeAllViews();
-                    chip.addView(iv, new FrameLayout.LayoutParams(U.WRAP, V.dp(12), Gravity.CENTER));
-                });
-            }
-        }
-        heroChips.setVisibility(View.VISIBLE);
-    }
-
-    private static boolean clearLogo(Bitmap b) {
-        if (!b.hasAlpha() || b.getWidth() < 4 || b.getHeight() < 4) return false;
-        int w = b.getWidth() - 1, h = b.getHeight() - 1;
-        int[] corners = {b.getPixel(0, 0), b.getPixel(w, 0), b.getPixel(0, h), b.getPixel(w, h)};
-        for (int p : corners) if ((p >>> 24) > 24) return false;
-        // A wordmark is mostly see-through; a badge (solid block with rounded corners) is not,
-        // and would turn into a plain white tile once tinted, so it keeps its name instead.
-        int clear = 0, n = 0;
-        for (int y = 0; y < 12; y++)
-            for (int x = 0; x < 24; x++, n++)
-                if ((b.getPixel(x * w / 23, y * h / 11) >>> 24) <= 24) clear++;
-        return clear >= n * 0.3f;
-    }
-
     // ------------------------------------------------------------------ evening, sleep chip
 
     /** From half an hour after sunset until sunrise (local times from the weather service). */
@@ -4710,56 +4384,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
             updateSleepChip();
         });
-    }
-
-    private static Bitmap bakeLiveBackdrop(int w, int h) {
-        int[] px = new int[w * h];
-        java.util.Random rnd = new java.util.Random(77);
-        // Aurora ribbons: three soft bands of crimson, magenta and violet light sweeping from the lower
-        // left to the upper right on a slow wave, each with a long faint "curtain" above it. They fade
-        // out towards the left so the title stays on calm, dark ground. Distances are in screen-width
-        // units so the shapes keep their form; the wall's slow pan makes them drift a little.
-        final float inv = 1f / w, ar = h * inv;
-        final float[][] col = {{235, 45, 70}, {200, 50, 150}, {110, 60, 220}};
-        final float[] amp = {0.62f, 0.42f, 0.36f};
-        for (int y = 0; y < h; y++) {
-            float v = y / (float) h, vy = v * ar;
-            for (int x = 0; x < w; x++) {
-                float u = x / (float) w;
-                float r = 7f + 3f * v, g = 8f + 2f * v, b = 14f + 4f * v;
-                float fade = liveSmooth(0.08f, 0.55f, u) * (0.55f + 0.45f * liveSmooth(0.2f, 0.9f, u));
-                for (int k = 0; k < 3; k++) {
-                    float cy = (0.62f - 0.50f * u + 0.07f * k) * ar
-                            + 0.040f * (float) Math.sin(6.2f * u + 1.7f * k)
-                            + 0.018f * (float) Math.sin(13.0f * u + 0.6f + k);
-                    float th = 0.030f + 0.020f * (float) Math.sin(4.0f * u + k * 2.1f + 1f);
-                    float d = (vy - cy) / th;
-                    float band = (float) Math.exp(-d * d);
-                    float curtain = d < 0 ? (float) Math.exp(d * 0.22f) * 0.42f : (float) Math.exp(-d * 1.4f) * 0.42f;
-                    float e = (band * 0.65f + curtain * 0.35f) * amp[k] * fade;
-                    r += col[k][0] * e;
-                    g += col[k][1] * e;
-                    b += col[k][2] * e;
-                }
-                float n = (rnd.nextFloat() - 0.5f) * 2.2f;             // grain keeps gradients free of banding
-                px[y * w + x] = livePack(r + n, g + n, b + n);
-            }
-        }
-        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        bm.setPixels(px, 0, w, 0, 0, w, h);
-        return bm;
-    }
-
-    private static float liveSmooth(float e0, float e1, float x) {
-        float t = Math.max(0f, Math.min(1f, (x - e0) / (e1 - e0)));
-        return t * t * (3f - 2f * t);
-    }
-
-    private static int livePack(float r, float g, float b) {
-        int R = Math.max(0, Math.min(255, Math.round(r)));
-        int G = Math.max(0, Math.min(255, Math.round(g)));
-        int B = Math.max(0, Math.min(255, Math.round(b)));
-        return 0xFF000000 | (R << 16) | (G << 8) | B;
     }
 
     private void openService(String key) {
@@ -4832,16 +4456,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (!movingFound) movingPkg = null;
         if (count > 0) {
-            // A thin divider sets Live TV and All apps apart from your apps; the gaps on both sides match the
+            // A thin divider sets All apps apart from your apps; the gaps on both sides match the
             // gaps between apps (10 dp from art to art).
             View div = new View(this);
             div.setBackground(V.shape(0x33FFFFFF, 0.5f, 0));
             div.setFocusable(false);
             dockRow.addView(div, lp(Math.max(1, V.dp(1)), V.dp(22), 7, 0, 7, 0));
         }
-
-        liveFocusView = null;
-        if (liveOnHome()) addLiveDockTile();
 
         // All Apps dock icon (custom icon if uploaded, else a 3x3 dot grid on glass)
         View allInner;
@@ -4870,99 +4491,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (t == null) t = dockTileAt(keepIndex);
             if (t != null) t.requestFocus();
         }
-    }
-
-    /** Live TV dock icon (custom icon if uploaded, else translucent crimson glass inside the 40x40 rounded square). */
-    private void addLiveDockTile() {
-        View liveInner;
-        Drawable customLive = Apps.loadCustomIcon(this, Apps.ICON_LIVETV);
-        if (customLive != null) {
-            ImageView lic = V.image(this, ImageView.ScaleType.CENTER_CROP);
-            lic.setImageDrawable(customLive);
-            lic.setBackground(V.shape(0x22FFFFFF, 10, 0));
-            liveInner = lic;
-        } else {
-            LinearLayout defLive = U.col(this);
-            defLive.setGravity(Gravity.CENTER);
-            defLive.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xA67A1420, 0x661A0A0E}));
-            TextView dot = V.caps(this, "\u25cf " + Tr.s(R.string.hm_live), 7.5f, 0xFFFF7A7A);
-            dot.setLetterSpacing(0.06f);
-            dot.setGravity(Gravity.CENTER);
-            dot.setSingleLine(true);
-            defLive.addView(dot, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
-            TextView tvTxt = V.text(this, "TV", 13, 800, V.TEXT);
-            tvTxt.setLetterSpacing(-0.02f);
-            tvTxt.setGravity(Gravity.CENTER);
-            tvTxt.setSingleLine(true);
-            defLive.addView(tvTxt, lp(U.WRAP, U.WRAP, 0, 1.5f, 0, 0));
-            liveInner = defLive;
-        }
-        final FrameLayout[] liveRef = new FrameLayout[1];
-        final FrameLayout liveItem = dockIconWrap(liveInner, Tr.s(R.string.hm_live_guide), () -> {
-            liveFocusView = liveRef[0];
-            showLiveHero();
-            showLiveBackdrop();
-            queueLivePreview();
-        }, this::stopLivePreview);
-        liveRef[0] = liveItem;
-        liveFocusView = liveItem;
-        liveItem.setOnClickListener(v -> openLiveGuide());
-        liveItem.setOnLongClickListener(v -> { liveTileMenu(); return true; });
-        liveItem.setTag(DOCK_TAG + "live");
-        dockRow.addView(liveItem, lp(liveItem.getLayoutParams().width, liveItem.getLayoutParams().height, 0, 0, 4, 0));
-    }
-
-    /** Whether Live TV has a tile on Home (Settings › Live TV, or long-press Live TV › Hide from Home). */
-    private boolean liveOnHome() {
-        return prefs == null || prefs.getBoolean(U.P_LIVE_HOME, true);
-    }
-
-    /** Long-press on Live TV: hide it from Home, or reset its custom icon. */
-    private void liveTileMenu() {
-        final boolean custom = Apps.hasCustomIcon(this, Apps.ICON_LIVETV);
-        final String[] items = custom ? new String[] {Tr.s(R.string.hide_from_home), Tr.s(R.string.reset_icon)} : new String[] {Tr.s(R.string.hide_from_home)};
-        glassMenu.show(Tr.s(R.string.hm_live_tv), items, which -> {
-            if (which == 0) {
-                stopLivePreview();
-                prefs.edit().putBoolean(U.P_LIVE_HOME, false).apply(); // the change listener redraws the dock or row
-                Toast.makeText(this, Tr.s(R.string.hm_live_hidden), Toast.LENGTH_LONG).show();
-            } else {
-                Apps.clearCustomIcon(this, Apps.ICON_LIVETV);
-                Toast.makeText(this, Tr.s(R.string.icon_restored, Tr.s(R.string.hm_live_tv)), Toast.LENGTH_SHORT).show();
-            }
-        });
-    }
-
-    /**
-     * Live TV now opens another app, or Vesper's guide again (1.7.0): the preview and "on now" of Vesper's channels
-     * go (or come back when the tile next has focus), and the spotlight text follows at once if it's on Live TV.
-     */
-    private void liveOpensChanged() {
-        stopLivePreview();
-        liveNow = null;
-        liveNowAt = 0;
-        liveChips = null;
-        if ("svc:live".equals(heroKey)) {
-            heroKey = null;
-            showLiveHero(); // also reads what's on now again when it's the guide
-        }
-    }
-
-    /** Live TV was hidden or shown again: redraw where its tile lives, keeping focus in that row. */
-    private void liveHomeChanged() {
-        if (!liveOnHome()) {
-            stopLivePreview();
-            liveFocusView = null;
-        }
-        if (cinemaDock) {
-            fillDock(); // keeps focus in the dock: a hidden Live TV hands it to the tile that takes its place
-            return;
-        }
-        if (svcRow == null) return;
-        refillKeepingFocus(svcRow, () -> {
-            fillServices();
-            V.unclip(svcRow);
-        });
     }
 
     /** Where focus was on a shelf about to be refilled: the row, the card's tag and place, and the row's scroll. */
@@ -5078,7 +4606,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /**
-     * After an app leaves the dock, focus whatever now fills its place (the next app, or Live TV after the
+     * After an app leaves the dock, focus whatever now fills its place (the next app, or All apps after the
      * last one). The menu that removed it has already closed, and Android would otherwise hand focus to the
      * first button on screen, up in the top bar.
      */
@@ -5184,7 +4712,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 .start();
     }
 
-    /** The dock tile at {@code index}, or the next one after it (the divider before Live TV is not a tile). */
+    /** The dock tile at {@code index}, or the next one after it (the divider before All apps is not a tile). */
     private View dockTileAt(int index) {
         if (dockRow == null || dockRow.getChildCount() == 0) return null;
         int n = dockRow.getChildCount();
@@ -6134,7 +5662,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void enterAmbient() {
         if (ambient) return;
-        stopLivePreview();
         ambient = true;
         Glass.stop();
         updateAtmospherePause();
@@ -6160,7 +5687,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /**
-     * The title whose picture is up now; null for your own wallpapers, a service or Live TV. Only {@link #showOnWall}
+     * The title whose picture is up now; null for your own wallpapers or a service. Only {@link #showOnWall}
      * sets it, with the picture: one that doesn't load leaves the picture before it up, and that one's title.
      * In Ambient its name is in the corner and OK opens it.
      */
@@ -6172,7 +5699,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     static volatile boolean inFront;
     static volatile long leftFrontAt;
 
-    /** The title a hero is about: the spotlight's or a shelf card's. Null for a service, Live TV and the greeting. */
+    /** The title a hero is about: the spotlight's or a shelf card's. Null for a service and the greeting. */
     Nuvio.Item titleOf(Object key) {
         if (isTrendKey(key)) return findTrendItem(key);
         return key != null && key.equals(cardKey) ? cardItem : null;
