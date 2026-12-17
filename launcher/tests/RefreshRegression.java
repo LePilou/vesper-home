@@ -275,6 +275,99 @@ public final class RefreshRegression {
         truth(withJf.contains("value='http://jellyfin.local:8096'") && withJf.contains("Signed in as Viewer"), "the phone page shows the address and who's signed in");
         truth(withJf.contains("<input id=jfpass type=password"), "the password field hides what's typed");
         truth(!PhoneSetup.page("t0k", "", "", "", "", false, false, "", "").contains("Signed in as"), "nobody signed in: no mark");
+        jellyfinRowChecks(idx, seriesId, movieId);
+    }
+
+    /** Fork Pilou (step 3): Home's Jellyfin rows, from made-up answers of /Shows/NextUp and /Items/Latest. */
+    private static void jellyfinRowChecks(java.util.Map<String, String> idx, String seriesId, String movieId) {
+        String ep1 = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1", ep2 = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeee2", other = "fffffffffffffffffffffffffffffff9";
+        String nextUp = "{\"Items\":["
+                // an episode half watched: the series' thumb, its backdrop and logo; the episode's own TMDB id isn't the series'
+                + "{\"Name\":\"Pilot\",\"Id\":\"" + ep1 + "\",\"Type\":\"Episode\",\"SeriesName\":\"Series B\",\"SeriesId\":\"" + seriesId + "\","
+                + "\"ParentIndexNumber\":1,\"IndexNumber\":2,\"RunTimeTicks\":30000000000,\"ProviderIds\":{\"Tmdb\":\"999\"},"
+                + "\"UserData\":{\"PlaybackPositionTicks\":6000000000},\"ImageTags\":{\"Primary\":\"epTag\"},"
+                + "\"ParentThumbItemId\":\"" + seriesId + "\",\"ParentThumbImageTag\":\"thumbTag\","
+                + "\"ParentBackdropItemId\":\"" + seriesId + "\",\"ParentBackdropImageTags\":[\"bdTag\"],"
+                + "\"ParentLogoItemId\":\"" + seriesId + "\",\"ParentLogoImageTag\":\"logoTag\"},"
+                // another series' episode, only its own still; a series not in the index
+                + "{\"Name\":\"Ep\",\"Id\":\"" + ep2 + "\",\"Type\":\"Episode\",\"SeriesName\":\"Other\",\"SeriesId\":\"" + other + "\","
+                + "\"ImageTags\":{\"Primary\":\"stillTag\"}},"
+                + "{\"Name\":\"Pilot again\",\"Id\":\"" + ep1 + "\",\"Type\":\"Episode\",\"SeriesName\":\"Series B\"},"
+                + "{\"Name\":\"No id\",\"Type\":\"Episode\"}"
+                + "],\"TotalRecordCount\":4}";
+        java.util.List<Jellyfin.Card> n = Jellyfin.readCards(nextUp, false, idx);
+        equal(2, n.size(), "Next up: each episode once, none without an id");
+        Jellyfin.Card a = n.get(0);
+        equal(Jellyfin.Card.EPISODE + " " + ep1 + " Series B Pilot 1 2", a.kind + " " + a.id + " " + a.title + " " + a.episodeName + " " + a.season + " " + a.episode,
+                "an episode: its series' name, its own name and numbers");
+        equal(11L, a.tmdbId, "its series' TMDB id, from the index (not the episode's own)");
+        equal("600000 3000000", a.positionMs + " " + a.durationMs, "where it was left and its length");
+        equal(seriesId + " Thumb thumbTag", a.art.itemId + " " + a.art.type + " " + a.art.tag, "the card: the series' thumb first");
+        equal("Backdrop bdTag", a.backdrop.type + " " + a.backdrop.tag, "the hero: the series' backdrop");
+        equal("Logo logoTag", a.logo.type + " " + a.logo.tag, "and its logo");
+        Jellyfin.Card b = n.get(1);
+        equal(ep2 + " Primary stillTag", b.art.itemId + " " + b.art.type + " " + b.art.tag, "no thumb: the episode's own still");
+        equal(0L, b.tmdbId, "a series the index doesn't have: no TMDB id (no Details)");
+        truth(b.backdrop == b.art && b.logo == null, "no backdrop: the hero shows the card's picture");
+
+        String latest = "["
+                + "{\"Name\":\"Film A\",\"Id\":\"" + movieId + "\",\"Type\":\"Movie\",\"ProductionYear\":2024,\"ProviderIds\":{\"Tmdb\":\"11\"},"
+                + "\"ImageTags\":{\"Primary\":\"pTag\",\"Logo\":\"lTag\"},\"BackdropImageTags\":[\"b1\",\"b2\"],"
+                + "\"UserData\":{\"PlaybackPositionTicks\":900000000}},"
+                // grouped: the series itself
+                + "{\"Name\":\"Series B\",\"Id\":\"" + seriesId + "\",\"Type\":\"Series\",\"ChildCount\":3,\"ImageTags\":{\"Thumb\":\"tTag\"}},"
+                // one new episode of the same series, and one of another: their series' cards
+                + "{\"Name\":\"New ep\",\"Id\":\"" + ep2 + "\",\"Type\":\"Episode\",\"SeriesName\":\"Series B\",\"SeriesId\":\"" + seriesId + "\"},"
+                + "{\"Name\":\"Ep 5\",\"Id\":\"" + ep1 + "\",\"Type\":\"Episode\",\"SeriesName\":\"Other\",\"SeriesId\":\"" + other + "\","
+                + "\"SeriesPrimaryImageTag\":\"spTag\"},"
+                + "{\"Name\":\"Season 1\",\"Id\":\"ab12\",\"Type\":\"Season\"}"
+                + "]";
+        java.util.List<Jellyfin.Card> r = Jellyfin.readCards(latest, true, idx);
+        equal(3, r.size(), "Recently added: one card per series, seasons left out");
+        Jellyfin.Card m = r.get(0);
+        equal(Jellyfin.Card.MOVIE + " Film A 2024 11 90000", m.kind + " " + m.title + " " + m.year + " " + m.tmdbId + " " + m.positionMs, "a film");
+        equal("Backdrop b1", m.art.type + " " + m.art.tag, "a film without a thumb: its first backdrop on the card");
+        equal("Logo lTag", m.logo.type + " " + m.logo.tag, "its logo");
+        Jellyfin.Card sr = r.get(1);
+        equal(Jellyfin.Card.SERIES + " " + seriesId + " 11 0", sr.kind + " " + sr.id + " " + sr.tmdbId + " " + sr.positionMs, "a series: its TMDB id from the index");
+        equal("Thumb tTag", sr.art.type + " " + sr.art.tag, "its thumb");
+        Jellyfin.Card o = r.get(2);
+        equal(Jellyfin.Card.SERIES + " " + other + " Other", o.kind + " " + o.id + " " + o.title, "a lone new episode: its series' card");
+        equal(other + " Primary spTag", o.art.itemId + " " + o.art.type + " " + o.art.tag, "with the series' poster when that's all there is");
+        equal(null, Jellyfin.readCards("<html>", true, idx), "not an answer: no row");
+        equal(0, Jellyfin.readCards("[]", true, idx).size(), "nothing new: an empty row (not shown)");
+        StringBuilder many = new StringBuilder("{\"Items\":[");
+        for (int i = 0; i < 30; i++) many.append(i == 0 ? "" : ",").append("{\"Name\":\"F").append(i).append("\",\"Id\":\"id").append(i).append("\",\"Type\":\"Movie\"}");
+        equal(Jellyfin.ROW_MAX, Jellyfin.readCards(many.append("]}").toString(), true, idx).size(), "a row holds at most ROW_MAX cards");
+
+        // what OK does
+        Jellyfin.Launch go = Jellyfin.action(a);
+        equal(Jellyfin.PLAY + " " + ep1 + " 600000", go.kind + " " + go.itemId + " " + go.positionMs, "an episode plays, from where it was left");
+        go = Jellyfin.action(m);
+        equal(Jellyfin.PLAY + " " + movieId + " 90000", go.kind + " " + go.itemId + " " + go.positionMs, "a film plays");
+        go = Jellyfin.action(sr);
+        equal(Jellyfin.VIEW + " " + seriesId, go.kind + " " + go.itemId, "a series opens its page in Wholphin");
+        equal(Jellyfin.SEARCH, Jellyfin.action(null).kind, "no card: nothing to play");
+
+        // pictures: sized, with their tag, and never a token
+        String u = Jellyfin.imageUrl("http://jellyfin.local:8096", a.art, 320);
+        equal("http://jellyfin.local:8096/Items/" + seriesId + "/Images/Thumb?maxWidth=320&quality=90&tag=thumbTag", u, "a card's picture");
+        truth(!u.contains("api_key") && !u.contains("Token"), "no token in a picture's address");
+        equal(null, Jellyfin.imageUrl("http://jellyfin.local:8096", null, 320), "no picture: no address");
+        equal(null, Jellyfin.imageUrl("", a.art, 320), "no server: no address");
+
+        // read again after five minutes
+        truth(Jellyfin.rowsDue(0, 1_000_000L), "never read: due");
+        truth(!Jellyfin.rowsDue(1_000_000L, 1_000_000L + 4 * 60_000L), "four minutes old: kept");
+        truth(Jellyfin.rowsDue(1_000_000L, 1_000_000L + 6 * 60_000L), "six minutes old: read again");
+        truth(Jellyfin.rowsDue(1_000_000L, 500_000L), "the clock went back: read again");
+        equal(0L, Jellyfin.tmdbOf(idx, movieId, true), "a film's id isn't a series'");
+        equal(11L, Jellyfin.tmdbOf(idx, movieId, false), "a film's TMDB id from the index");
+
+        // the switches follow the profile and are restored as switches
+        truth(java.util.Arrays.asList(Profiles.PERSONAL_BOOLEANS).contains(Jellyfin.P_ROW_NEXT)
+                && java.util.Arrays.asList(Profiles.PERSONAL_BOOLEANS).contains(Jellyfin.P_ROW_LATEST), "each row's switch is per profile");
+        equal("b", Backup.Policy.expectedType(Jellyfin.P_ROW_LATEST), "a row's switch is restored as a switch");
     }
 
     /**

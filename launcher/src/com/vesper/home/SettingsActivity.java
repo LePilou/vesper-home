@@ -1577,6 +1577,8 @@ public class SettingsActivity extends Activity {
         toggle(SettingsIndex.FOR_YOU, U.P_FY_ON, true);
         section(Tr.s(R.string.sec_watchlist_shelf));
         action(SettingsIndex.SHELF_LISTS, this::shelfListsLabel, this::pickShelfLists);
+        toggle(SettingsIndex.JF_ROW_NEXT, Jellyfin.P_ROW_NEXT, true); // fork Pilou: Jellyfin's rows (signed in)
+        toggle(SettingsIndex.JF_ROW_LATEST, Jellyfin.P_ROW_LATEST, true);
     }
 
     /** Layout, artwork mood, content region and weather (shared across profiles). */

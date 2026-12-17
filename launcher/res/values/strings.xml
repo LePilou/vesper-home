@@ -1750,6 +1750,16 @@
     <string name="ds_play">Play</string>
     <!-- %s: Wholphin. The title's own page there -->
     <string name="jf_view_in">Details in %s</string>
+    <!-- Home: Jellyfin's rows, as sides of the Watchlist shelf -->
+    <string name="hm_jf_next">Next up</string>
+    <string name="hm_jf_latest">Recently added</string>
+    <string name="hm_from_jellyfin">from your Jellyfin server</string>
+    <string name="set_jf_row_next">Next up from Jellyfin</string>
+    <string name="set_jf_row_next_help">The next episode of each series you\'re watching, as a side of the Watchlist shelf</string>
+    <string name="set_jf_row_next_words">jellyfin next up episodes row shelf</string>
+    <string name="set_jf_row_latest">Recently added to Jellyfin</string>
+    <string name="set_jf_row_latest_help">The films and series just added to your server, one card per series, as a side of the Watchlist shelf</string>
+    <string name="set_jf_row_latest_words">jellyfin new latest recent added row shelf</string>
     <!-- The phone page's Jellyfin card -->
     <string name="ps_jf_intro">Your Jellyfin server, so the titles in your library play straight away in Wholphin. On the TV, Quick Connect signs in without typing a password.</string>
     <string name="ps_jf_url_label">Server address</string>

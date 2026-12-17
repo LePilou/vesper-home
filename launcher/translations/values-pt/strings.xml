@@ -4339,6 +4339,33 @@
     <!-- en: Details in %s -->
     <string name="jf_view_in">Ficha no %s</string>
 
+    <!-- en: Next up -->
+    <string name="hm_jf_next">Próximos episódios</string>
+
+    <!-- en: Recently added -->
+    <string name="hm_jf_latest">Adicionados recentemente</string>
+
+    <!-- en: from your Jellyfin server -->
+    <string name="hm_from_jellyfin">do seu servidor Jellyfin</string>
+
+    <!-- en: Next up from Jellyfin -->
+    <string name="set_jf_row_next">Próximos episódios do Jellyfin</string>
+
+    <!-- en: The next episode of each series you\'re watching, as a side of the Watchlist shelf -->
+    <string name="set_jf_row_next_help">O próximo episódio de cada série que você está assistindo, como um lado da fileira Minha lista</string>
+
+    <!-- en: jellyfin next up episodes row shelf -->
+    <string name="set_jf_row_next_words">jellyfin próximos episódios fileira lista</string>
+
+    <!-- en: Recently added to Jellyfin -->
+    <string name="set_jf_row_latest">Adicionados recentemente ao Jellyfin</string>
+
+    <!-- en: The films and series just added to your server, one card per series, as a side of the Watchlist shelf -->
+    <string name="set_jf_row_latest_help">Os filmes e séries que acabaram de chegar ao seu servidor, um cartão por série, como um lado da fileira Minha lista</string>
+
+    <!-- en: jellyfin new latest recent added row shelf -->
+    <string name="set_jf_row_latest_words">jellyfin novos recentes adicionados fileira lista</string>
+
     <!-- en: Your Jellyfin server, so the titles in your library play straight away in Wholphin. On the TV, Quick Connect signs in without typing a password. -->
     <string name="ps_jf_intro">O seu servidor Jellyfin, para que os títulos da sua biblioteca sejam reproduzidos diretamente no Wholphin. Na TV, o Quick Connect inicia sessão sem escrever a palavra-passe.</string>
 

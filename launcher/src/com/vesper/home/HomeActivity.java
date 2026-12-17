@@ -219,6 +219,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private Map<String, List<Nuvio.Item>> aoItemsPending;
     private String aoSig = "";
     private final ShelfLoads aoLoads = new ShelfLoads();
+    /**
+     * Fork Pilou (step 3): Jellyfin's "Next up" and "Recently added", two more sides of the Watchlist shelf (Home has
+     * no room for two more rows). Read when Home comes back and they're over five minutes old; newer ones wait while
+     * the viewer is in the shelf, like {@link #fyPending}.
+     */
+    private Jellyfin.Rows jfRows = new Jellyfin.Rows(), jfPending;
+    private long jfAt;
+    private boolean jfInFlight, jfReloadQueued;
 
     /**
      * The order of the add-on shelf's loads, apart from the screen (the host checks run it). Each load has a number,
@@ -549,6 +557,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         noteInput();
         updateAtmospherePause();
         Jellyfin.refreshIfStale(this); // fork Pilou: the Jellyfin library's index, read again when over an hour old
+        loadJellyfinRows(false); // fork Pilou (step 3): Home's Jellyfin rows, when over five minutes old
         if (hasStartedOnce && nuvioAt > 0 && System.currentTimeMillis() - nuvioAt > 45000) {
             U.MAIN.removeCallbacks(staggerNuvio);
             U.MAIN.postDelayed(staggerNuvio, 240);
@@ -1124,6 +1133,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             else loadTrending();
             if (U.P_TMDB_LANG.equals(key)) loadForYou();
             fillRows();
+        } else if (Jellyfin.P_ROW_NEXT.equals(key) || Jellyfin.P_ROW_LATEST.equals(key) || Jellyfin.P_TOKEN.equals(key)
+                || Jellyfin.P_USER_ID.equals(key) || Jellyfin.P_URL.equals(key)) {
+            loadJellyfinRows(true); // fork Pilou: a row turned on or off, or signed in or out
         } else if (U.P_FY_ON.equals(key)) {
             if (!prefs.getBoolean(U.P_FY_ON, true)) {
                 fyItems.clear();
@@ -3350,6 +3362,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Sides of the Watchlist shelf: the Watchlist, For you, and "ao:" with the key of an add-on list. */
     private static final String SIDE_WL = "wl", SIDE_FY = "fy", SIDE_AO = "ao:";
+    /** Fork Pilou (step 3): Jellyfin's rows as sides; kept in {@link Addons#P_SHELF_SIDE} as they are. */
+    private static final String SIDE_JF_NEXT = "jf:next", SIDE_JF_LATEST = "jf:latest";
 
     /** The add-on list of a side, or null for the Watchlist and For you (or a list that's gone). */
     private Addons.HomeList aoListOf(String side) {
@@ -3366,6 +3380,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private String sideName(String side) {
         if (SIDE_FY.equals(side)) return Tr.s(R.string.hm_for_you);
+        if (SIDE_JF_NEXT.equals(side)) return Tr.s(R.string.hm_jf_next); // fork Pilou
+        if (SIDE_JF_LATEST.equals(side)) return Tr.s(R.string.hm_jf_latest);
         Addons.HomeList h = aoListOf(side);
         return h != null ? h.name : Tr.s(R.string.hm_watchlist);
     }
@@ -3373,13 +3389,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** The side the viewer last picked (this profile). */
     private String savedSide() {
         String ao = prefs.getString(Addons.P_SHELF_SIDE, "");
+        if (SIDE_JF_NEXT.equals(ao) || SIDE_JF_LATEST.equals(ao)) return ao; // fork Pilou
         if (!ao.isEmpty()) return SIDE_AO + ao;
         return prefs.getBoolean(U.P_WL_FY, false) ? SIDE_FY : SIDE_WL;
+    }
+
+    /** Fork Pilou: whether a side was ever picked on this profile (the switch tile saves one). */
+    private boolean sideEverPicked() {
+        return prefs.contains(U.P_WL_FY) || !prefs.getString(Addons.P_SHELF_SIDE, "").isEmpty();
     }
 
     private void saveSide(String side) {
         SharedPreferences.Editor ed = prefs.edit();
         if (side.startsWith(SIDE_AO)) ed.putString(Addons.P_SHELF_SIDE, side.substring(SIDE_AO.length()));
+        else if (SIDE_JF_NEXT.equals(side) || SIDE_JF_LATEST.equals(side)) ed.putString(Addons.P_SHELF_SIDE, side); // fork Pilou
         else ed.putString(Addons.P_SHELF_SIDE, "").putBoolean(U.P_WL_FY, SIDE_FY.equals(side));
         ed.apply();
     }
@@ -3406,6 +3429,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             List<Nuvio.Item> saved = Watchlist.load(this);
             boolean hasFy = prefs.getBoolean(U.P_FY_ON, true) && !fyItems.isEmpty();
             final List<String> sides = new ArrayList<>();
+            // fork Pilou (step 3): Jellyfin's rows first, right under Continue watching
+            if (jfRows.next != null && !jfRows.next.isEmpty()) sides.add(SIDE_JF_NEXT);
+            if (jfRows.latest != null && !jfRows.latest.isEmpty()) sides.add(SIDE_JF_LATEST);
             if (!saved.isEmpty()) sides.add(SIDE_WL);
             if (hasFy) sides.add(SIDE_FY);
             for (Addons.HomeList h : aoLists) {
@@ -3425,7 +3451,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 return;
             }
             // Keep the side the viewer is on while they are in the row (e.g. adding a For you title to the Watchlist).
-            String want = hadFocus ? wasSide : savedSide();
+            // fork Pilou: never picked a side on this profile: the first one (Jellyfin's Next up when there is one)
+            String want = hadFocus ? wasSide : sideEverPicked() ? savedSide() : sides.get(0);
             // a list that's gone (or not loaded yet) falls back to the Watchlist / For you choice
             if (!sides.contains(want) && !hadFocus) want = prefs.getBoolean(U.P_WL_FY, false) ? SIDE_FY : SIDE_WL;
             wlSide = sides.contains(want) ? want : sides.get(0);
@@ -3435,13 +3462,25 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (wlTitle != null) wlTitle.setText(sideName(wlSide));
             if (wlExtra != null) {
                 wlExtra.setText(SIDE_FY.equals(wlSide) ? Tr.s(R.string.hm_fy_extra)
+                        : jfCards(wlSide) != null ? Tr.s(R.string.hm_from_jellyfin) // fork Pilou
                         : aoList != null ? Tr.s(R.string.hm_from_addon, aoList.addonName) : Tr.s(R.string.hm_saved));
             }
             if (sides.size() > 1) {
                 String next = sides.get((sides.indexOf(wlSide) + 1) % sides.size());
                 addToRow(wlRow, makeShelfSwitch(next));
             }
-            if (SIDE_FY.equals(wlSide)) {
+            final List<Jellyfin.Card> jfSide = jfCards(wlSide);
+            if (jfSide != null) { // fork Pilou (step 3)
+                final String label = sideName(wlSide);
+                final int cardW = tileW();
+                for (final Jellyfin.Card k : jfSide) {
+                    final Nuvio.Item it = Jellyfin.toItem(this, k, cardW);
+                    FrameLayout wrap = makeTitleCard(it, label, it.progress(), () -> showJellyfinMenu(k, it), this::applyFyPendingOnLeave);
+                    wrap.setOnClickListener(v -> openJellyfin(k));
+                    wrap.setTag("jf:" + k.id);
+                    addToRow(wlRow, wrap);
+                }
+            } else if (SIDE_FY.equals(wlSide)) {
                 for (final Nuvio.Item it : fyItems) {
                     final String reason = fyLabel(it.channel);
                     FrameLayout wrap = makeTitleCard(it, reason, 0f, () -> showForYouMenu(it), this::applyFyPendingOnLeave);
@@ -3565,6 +3604,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (aoItemsPending != null) {
                 setAddonShelf(aoListsPending, aoItemsPending);
             }
+            if (jfPending != null) { // fork Pilou
+                jfRows = jfPending;
+                jfPending = null;
+            }
             fillWatchlist();
             V.unclip(wlRow);
             wlRow.setAlpha(0.35f);
@@ -3600,10 +3643,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** New For you picks and add-on lists wait while the viewer is in the shelf, then land once focus leaves it. */
     private void applyFyPendingOnLeave() {
-        if (fyPending == null && aoItemsPending == null) return;
+        if (fyPending == null && aoItemsPending == null && jfPending == null) return;
         U.MAIN.post(() -> {
             View cur = getCurrentFocus();
-            if ((fyPending != null || aoItemsPending != null) && wlRow != null && (cur == null || cur.getParent() != wlRow)) {
+            if ((fyPending != null || aoItemsPending != null || jfPending != null) && wlRow != null && (cur == null || cur.getParent() != wlRow)) {
+                if (jfPending != null) { // fork Pilou
+                    jfRows = jfPending;
+                    jfPending = null;
+                }
                 if (fyPending != null) {
                     List<Nuvio.Item> next = fyPending;
                     fyPending = null;
@@ -3696,6 +3743,130 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // the Watchlist shelf shows it once it's written (the Watchlist pref changes); a profile switch meanwhile
         // drops it (Watchlist.Result.PROFILE_CHANGED): nothing more for Home to do either way
         Watchlist.add(this, it, null);
+    }
+
+    // ------------------------------------------------------------------ fork Pilou (step 3): Jellyfin rows
+
+    /** The cards of a Jellyfin side, or null for any other side (or one that's off or empty). */
+    private List<Jellyfin.Card> jfCards(String side) {
+        List<Jellyfin.Card> l = SIDE_JF_NEXT.equals(side) ? jfRows.next : SIDE_JF_LATEST.equals(side) ? jfRows.latest : null;
+        return l == null || l.isEmpty() ? null : l;
+    }
+
+    /**
+     * Reads Jellyfin's rows in the background: when Home comes back and they're over five minutes old, or at once
+     * ({@code force}) when a row is turned on or off or the account changes. Signed out or both off: no rows.
+     */
+    private void loadJellyfinRows(boolean force) {
+        if (prefs == null || wlRow == null) return;
+        final boolean next = prefs.getBoolean(Jellyfin.P_ROW_NEXT, true), latest = prefs.getBoolean(Jellyfin.P_ROW_LATEST, true);
+        if (!Jellyfin.signedIn(this) || (!next && !latest)) {
+            jfAt = 0;
+            jfReloadQueued = jfInFlight; // an answer on its way is for the old choice: it asks again, and ends here
+            showJellyfinRows(new Jellyfin.Rows());
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (!force && !Jellyfin.rowsDue(jfAt, now)) return;
+        if (jfInFlight) {
+            if (force) jfReloadQueued = true;
+            return;
+        }
+        jfInFlight = true;
+        jfReloadQueued = false;
+        jfAt = now; // from the asking: a server that doesn't answer isn't asked again on every return
+        final Context app = getApplicationContext();
+        U.IO.execute(() -> {
+            Jellyfin.Rows r;
+            try {
+                r = Jellyfin.rows(app, next, latest);
+            } catch (Throwable t) {
+                r = new Jellyfin.Rows(); // no rows, no crash
+            }
+            final Jellyfin.Rows got = r;
+            U.MAIN.post(() -> {
+                jfInFlight = false;
+                if (isDestroyed()) return;
+                if (jfReloadQueued) { // turned on or off meanwhile: this answer may be for the old choice
+                    loadJellyfinRows(true);
+                    return;
+                }
+                showJellyfinRows(got);
+            });
+        });
+    }
+
+    /** Puts Jellyfin's rows on the shelf, or keeps them for when the shelf loses focus (an unchanged answer: nothing). */
+    private void showJellyfinRows(Jellyfin.Rows r) {
+        if (jfSig(r).equals(jfSig(jfRows))) {
+            jfPending = null;
+            return;
+        }
+        View cur = getCurrentFocus();
+        if (cur != null && cur.getParent() == wlRow) {
+            jfPending = r;
+            return;
+        }
+        jfPending = null;
+        jfRows = r;
+        fillWatchlist();
+        if (wlRow != null) V.unclip(wlRow);
+    }
+
+    private static String jfSig(Jellyfin.Rows r) {
+        StringBuilder b = new StringBuilder();
+        for (List<Jellyfin.Card> l : java.util.Arrays.asList(r.next, r.latest)) {
+            b.append('[');
+            if (l != null) for (Jellyfin.Card k : l) {
+                b.append(k.id).append('@').append(k.positionMs).append('|').append(k.art == null ? "" : k.art.tag).append(';');
+            }
+            b.append(']');
+        }
+        return b.toString();
+    }
+
+    /** OK on a Jellyfin card: an episode or a film plays in Wholphin, a series opens its page there. */
+    private void openJellyfin(Jellyfin.Card k) {
+        if (Jellyfin.start(this, Jellyfin.action(k))) {
+            Apps.noteLaunch(this, U.WHOLPHIN);
+            jfAt = 0; // Next up moves on: read again when Home comes back
+        } else {
+            Streaming.openApp(this, U.WHOLPHIN, k.title); // Wholphin itself, else says it isn't there
+        }
+    }
+
+    /** Long press on a Jellyfin card: play it, its page in Wholphin, and its TMDB Details when it has a TMDB id. */
+    private void showJellyfinMenu(final Jellyfin.Card k, final Nuvio.Item it) {
+        if (k == null || glassMenu == null) return;
+        final List<String> opts = new ArrayList<>();
+        final List<Runnable> acts = new ArrayList<>();
+        if (k.kind != Jellyfin.Card.SERIES) {
+            opts.add(Tr.s(R.string.ds_play));
+            acts.add(() -> openJellyfin(k));
+        }
+        // an episode's page is its series' (Wholphin's series page lists the episodes)
+        final String viewId = k.kind == Jellyfin.Card.EPISODE && !TextUtils.isEmpty(k.seriesId) ? k.seriesId : k.id;
+        opts.add(Tr.s(R.string.jf_view_in, U.playerLabel(this, U.WHOLPHIN)));
+        acts.add(() -> {
+            if (Jellyfin.start(this, new Jellyfin.Launch(Jellyfin.VIEW, viewId, 0))) Apps.noteLaunch(this, U.WHOLPHIN);
+            else Streaming.openApp(this, U.WHOLPHIN, k.title);
+        });
+        if (k.tmdbId > 0) {
+            opts.add(Tr.s(R.string.details));
+            acts.add(() -> {
+                Nuvio.Item d = new Nuvio.Item(); // a plain TMDB title: Details reads the rest
+                d.title = it.title;
+                d.type = it.type;
+                d.tmdbId = k.tmdbId;
+                d.year = it.year;
+                d.poster = it.poster;
+                d.thumb = it.thumb;
+                openDetails(d);
+            });
+        }
+        glassMenu.show(it.episode != null ? it.title + " \u00b7 " + it.episode : it.title, opts.toArray(new String[0]), which -> {
+            if (which >= 0 && which < acts.size()) acts.get(which).run();
+        });
     }
 
     // ------------------------------------------------------------------ Stremio add-on lists on the Watchlist shelf

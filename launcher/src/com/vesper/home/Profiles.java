@@ -45,7 +45,9 @@ final class Profiles {
             U.P_FY_ON,
             U.P_WL_FY,
             U.P_SPOT_MIX_FY,
-            U.P_REDUCED_MOTION   // 1.6.0
+            U.P_REDUCED_MOTION,  // 1.6.0
+            Jellyfin.P_ROW_NEXT, // fork Pilou: Jellyfin's rows on the Watchlist shelf
+            Jellyfin.P_ROW_LATEST
     };
     static final String[] PERSONAL_INTS = {
             U.P_ATMOSPHERE,

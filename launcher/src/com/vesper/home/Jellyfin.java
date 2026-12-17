@@ -367,6 +367,168 @@ final class Jellyfin {
         return m;
     }
 
+    // ------------------------------------------------------------------ fork Pilou (step 3): Home's Jellyfin rows
+
+    /** Home's rows: "Next up" (/Shows/NextUp) and "Recently added" (/Items/Latest), at most this many cards each. */
+    static final int ROW_MAX = 20;
+    /** Read again when Home comes back and they're older than this. */
+    static final long ROWS_STALE_MS = 5L * 60_000L;
+    /** Each row on or off (per profile), under Settings → Spotlight & For you → Watchlist shelf. */
+    static final String P_ROW_NEXT = "jf_row_next", P_ROW_LATEST = "jf_row_latest";
+    /** The {@code pkg} of a Home card read from Jellyfin (not an app: it opens through {@link #start}). */
+    static final String CARD_PKG = "jellyfin";
+
+    /** One picture on the server: an item's id, the picture's kind (Primary, Thumb, Backdrop, Logo) and its tag. */
+    static final class Pic {
+        final String itemId, type, tag;
+
+        Pic(String itemId, String type, String tag) {
+            this.itemId = itemId;
+            this.type = type;
+            this.tag = tag;
+        }
+    }
+
+    /** One card of a Jellyfin row: a film, a series (its page) or an episode (to play). */
+    static final class Card {
+        static final int MOVIE = 0, SERIES = 1, EPISODE = 2;
+        int kind;
+        String id, title, episodeName, seriesId, year;
+        int season, episode;
+        long tmdbId, positionMs, durationMs;
+        Pic art, backdrop, logo;
+    }
+
+    /** Whether the rows are due to be read again (never read, older than {@link #ROWS_STALE_MS}, or the clock went back). */
+    static boolean rowsDue(long at, long now) {
+        return at <= 0 || now < at || now - at > ROWS_STALE_MS;
+    }
+
+    /** What OK on a card does: an episode or a film plays (from where it was left), a series opens its page. */
+    static Launch action(Card k) {
+        if (k == null || empty(k.id)) return new Launch(SEARCH, null, 0);
+        if (k.kind == Card.SERIES) return new Launch(VIEW, k.id, 0);
+        return new Launch(PLAY, k.id, Math.max(0, k.positionMs));
+    }
+
+    /** A picture's address, sized for where it's shown. No token: Jellyfin serves pictures without one. */
+    static String imageUrl(String base, Pic p, int maxWidth) {
+        if (p == null || empty(base) || empty(p.itemId) || empty(p.type)) return null;
+        StringBuilder b = new StringBuilder(base).append("/Items/").append(enc(p.itemId)).append("/Images/").append(p.type)
+                .append("?maxWidth=").append(Math.max(64, maxWidth)).append("&quality=90");
+        if (!empty(p.tag)) b.append("&tag=").append(enc(p.tag));
+        return b.toString();
+    }
+
+    /** The TMDB id the library index gives an item (a series "t…", a film "m…"), else 0. */
+    static long tmdbOf(Map<String, String> index, String itemId, boolean series) {
+        if (index == null || empty(itemId)) return 0;
+        char want = series ? 't' : 'm';
+        for (Map.Entry<String, String> e : index.entrySet()) {
+            String k = e.getKey();
+            if (k.length() > 1 && k.charAt(0) == want && itemId.equalsIgnoreCase(e.getValue())) return tmdbId(k.substring(1));
+        }
+        return 0;
+    }
+
+    /**
+     * Reads /Shows/NextUp ({@code latest} false: each episode a card) or /Items/Latest ({@code latest} true: films, and
+     * one card per series for its new episodes, grouped or not). At most {@link #ROW_MAX}, no repeats. A title without
+     * a TMDB id of its own (a series known from an episode) gets the index's. Null when it isn't such an answer.
+     */
+    static List<Card> readCards(String json, boolean latest, Map<String, String> index) {
+        Object root;
+        try {
+            root = Json.parse(json);
+        } catch (Exception e) {
+            return null;
+        }
+        Object items = root instanceof Map ? ((Map<?, ?>) root).get("Items") : root;
+        if (!(items instanceof List)) return null;
+        List<Card> out = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (Object o : (List<?>) items) {
+            if (out.size() >= ROW_MAX) break;
+            if (!(o instanceof Map)) continue;
+            Card k = card((Map<?, ?>) o, latest);
+            if (k == null || !seen.add(k.id)) continue;
+            if (k.tmdbId <= 0 && k.kind != Card.EPISODE) k.tmdbId = tmdbOf(index, k.id, k.kind == Card.SERIES);
+            if (k.kind == Card.EPISODE && !empty(k.seriesId)) k.tmdbId = tmdbOf(index, k.seriesId, true);
+            out.add(k);
+        }
+        return out;
+    }
+
+    private static Card card(Map<?, ?> it, boolean latest) {
+        String id = str(it.get("Id")), type = str(it.get("Type"));
+        if (empty(id) || id.length() > 64) return null;
+        Map<?, ?> tags = it.get("ImageTags") instanceof Map ? (Map<?, ?>) it.get("ImageTags") : Collections.emptyMap();
+        Pic ownBackdrop = firstPic(id, "Backdrop", it.get("BackdropImageTags"));
+        Pic parentThumb = pic(str(it.get("ParentThumbItemId")), "Thumb", str(it.get("ParentThumbImageTag")));
+        Pic parentBackdrop = firstPic(str(it.get("ParentBackdropItemId")), "Backdrop", it.get("ParentBackdropImageTags"));
+        Pic parentLogo = pic(str(it.get("ParentLogoItemId")), "Logo", str(it.get("ParentLogoImageTag")));
+        Card k = new Card();
+        if ("Episode".equals(type)) {
+            String seriesId = str(it.get("SeriesId"));
+            Pic seriesPoster = pic(seriesId, "Primary", str(it.get("SeriesPrimaryImageTag")));
+            String seriesName = str(it.get("SeriesName"));
+            if (latest && !empty(seriesId)) { // a new episode: its series' card
+                k.kind = Card.SERIES;
+                k.id = seriesId;
+                k.title = empty(seriesName) ? str(it.get("Name")) : seriesName;
+                k.art = or(parentThumb, parentBackdrop, seriesPoster);
+                k.backdrop = or(parentBackdrop, k.art);
+                k.logo = parentLogo;
+                return empty(k.title) ? null : k;
+            }
+            k.kind = Card.EPISODE;
+            k.id = id;
+            k.seriesId = seriesId;
+            k.title = empty(seriesName) ? str(it.get("Name")) : seriesName;
+            k.episodeName = str(it.get("Name"));
+            k.season = intOf(it.get("ParentIndexNumber"));
+            k.episode = intOf(it.get("IndexNumber"));
+            k.art = or(parentThumb, pic(id, "Primary", str(tags.get("Primary"))), parentBackdrop, seriesPoster);
+            k.backdrop = or(parentBackdrop, ownBackdrop, k.art);
+            k.logo = parentLogo;
+        } else if ("Movie".equals(type) || "Series".equals(type)) {
+            k.kind = "Movie".equals(type) ? Card.MOVIE : Card.SERIES;
+            k.id = id;
+            k.title = str(it.get("Name"));
+            Map<?, ?> ids = it.get("ProviderIds") instanceof Map ? (Map<?, ?>) it.get("ProviderIds") : null;
+            if (ids != null) k.tmdbId = tmdbId(provider(ids, "Tmdb"));
+            k.art = or(pic(id, "Thumb", str(tags.get("Thumb"))), ownBackdrop, pic(id, "Primary", str(tags.get("Primary"))));
+            k.backdrop = or(ownBackdrop, k.art);
+            k.logo = pic(id, "Logo", str(tags.get("Logo")));
+        } else {
+            return null; // a season, a folder, music…
+        }
+        if (empty(k.title)) return null;
+        int y = intOf(it.get("ProductionYear"));
+        k.year = y > 0 ? String.valueOf(y) : null;
+        k.durationMs = ticksToMs(it.get("RunTimeTicks"));
+        if (k.kind != Card.SERIES) k.positionMs = position(it);
+        return k;
+    }
+
+    private static Pic pic(String itemId, String type, String tag) {
+        return empty(itemId) || empty(tag) ? null : new Pic(itemId, type, tag);
+    }
+
+    private static Pic firstPic(String itemId, String type, Object tags) {
+        if (!(tags instanceof List) || ((List<?>) tags).isEmpty()) return null;
+        return pic(itemId, type, str(((List<?>) tags).get(0)));
+    }
+
+    private static Pic or(Pic... pics) {
+        for (Pic p : pics) if (p != null) return p;
+        return null;
+    }
+
+    private static int intOf(Object o) {
+        return o instanceof Number ? ((Number) o).intValue() : 0;
+    }
+
     private static boolean empty(String s) {
         return s == null || s.isEmpty();
     }
@@ -713,6 +875,7 @@ final class Jellyfin {
      * looked up in memory only, so a card built before the index is read simply has none.
      */
     static android.view.View posterMark(Context c, Nuvio.Item it) {
+        if (it != null && CARD_PKG.equals(it.pkg)) return null; // a card of a Jellyfin row: in the library anyway
         if (find(c, it) == null) return null;
         android.view.View v = new android.view.View(c);
         android.graphics.drawable.GradientDrawable dot = V.shape(V.accent(), 8, 0);
@@ -819,5 +982,71 @@ final class Jellyfin {
         if (Apps.start(c, byName)) return true;
         String link = link(l, p.getString(P_SERVER_ID, ""), p.getString(P_USER_ID, ""));
         return link != null && Apps.start(c, new Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(U.WHOLPHIN));
+    }
+
+    // ------------------------------------------------------------------ fork Pilou (step 3): Home's rows, on the TV
+
+    /** Home's Jellyfin rows: each null when it's off or couldn't be read (then it simply isn't shown). */
+    static final class Rows {
+        List<Card> next, latest;
+    }
+
+    private static final String ROW_QUERY = "&fields=ProviderIds&enableImages=true&imageTypeLimit=1"
+            + "&enableImageTypes=Primary,Thumb,Backdrop,Logo&enableUserData=true";
+
+    /** Reads "Next up" and "Recently added" from the server (the ones asked for). Network: not on the main thread. */
+    static Rows rows(Context c, boolean next, boolean latest) {
+        Rows out = new Rows();
+        if (!signedIn(c) || (!next && !latest)) return out;
+        ensureLoaded(c); // the index gives a series its TMDB id (Details)
+        SharedPreferences p = U.prefs(c);
+        String url = p.getString(P_URL, ""), token = p.getString(P_TOKEN, ""), uid = p.getString(P_USER_ID, "");
+        Map<String, String> idx = indexUser.equals(uid) ? index : Collections.<String, String>emptyMap();
+        if (next) {
+            try {
+                Http.Response r = Http.send("GET", url + "/Shows/NextUp?userId=" + enc(uid) + "&limit=" + ROW_MAX + ROW_QUERY,
+                        headers(c, token), null, 6000, 10000);
+                if (r.ok()) out.next = readCards(r.body, false, idx);
+            } catch (Throwable ignored) {
+                // no row
+            }
+        }
+        if (latest) {
+            try {
+                String q = "?userId=" + enc(uid) + "&includeItemTypes=Movie,Episode&groupItems=true&limit=" + (ROW_MAX + 10) + ROW_QUERY;
+                Http.Response r = Http.send("GET", url + "/Items/Latest" + q, headers(c, token), null, 6000, 10000);
+                if (!r.ok() && r.code != 401) { // an older server: the route under /Users
+                    r = Http.send("GET", url + "/Users/" + enc(uid) + "/Items/Latest" + q, headers(c, token), null, 6000, 10000);
+                }
+                if (r.ok()) out.latest = readCards(r.body, true, idx);
+            } catch (Throwable ignored) {
+                // no row
+            }
+        }
+        if (!uid.equals(U.prefs(c).getString(P_USER_ID, ""))) return new Rows(); // signed out meanwhile
+        return out;
+    }
+
+    /** A card as Home shows it: its picture for a card {@code cardW} px wide, the backdrop and logo for the hero. */
+    static Nuvio.Item toItem(Context c, Card k, int cardW) {
+        String base = url(c);
+        Nuvio.Item it = new Nuvio.Item();
+        it.pkg = CARD_PKG;
+        it.title = k.title;
+        it.type = k.kind == Card.MOVIE ? "movie" : "series";
+        it.tmdbId = k.tmdbId;
+        it.year = k.year;
+        it.durationMs = k.durationMs;
+        it.positionMs = k.positionMs;
+        it.thumb = imageUrl(base, k.art, cardW);
+        it.poster = imageUrl(base, k.backdrop, HomeActivity.WALL_W); // the hero's backdrop (Item.art)
+        it.logo = imageUrl(base, k.logo, 600);
+        if (k.kind == Card.EPISODE) {
+            String code = k.season > 0 && k.episode > 0 ? Tr.s(R.string.episode_code, k.season, k.episode) : "";
+            String name = k.episodeName == null ? "" : k.episodeName;
+            it.episode = code.isEmpty() ? name : name.isEmpty() || name.equals(k.title) ? code : code + "  " + name;
+            it.numbered = !code.isEmpty();
+        }
+        return it;
     }
 }

@@ -183,6 +183,11 @@ final class SettingsIndex {
             R.string.set_spotlight_for_you_help, R.string.set_spotlight_for_you_words);
     static final Def SHELF_LISTS = def("spotlight.shelf_lists", "spotlight", R.string.set_spotlight_shelf_lists,
             R.string.set_spotlight_shelf_lists_help, R.string.set_spotlight_shelf_lists_words);
+    // fork Pilou (step 3): Jellyfin's rows, as sides of the Watchlist shelf
+    static final Def JF_ROW_NEXT = def("spotlight.jf_row_next", "spotlight", R.string.set_jf_row_next,
+            R.string.set_jf_row_next_help, R.string.set_jf_row_next_words);
+    static final Def JF_ROW_LATEST = def("spotlight.jf_row_latest", "spotlight", R.string.set_jf_row_latest,
+            R.string.set_jf_row_latest_help, R.string.set_jf_row_latest_words);
 
     // ---- Profiles
     static final Def ADD_PROFILE = add(new Def("profiles.add", "profiles", R.string.set_profiles_add, new int[] {R.string.set_profiles_add_tag},
