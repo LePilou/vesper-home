@@ -1705,4 +1705,58 @@
     <string name="wx_automatic">Automatic</string>
     <string name="wx_no_location">Couldn\'t find location — set city</string>
     <string name="wx_service_down">Weather service unreachable</string>
+    <!-- Fork Pilou: Jellyfin (the server Wholphin plays from); Jellyfin, Wholphin and Quick Connect are names -->
+    <string name="sec_jellyfin">Jellyfin</string>
+    <string name="set_jf_server">Jellyfin server</string>
+    <string name="set_jf_server_help">Your server\'s address, the one Wholphin uses</string>
+    <string name="set_jf_server_words">address url host</string>
+    <string name="set_jf_account">Jellyfin account</string>
+    <string name="set_jf_account_help">Sign in with Quick Connect, or with your username and password</string>
+    <string name="set_jf_account_words">sign in login user password sign out</string>
+    <string name="set_jf_library">Jellyfin library</string>
+    <string name="set_jf_library_help">Films and series on your server play straight away in Wholphin. OK looks through it again</string>
+    <string name="set_jf_library_words">refresh update titles films series</string>
+    <string name="jf_signed_in">Signed in as %s</string>
+    <string name="jf_not_signed_in">Not signed in</string>
+    <string name="jf_quick_connect">Sign in with Quick Connect</string>
+    <string name="jf_with_password">Sign in with username and password</string>
+    <string name="jf_sign_in">Sign in</string>
+    <string name="jf_sign_out">Sign out</string>
+    <string name="jf_signed_out">Signed out of Jellyfin</string>
+    <!-- %s: the code, six digits -->
+    <string name="jf_qc_message">On your phone or computer, open Jellyfin, then your profile → Quick Connect, and enter this code:\n\n%s\n\nThe TV signs in as soon as it\'s approved.</string>
+    <string name="jf_qc_off">Quick Connect is off on this server: turn it on in Jellyfin\'s dashboard, or sign in with your password</string>
+    <string name="jf_qc_expired">The code has expired: start Quick Connect again</string>
+    <string name="jf_server_first">Set your Jellyfin server\'s address first</string>
+    <string name="jf_unreachable">Couldn\'t reach the Jellyfin server</string>
+    <string name="jf_not_jellyfin">No Jellyfin server answers at that address</string>
+    <string name="jf_bad_login">Wrong username or password</string>
+    <string name="jf_url_bad">That isn\'t a server address</string>
+    <string name="jf_url_example">For example http://jellyfin.local:8096</string>
+    <!-- %s: the server's name -->
+    <string name="jf_server_found">Jellyfin server found: %s</string>
+    <string name="jf_server_cleared">Jellyfin server removed</string>
+    <string name="jf_user_hint">Username</string>
+    <string name="jf_pass_hint">Password (never saved)</string>
+    <string name="jf_refreshing">Looking through your Jellyfin library…</string>
+    <string name="jf_refresh_failed">Couldn\'t read the Jellyfin library</string>
+    <plurals name="jf_titles">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
+    </plurals>
+    <!-- A title's page: the title is on the Jellyfin server -->
+    <string name="jf_in_library">In my library</string>
+    <!-- A title's page: its main button when the title is on the Jellyfin server -->
+    <string name="ds_play">Play</string>
+    <!-- %s: Wholphin. The title's own page there -->
+    <string name="jf_view_in">Details in %s</string>
+    <!-- The phone page's Jellyfin card -->
+    <string name="ps_jf_intro">Your Jellyfin server, so the titles in your library play straight away in Wholphin. On the TV, Quick Connect signs in without typing a password.</string>
+    <string name="ps_jf_url_label">Server address</string>
+    <string name="ps_jf_user_label">Username (optional)</string>
+    <string name="ps_jf_pass_label">Password (sent to your server, never saved)</string>
+    <string name="ps_jf_save">Save and sign in</string>
+    <string name="ps_f_jf_url">Jellyfin server</string>
+    <!-- %s: the user's name on the Jellyfin server -->
+    <string name="ps_f_jf_account">Jellyfin account (%s)</string>
 </resources>

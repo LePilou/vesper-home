@@ -97,6 +97,9 @@ final class DetailsSheet {
      */
     static final int STRIP_SIDE_DP = 4, STRIP_LIFT_DP = 12;
     private final TextView creditPillText;
+    /** Fork Pilou: "In my library" (the title is on the Jellyfin server), and whether the title on screen is. */
+    private final TextView jfBadge;
+    private boolean currentInJf;
     private final ImageView logoView;
     private final LinearLayout playBtn, trailerBtn, saveBtn, closeBtn;
 
@@ -213,6 +216,15 @@ final class DetailsSheet {
         });
         creditPill.setVisibility(View.GONE);
         eyeRow.addView(creditPill, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
+        // fork Pilou: the Jellyfin badge, beside the kind of title; never focused
+        jfBadge = V.caps(a, Tr.s(R.string.jf_in_library), 8.5f, V.TEXT);
+        jfBadge.setPadding(V.dp(8), V.dp(2), V.dp(8), V.dp(2));
+        GradientDrawable jfBg = V.shape(0x2E000000 | (V.accent() & 0x00FFFFFF), 10, 0);
+        jfBg.setStroke(Math.max(1, V.dp(0.8f)), V.accent());
+        jfBadge.setBackground(jfBg);
+        jfBadge.setFocusable(false);
+        jfBadge.setVisibility(View.GONE);
+        eyeRow.addView(jfBadge, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
         info.addView(eyeRow);
 
         logoView = V.image(a, ImageView.ScaleType.FIT_START);
@@ -770,6 +782,8 @@ final class DetailsSheet {
         eyebrow.setTextColor(V.accent());
         eyebrow.setText("series".equals(it.type) ? Tr.s(R.string.one_series) : Tr.s(R.string.film));
         creditPill.setVisibility(View.GONE);
+        jfBadge.setVisibility(View.GONE); // fork Pilou
+        currentInJf = false;
         if (closeBtnText != null) closeBtnText.setText(backLabel());
 
         int tLen = it.title == null ? 0 : it.title.length();
@@ -839,6 +853,13 @@ final class DetailsSheet {
                     }
                 });
                 return;
+            }
+            // fork Pilou: on the Jellyfin server? Then a badge, and Open says Play (no badge when anything fails)
+            if (Jellyfin.signedIn(app)) {
+                Jellyfin.ensureLoaded(app);
+                if (Jellyfin.find(app, it) != null) U.MAIN.post(() -> {
+                    if (token == loadToken && open) showInLibrary(it);
+                });
             }
             if (TextUtils.isEmpty(it.logo)) {
                 final String l = Streaming.tmdbLogo(app, it);
@@ -937,10 +958,21 @@ final class DetailsSheet {
         return v == group;
     }
 
+    /** Fork Pilou: the title is in the Jellyfin library: the badge, and Play on the main button. */
+    private void showInLibrary(Nuvio.Item it) {
+        currentInJf = true;
+        jfBadge.setVisibility(View.VISIBLE);
+        if (!Nuvio.Resume.useOwnLink(it.watchNext, it.positionMs, it.intentUri)) playBtnText.setText(Tr.s(R.string.ds_play));
+    }
+
     private void showPlayerChooser(final Nuvio.Item it) {
         final List<String> pkgs = new ArrayList<>();
         final List<String> labels = new ArrayList<>();
         final java.util.Set<String> seen = new java.util.HashSet<>();
+        if (currentInJf && current != null && current.item == it) { // fork Pilou: its page in Wholphin (null: not a package)
+            pkgs.add(null);
+            labels.add(Tr.s(R.string.jf_view_in, U.playerLabel(act, U.WHOLPHIN)));
+        }
         // Direct-link players (Nuvio forks + Stremio) first, then other installed Watch / media apps only.
         for (String pkg : U.installedPlayerPkgs(act)) {
             if (seen.add(pkg)) {
@@ -957,7 +989,10 @@ final class DetailsSheet {
             }
         }
         if (pkgs.isEmpty()) { Streaming.open(act, it); return; }
-        playerMenu.show(Tr.s(R.string.open_with), labels.toArray(new String[0]), which -> Streaming.openIn(act, it, pkgs.get(which)));
+        playerMenu.show(Tr.s(R.string.open_with), labels.toArray(new String[0]), which -> {
+            if (pkgs.get(which) == null) Streaming.viewInWholphin(act, it); // fork Pilou
+            else Streaming.openIn(act, it, pkgs.get(which));
+        });
     }
 
     private void applyDetails(Nuvio.Item it, Streaming.Details d, Streaming.Collection col, final int token) {

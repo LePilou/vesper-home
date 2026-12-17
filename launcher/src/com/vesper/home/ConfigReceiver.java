@@ -50,6 +50,15 @@ public class ConfigReceiver extends BroadcastReceiver {
             ed.putString("tmdb_key", tk.trim());
             changed = true;
         }
+        String jf = intent.getStringExtra("jellyfin_url"); // fork Pilou: the Jellyfin server's address (sign in on the TV)
+        if (jf != null) {
+            String norm = Jellyfin.normalizeUrl(jf);
+            if (norm != null) {
+                Jellyfin.saveUrl(context, norm);
+            } else {
+                Log.w(TAG, "Ignored invalid jellyfin_url");
+            }
+        }
         String nm = intent.getStringExtra("name");
         if (nm != null) {
             ed.putString(U.P_NAME, nm.trim());

@@ -1978,11 +1978,64 @@ final class Streaming {
     }
 
     /**
-     * Fork Pilou: opens a title in Wholphin. Without a Jellyfin client yet, a TMDB page has no Jellyfin itemId, so
-     * Wholphin's search opens, filled in with the title (ACTION_SEARCH + "query"); else Wholphin itself.
+     * Fork Pilou: opens a title in Wholphin. In the Jellyfin library (see {@link Jellyfin}): played by its item id;
+     * otherwise Wholphin's search opens, filled in with the title (ACTION_SEARCH + "query"); else Wholphin itself.
      * Its own MainActivity is named first (it takes the action whatever its intent filters), then the package.
      */
     private static boolean launchWholphin(Context c, Nuvio.Item it, String target) {
+        // fork Pilou (step 2): signed in to Jellyfin, a title of the library plays in Wholphin (a series: its next
+        // episode, else its page). Looked up off the main thread; anything that fails ends in the search below.
+        if (Jellyfin.signedIn(c) && (it.tmdbId > 0 || !TextUtils.isEmpty(it.imdbId) || !TextUtils.isEmpty(it.title))) {
+            if (jellyfinLaunching) return true;
+            jellyfinLaunching = true;
+            final Context app = c.getApplicationContext();
+            U.IO.execute(() -> {
+                Jellyfin.Launch l = null;
+                try {
+                    Jellyfin.ensureLoaded(app);
+                    if (it.tmdbId <= 0 && TextUtils.isEmpty(it.imdbId)) resolveTmdb(app, it);
+                    String id = Jellyfin.find(app, it);
+                    if (id != null) {
+                        U.MAIN.post(() -> android.widget.Toast.makeText(app, Tr.s(R.string.st_opening_in, U.playerLabel(app, target)),
+                                android.widget.Toast.LENGTH_SHORT).show());
+                        l = Jellyfin.plan(app, id, Jellyfin.isSeries(it.type));
+                    }
+                } catch (Throwable ignored) {
+                    // Wholphin's search, as without Jellyfin
+                } finally {
+                    final Jellyfin.Launch go = l;
+                    U.MAIN.post(() -> {
+                        jellyfinLaunching = false;
+                        if (go != null && Jellyfin.start(app, go)) { Apps.noteLaunch(app, target); return; }
+                        searchWholphin(app, it, target);
+                    });
+                }
+            });
+            return true;
+        }
+        return searchWholphin(c, it, target);
+    }
+
+    private static volatile boolean jellyfinLaunching; // fork Pilou
+
+    /** Fork Pilou: "Details in Wholphin": the title's own page there (VIEW), else Wholphin's search. */
+    static void viewInWholphin(Context c, Nuvio.Item it) {
+        final Context app = c.getApplicationContext();
+        U.IO.execute(() -> {
+            Jellyfin.ensureLoaded(app);
+            final String id = Jellyfin.find(app, it);
+            U.MAIN.post(() -> {
+                if (id != null && Jellyfin.start(app, new Jellyfin.Launch(Jellyfin.VIEW, id, 0))) {
+                    Apps.noteLaunch(app, U.WHOLPHIN);
+                    return;
+                }
+                searchWholphin(app, it, U.WHOLPHIN);
+            });
+        });
+    }
+
+    /** Fork Pilou (step 1): Wholphin's search, filled in with the title; else Wholphin itself. */
+    private static boolean searchWholphin(Context c, Nuvio.Item it, String target) {
         String q = it.title == null ? "" : it.title.trim();
         if (!q.isEmpty()) {
             Intent byName = new Intent(Intent.ACTION_SEARCH).setClassName(target, target + ".MainActivity")

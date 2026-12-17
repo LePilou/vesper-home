@@ -237,6 +237,13 @@ final class SettingsIndex {
             R.string.set_sources_tmdb_key_help, R.string.set_sources_tmdb_key_words);
     static final Def PLAYER = def("sources.player", "sources", R.string.set_sources_player,
             R.string.set_sources_player_help, R.string.set_sources_player_words);
+    // fork Pilou: Jellyfin (the server Wholphin plays from)
+    static final Def JF_SERVER = def("sources.jf_server", "sources", R.string.set_jf_server,
+            R.string.set_jf_server_help, R.string.set_jf_server_words);
+    static final Def JF_ACCOUNT = def("sources.jf_account", "sources", R.string.set_jf_account,
+            R.string.set_jf_account_help, R.string.set_jf_account_words);
+    static final Def JF_LIBRARY = def("sources.jf_library", "sources", R.string.set_jf_library,
+            R.string.set_jf_library_help, R.string.set_jf_library_words);
     static final Def FILL = def("sources.fill", "sources", R.string.set_sources_fill,
             R.string.set_sources_fill_help, R.string.set_sources_fill_words);
     static final Def FILL_APPS = def("sources.fill_apps", "sources", R.string.set_sources_fill_apps,

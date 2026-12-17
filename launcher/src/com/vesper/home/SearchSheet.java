@@ -754,6 +754,8 @@ final class SearchSheet {
                         if (token == searchToken && bm != null) { iv.setImageBitmap(bm); fb.setVisibility(View.GONE); }
                     });
                 }
+                View jfMark = Jellyfin.posterMark(act, it); // fork Pilou: in the Jellyfin library
+                if (jfMark != null) inner.addView(jfMark, U.flp(V.dp(10), V.dp(10), Gravity.TOP | Gravity.END, 0, 5, 5, 0));
                 wrap.addView(inner, new FrameLayout.LayoutParams(pw, ph, Gravity.CENTER));
 
                 final View ring = new View(act);

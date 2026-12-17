@@ -7,6 +7,7 @@ import android.app.AppOpsManager;
 import android.app.role.RoleManager;
 import android.app.usage.StorageStats;
 import android.app.usage.StorageStatsManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
@@ -1629,6 +1630,7 @@ public class SettingsActivity extends Activity {
         action(SettingsIndex.HIDDEN_CW, () -> Tr.n(R.plurals.hidden_count, hiddenCwCount()), this::unhideAllContinue);
         action(SettingsIndex.HIDDEN_FY, () -> Tr.n(R.plurals.hidden_count, ForYou.hiddenCount(this)), this::unhideAllForYou);
         buildNuvioStatus();
+        buildJellyfin(); // fork Pilou
         section(Tr.s(R.string.sec_addons));
         // the same links Stremio and Nuvio use, read by Vesper itself: no Stremio app needed, so they aren't called
         // "Stremio add-ons" on screen
@@ -3340,6 +3342,218 @@ public class SettingsActivity extends Activity {
         } else {
             phoneReturnFocus = null;
         }
+    }
+
+    // ------------------------------------------------------------------ fork Pilou: Jellyfin
+
+    private void buildJellyfin() {
+        section(Tr.s(R.string.sec_jellyfin));
+        action(SettingsIndex.JF_SERVER, () -> {
+            String u = Jellyfin.url(this);
+            return u.isEmpty() ? Tr.s(R.string.value_not_set) : u;
+        }, this::editJellyfinServer);
+        action(SettingsIndex.JF_ACCOUNT, () -> Jellyfin.signedIn(this)
+                ? Tr.s(R.string.jf_signed_in, Jellyfin.userName(this)) : Tr.s(R.string.jf_not_signed_in), this::jellyfinAccountMenu);
+        action(SettingsIndex.JF_LIBRARY, () -> Jellyfin.signedIn(this)
+                ? Tr.n(R.plurals.jf_titles, Jellyfin.count()) : Tr.s(R.string.jf_not_signed_in), this::refreshJellyfin);
+        if (Jellyfin.signedIn(this)) { // the count, once the saved index is read
+            final Context app = getApplicationContext();
+            U.IO.execute(() -> {
+                Jellyfin.ensureLoaded(app);
+                U.MAIN.post(this::jellyfinChanged);
+            });
+        }
+    }
+
+    private void jellyfinChanged() {
+        if (isFinishing() || isDestroyed()) return;
+        for (Runnable r : refreshers) r.run();
+    }
+
+    private void editJellyfinServer() {
+        final EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        input.setHint(Tr.s(R.string.jf_url_example));
+        input.setText(Jellyfin.url(this));
+        input.setSelection(input.getText().length());
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(SettingsIndex.JF_SERVER.title())
+                .setMessage(SettingsIndex.JF_SERVER.help())
+                .setView(input)
+                .setPositiveButton(Tr.s(R.string.save), (d, w) -> {
+                    final String url = Jellyfin.normalizeUrl(input.getText().toString());
+                    if (url == null) { say(Tr.s(R.string.jf_url_bad), Toast.LENGTH_LONG); return; }
+                    if (url.isEmpty()) {
+                        if (!Jellyfin.url(this).isEmpty()) {
+                            Jellyfin.saveUrl(this, "");
+                            say(Tr.s(R.string.jf_server_cleared), Toast.LENGTH_SHORT);
+                        }
+                        jellyfinChanged();
+                        return;
+                    }
+                    final Context app = getApplicationContext();
+                    U.IO.execute(() -> {
+                        String name = null;
+                        String err = null;
+                        try {
+                            name = Jellyfin.checkServer(app, url);
+                        } catch (Jellyfin.Failure f) {
+                            err = f.getMessage();
+                        }
+                        final String found = name;
+                        final String failed = err;
+                        U.MAIN.post(() -> {
+                            if (failed != null) { say(failed, Toast.LENGTH_LONG); return; }
+                            Jellyfin.saveUrl(app, url);
+                            say(Tr.s(R.string.jf_server_found, TextUtils.isEmpty(found) ? url : found), Toast.LENGTH_SHORT);
+                            jellyfinChanged();
+                            if (!isFinishing() && !isDestroyed() && !Jellyfin.signedIn(this)) jellyfinAccountMenu();
+                        });
+                    });
+                })
+                .setNegativeButton(Tr.s(R.string.cancel), null)
+                .show();
+    }
+
+    private void jellyfinAccountMenu() {
+        if (Jellyfin.url(this).isEmpty()) { say(Tr.s(R.string.jf_server_first), Toast.LENGTH_LONG); return; }
+        final boolean in = Jellyfin.signedIn(this);
+        String[] opts = in
+                ? new String[] {Tr.s(R.string.jf_quick_connect), Tr.s(R.string.jf_with_password), Tr.s(R.string.jf_sign_out)}
+                : new String[] {Tr.s(R.string.jf_quick_connect), Tr.s(R.string.jf_with_password)};
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(SettingsIndex.JF_ACCOUNT.title())
+                .setItems(opts, (d, which) -> {
+                    if (which == 0) jellyfinQuickConnect();
+                    else if (which == 1) jellyfinPassword();
+                    else {
+                        Jellyfin.signOut(this);
+                        say(Tr.s(R.string.jf_signed_out), Toast.LENGTH_SHORT);
+                        jellyfinChanged();
+                    }
+                })
+                .setNegativeButton(Tr.s(R.string.cancel), null)
+                .show();
+    }
+
+    /** Quick Connect: shows the server's code, and asks every 3 s whether it was approved (10 minutes at most). */
+    private void jellyfinQuickConnect() {
+        final Context app = getApplicationContext();
+        U.IO.execute(() -> {
+            final String[] qc;
+            try {
+                qc = Jellyfin.quickConnectStart(app);
+            } catch (Jellyfin.Failure f) {
+                U.MAIN.post(() -> say(f.getMessage(), Toast.LENGTH_LONG));
+                return;
+            }
+            U.MAIN.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                final java.util.concurrent.atomic.AtomicBoolean waiting = new java.util.concurrent.atomic.AtomicBoolean(true);
+                final AlertDialog dlg = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle(Tr.s(R.string.jf_quick_connect))
+                        .setMessage(Tr.s(R.string.jf_qc_message, qc[1]))
+                        .setNegativeButton(Tr.s(R.string.cancel), null)
+                        .create();
+                dlg.setOnDismissListener(x -> waiting.set(false));
+                dlg.show();
+                U.IO.execute(() -> {
+                    long until = System.currentTimeMillis() + 10 * 60_000L;
+                    String err = null;
+                    Jellyfin.Session s = null;
+                    try {
+                        while (waiting.get() && System.currentTimeMillis() < until) {
+                            Thread.sleep(3000);
+                            if (!waiting.get()) return;
+                            if (Jellyfin.quickConnectApproved(app, qc[0])) {
+                                s = Jellyfin.quickConnectFinish(app, qc[0]);
+                                break;
+                            }
+                        }
+                    } catch (Jellyfin.Failure f) {
+                        err = f.getMessage();
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                    if (s == null && err == null) err = Tr.s(R.string.jf_qc_expired);
+                    final Jellyfin.Session done = s;
+                    final String failed = err;
+                    U.MAIN.post(() -> {
+                        if (dlg.isShowing()) dlg.dismiss();
+                        if (done == null) {
+                            if (failed != null) say(failed, Toast.LENGTH_LONG);
+                            return;
+                        }
+                        jellyfinSignedIn(done);
+                    });
+                });
+            });
+        });
+    }
+
+    /** Username and password: the password is sent to the server once, never kept. */
+    private void jellyfinPassword() {
+        final LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(U.s(20), U.s(6), U.s(20), 0);
+        final EditText user = new EditText(this);
+        user.setSingleLine(true);
+        user.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        user.setHint(Tr.s(R.string.jf_user_hint));
+        user.setText(Jellyfin.userName(this));
+        final EditText pass = new EditText(this);
+        pass.setSingleLine(true);
+        pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        pass.setHint(Tr.s(R.string.jf_pass_hint));
+        box.addView(user);
+        box.addView(pass);
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(Tr.s(R.string.jf_with_password))
+                .setView(box)
+                .setPositiveButton(Tr.s(R.string.jf_sign_in), (d, w) -> {
+                    final String u = user.getText().toString().trim();
+                    final String p = pass.getText().toString();
+                    pass.setText("");
+                    if (u.isEmpty()) return;
+                    final Context app = getApplicationContext();
+                    U.IO.execute(() -> {
+                        Jellyfin.Session s = null;
+                        String err = null;
+                        try {
+                            s = Jellyfin.signIn(app, u, p);
+                        } catch (Jellyfin.Failure f) {
+                            err = f.getMessage();
+                        }
+                        final Jellyfin.Session done = s;
+                        final String failed = err;
+                        U.MAIN.post(() -> {
+                            if (done == null) { say(failed, Toast.LENGTH_LONG); return; }
+                            jellyfinSignedIn(done);
+                        });
+                    });
+                })
+                .setNegativeButton(Tr.s(R.string.cancel), null)
+                .show();
+    }
+
+    private void jellyfinSignedIn(Jellyfin.Session s) {
+        say(Tr.s(R.string.jf_signed_in, s.userName), Toast.LENGTH_SHORT);
+        jellyfinChanged();
+        refreshJellyfin();
+    }
+
+    private void refreshJellyfin() {
+        if (!Jellyfin.signedIn(this)) { jellyfinAccountMenu(); return; }
+        say(Tr.s(R.string.jf_refreshing), Toast.LENGTH_SHORT);
+        final Context app = getApplicationContext();
+        U.IO.execute(() -> {
+            final int n = Jellyfin.refresh(app);
+            U.MAIN.post(() -> {
+                say(n < 0 ? Tr.s(R.string.jf_refresh_failed) : Tr.n(R.plurals.jf_titles, n), Toast.LENGTH_SHORT);
+                jellyfinChanged();
+            });
+        });
     }
 
     private void editTmdbOnTv() {

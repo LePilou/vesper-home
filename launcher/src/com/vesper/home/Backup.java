@@ -30,7 +30,9 @@ final class Backup {
             "nextdns_key", // NextDnsStats' API key
             Playlist.P_URL,
             Playlist.P_GUIDE,
-            Addons.P_LIST // Stremio add-on links often hold an API key or a password in their config
+            Addons.P_LIST, // Stremio add-on links often hold an API key or a password in their config
+            // fork Pilou: the Jellyfin session travels whole, or not at all (the address is a plain setting)
+            Jellyfin.P_TOKEN, Jellyfin.P_USER_ID, Jellyfin.P_USER, Jellyfin.P_SERVER_ID
     ));
 
     private static final Set<String> TRANSIENT_KEYS = new HashSet<>(Arrays.asList(
@@ -43,7 +45,8 @@ final class Backup {
             SettingsActivity.P_LAST_PAGE, // where Settings was left: this TV's, not a setting
             SettingsActivity.P_HIDE_SETUP, // this TV's own setup checklist, hidden or not (1.6.1, GitHub #5)
             SettingsActivity.P_DREAM_BEFORE, // the screensaver this TV had before Vesper's: no other TV's business
-            SettingsActivity.P_DREAM_WAS_OFF // and whether it was switched off
+            SettingsActivity.P_DREAM_WAS_OFF, // and whether it was switched off
+            Jellyfin.P_DEVICE // fork Pilou: this TV's own id for Jellyfin
     ));
 
     private static final Set<String> MANUAL_CITY_KEYS = new HashSet<>(Arrays.asList("wx_lat", "wx_lon", Weather.P_CC));
@@ -137,6 +140,9 @@ final class Backup {
                 case "tmdb_region": case "upd_apk_sha": case "upd_apk_url": case "upd_latest": case "upd_offered":
                 case "wall_mode": case "watchlist_v1": case "wx_cc": case "wx_city": case "wx_fail": return "s";
                 case "cw_seen_v1": case "guide_fav": return "ss";
+                // fork Pilou: Jellyfin
+                case Jellyfin.P_URL: case Jellyfin.P_TOKEN: case Jellyfin.P_USER_ID: case Jellyfin.P_USER:
+                case Jellyfin.P_SERVER_ID: case Jellyfin.P_DEVICE: return "s";
             }
             if (key.startsWith("hide_") || key.startsWith("pin_") || key.startsWith("svc_hide_") || key.startsWith("svc_pin_")) return "b";
             if (key.startsWith("cat_") || key.startsWith("guide_cat_") || key.startsWith("guide_lang_")) return "s";

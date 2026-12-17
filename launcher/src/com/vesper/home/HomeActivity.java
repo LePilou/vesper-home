@@ -548,6 +548,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         HomeButtonService.noteHomeInFront(this, true);
         noteInput();
         updateAtmospherePause();
+        Jellyfin.refreshIfStale(this); // fork Pilou: the Jellyfin library's index, read again when over an hour old
         if (hasStartedOnce && nuvioAt > 0 && System.currentTimeMillis() - nuvioAt > 45000) {
             U.MAIN.removeCallbacks(staggerNuvio);
             U.MAIN.postDelayed(staggerNuvio, 240);
@@ -3286,6 +3287,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         String art = !TextUtils.isEmpty(it.thumb) ? it.thumb : (!TextUtils.isEmpty(it.poster) ? Img.sized(it.poster, "w300") : it.posterTall);
         if (!TextUtils.isEmpty(art)) loadArt(iv, art, tw);
+        View jfMark = Jellyfin.posterMark(this, it); // fork Pilou: in the Jellyfin library
+        if (jfMark != null) t.addView(jfMark, U.flp(V.dp(11), V.dp(11), Gravity.TOP | Gravity.END, 0, 6, 6, 0));
         wrap.addView(t, new FrameLayout.LayoutParams(tw, th, Gravity.CENTER));
 
         final View ring = new View(this);

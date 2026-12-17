@@ -56,4 +56,54 @@ final class Http {
             con.disconnect();
         }
     }
+
+    /** Fork Pilou: an answer's status and text (Jellyfin's API says what went wrong by its status). */
+    static final class Response {
+        final int code;
+        final String body;
+
+        Response(int code, String body) {
+            this.code = code;
+            this.body = body == null ? "" : body;
+        }
+
+        boolean ok() { return code >= 200 && code < 300; }
+    }
+
+    /**
+     * Fork Pilou: a GET or a POST with headers (Jellyfin). Never throws for an HTTP status: the caller reads it; throws
+     * only when the server can't be reached. A header's value (a token) is never logged nor put in an exception.
+     */
+    static Response send(String method, String url, java.util.Map<String, String> headers, String jsonBody,
+            int connectMs, int readMs) throws Exception {
+        HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            con.setConnectTimeout(connectMs);
+            con.setReadTimeout(readMs);
+            con.setInstanceFollowRedirects(true);
+            con.setRequestMethod(method);
+            con.setRequestProperty("User-Agent", "VesperHome/2.0 (Android TV)");
+            con.setRequestProperty("Accept", "application/json");
+            if (headers != null) for (java.util.Map.Entry<String, String> h : headers.entrySet()) con.setRequestProperty(h.getKey(), h.getValue());
+            if (jsonBody != null) {
+                byte[] b = jsonBody.getBytes("UTF-8");
+                con.setDoOutput(true);
+                con.setRequestProperty("Content-Type", "application/json");
+                con.setFixedLengthStreamingMode(b.length);
+                try (java.io.OutputStream out = con.getOutputStream()) { out.write(b); }
+            }
+            int code = con.getResponseCode();
+            InputStream in = code >= 400 ? con.getErrorStream() : con.getInputStream();
+            if (in == null) return new Response(code, "");
+            try (InputStream s = in) {
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                byte[] b = new byte[8192];
+                int n;
+                while ((n = s.read(b)) > 0) bo.write(b, 0, n);
+                return new Response(code, bo.toString("UTF-8"));
+            }
+        } finally {
+            con.disconnect();
+        }
+    }
 }

@@ -4226,4 +4226,137 @@
 
     <!-- en: Weather service unreachable -->
     <string name="wx_service_down">Service météo injoignable</string>
+
+    <!-- en: Jellyfin -->
+    <string name="sec_jellyfin">Jellyfin</string>
+
+    <!-- en: Jellyfin server -->
+    <string name="set_jf_server">Serveur Jellyfin</string>
+
+    <!-- en: Your server\'s address, the one Wholphin uses -->
+    <string name="set_jf_server_help">L\'adresse de votre serveur, celle qu\'utilise Wholphin</string>
+
+    <!-- en: address url host -->
+    <string name="set_jf_server_words">adresse url hôte serveur</string>
+
+    <!-- en: Jellyfin account -->
+    <string name="set_jf_account">Compte Jellyfin</string>
+
+    <!-- en: Sign in with Quick Connect, or with your username and password -->
+    <string name="set_jf_account_help">Connectez-vous avec Quick Connect, ou avec votre nom d\'utilisateur et votre mot de passe</string>
+
+    <!-- en: sign in login user password sign out -->
+    <string name="set_jf_account_words">connexion connecter identifiant utilisateur mot de passe déconnexion</string>
+
+    <!-- en: Jellyfin library -->
+    <string name="set_jf_library">Bibliothèque Jellyfin</string>
+
+    <!-- en: Films and series on your server play straight away in Wholphin. OK looks through it again -->
+    <string name="set_jf_library_help">Les films et séries de votre serveur se lisent directement dans Wholphin. OK la parcourt de nouveau</string>
+
+    <!-- en: refresh update titles films series -->
+    <string name="set_jf_library_words">actualiser mettre à jour titres films séries</string>
+
+    <!-- en: Signed in as %s -->
+    <string name="jf_signed_in">Connecté en tant que %s</string>
+
+    <!-- en: Not signed in -->
+    <string name="jf_not_signed_in">Non connecté</string>
+
+    <!-- en: Sign in with Quick Connect -->
+    <string name="jf_quick_connect">Se connecter avec Quick Connect</string>
+
+    <!-- en: Sign in with username and password -->
+    <string name="jf_with_password">Se connecter avec nom d\'utilisateur et mot de passe</string>
+
+    <!-- en: Sign in -->
+    <string name="jf_sign_in">Se connecter</string>
+
+    <!-- en: Sign out -->
+    <string name="jf_sign_out">Se déconnecter</string>
+
+    <!-- en: Signed out of Jellyfin -->
+    <string name="jf_signed_out">Déconnecté de Jellyfin</string>
+
+    <!-- en: On your phone or computer, open Jellyfin, then your profile → Quick Connect, and enter this code:\n\n%s\n\nThe TV signs in as soon as it\'s approved. -->
+    <string name="jf_qc_message">Sur votre téléphone ou votre ordinateur, ouvrez Jellyfin, puis votre profil → Quick Connect, et saisissez ce code :\n\n%s\n\nLa TV se connecte dès qu\'il est validé.</string>
+
+    <!-- en: Quick Connect is off on this server: turn it on in Jellyfin\'s dashboard, or sign in with your password -->
+    <string name="jf_qc_off">Quick Connect est désactivé sur ce serveur : activez-le dans le tableau de bord de Jellyfin, ou connectez-vous avec votre mot de passe</string>
+
+    <!-- en: The code has expired: start Quick Connect again -->
+    <string name="jf_qc_expired">Le code a expiré : relancez Quick Connect</string>
+
+    <!-- en: Set your Jellyfin server\'s address first -->
+    <string name="jf_server_first">Indiquez d\'abord l\'adresse de votre serveur Jellyfin</string>
+
+    <!-- en: Couldn\'t reach the Jellyfin server -->
+    <string name="jf_unreachable">Impossible de joindre le serveur Jellyfin</string>
+
+    <!-- en: No Jellyfin server answers at that address -->
+    <string name="jf_not_jellyfin">Aucun serveur Jellyfin ne répond à cette adresse</string>
+
+    <!-- en: Wrong username or password -->
+    <string name="jf_bad_login">Nom d\'utilisateur ou mot de passe incorrect</string>
+
+    <!-- en: That isn\'t a server address -->
+    <string name="jf_url_bad">Ce n\'est pas une adresse de serveur</string>
+
+    <!-- en: For example http://jellyfin.local:8096 -->
+    <string name="jf_url_example">Par exemple http://jellyfin.local:8096</string>
+
+    <!-- en: Jellyfin server found: %s -->
+    <string name="jf_server_found">Serveur Jellyfin trouvé : %s</string>
+
+    <!-- en: Jellyfin server removed -->
+    <string name="jf_server_cleared">Serveur Jellyfin retiré</string>
+
+    <!-- en: Username -->
+    <string name="jf_user_hint">Nom d\'utilisateur</string>
+
+    <!-- en: Password (never saved) -->
+    <string name="jf_pass_hint">Mot de passe (jamais enregistré)</string>
+
+    <!-- en: Looking through your Jellyfin library… -->
+    <string name="jf_refreshing">Recherche dans votre bibliothèque Jellyfin…</string>
+
+    <!-- en: Couldn\'t read the Jellyfin library -->
+    <string name="jf_refresh_failed">Impossible de lire la bibliothèque Jellyfin</string>
+
+    <!-- en one: %d title -->
+    <!-- en other: %d titles -->
+    <plurals name="jf_titles">
+        <item quantity="one">%d titre</item>
+        <item quantity="other">%d titres</item>
+    </plurals>
+
+    <!-- en: In my library -->
+    <string name="jf_in_library">Dans ma bibliothèque</string>
+
+    <!-- en: Play -->
+    <string name="ds_play">Lire</string>
+
+    <!-- en: Details in %s -->
+    <string name="jf_view_in">Fiche dans %s</string>
+
+    <!-- en: Your Jellyfin server, so the titles in your library play straight away in Wholphin. On the TV, Quick Connect signs in without typing a password. -->
+    <string name="ps_jf_intro">Votre serveur Jellyfin, pour que les titres de votre bibliothèque se lisent directement dans Wholphin. Sur la TV, Quick Connect vous connecte sans taper de mot de passe.</string>
+
+    <!-- en: Server address -->
+    <string name="ps_jf_url_label">Adresse du serveur</string>
+
+    <!-- en: Username (optional) -->
+    <string name="ps_jf_user_label">Nom d\'utilisateur (facultatif)</string>
+
+    <!-- en: Password (sent to your server, never saved) -->
+    <string name="ps_jf_pass_label">Mot de passe (envoyé à votre serveur, jamais enregistré)</string>
+
+    <!-- en: Save and sign in -->
+    <string name="ps_jf_save">Enregistrer et se connecter</string>
+
+    <!-- en: Jellyfin server -->
+    <string name="ps_f_jf_url">Serveur Jellyfin</string>
+
+    <!-- en: Jellyfin account (%s) -->
+    <string name="ps_f_jf_account">Compte Jellyfin (%s)</string>
 </resources>

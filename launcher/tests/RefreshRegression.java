@@ -158,7 +158,123 @@ public final class RefreshRegression {
         v160Checks();
         v161Checks();
         v170Checks();
+        jellyfinChecks(); // fork Pilou
         System.out.println("PASS: " + checks + " refresh regression checks");
+    }
+
+    /**
+     * Fork Pilou (1.7.2-pilou.2): the Jellyfin client's plain parts, with made-up answers shaped like Jellyfin 10.9's:
+     * addresses, the Authorization header, the TMDB → item index, sign-in answers, and what Open does in Wholphin.
+     */
+    private static void jellyfinChecks() throws Exception {
+        // addresses
+        equal("", Jellyfin.normalizeUrl("  "), "a blank address stays blank");
+        equal("http://jellyfin.local:8096", Jellyfin.normalizeUrl("jellyfin.local:8096"), "no scheme: http");
+        equal("https://media.example.org", Jellyfin.normalizeUrl("https://media.example.org/web/index.html#/home"), "Jellyfin's web page path goes");
+        equal("http://10.0.0.5:8096/jf", Jellyfin.normalizeUrl("http://10.0.0.5:8096/jf/web/"), "a sub-path stays, /web goes");
+        equal(null, Jellyfin.normalizeUrl("ftp://media.example.org"), "another scheme isn't an address");
+        equal(null, Jellyfin.normalizeUrl("my server"), "spaces aren't an address");
+        equal(null, Jellyfin.normalizeUrl("http://"), "nothing after the scheme");
+
+        // the Authorization header: no token before sign-in, and no quote can break it
+        String h = Jellyfin.authHeader("TV \"X\"", "dev1", "1.7.2-pilou.2", null);
+        equal("MediaBrowser Client=\"Vesper\", Device=\"TV X\", DeviceId=\"dev1\", Version=\"1.7.2-pilou.2\"", h, "the header before sign-in");
+        truth(Jellyfin.authHeader("TV", "d", "v", "tok123").endsWith(", Token=\"tok123\""), "the token, once signed in");
+
+        // ids as Wholphin reads them
+        equal("0123abcd-0123-4567-89ab-0123456789ab", Jellyfin.dashed("0123ABCD0123456789AB0123456789AB"), "32 hex digits become a UUID");
+        equal("0123abcd-0123-4567-89ab-0123456789ab", Jellyfin.dashed("0123abcd-0123-4567-89ab-0123456789ab"), "a UUID stays one");
+        equal(null, Jellyfin.dashed("not-an-id"), "anything else isn't an id");
+
+        // the index, from one page of /Items (made-up titles)
+        String movieId = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1", seriesId = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2", imdbOnly = "ccccccccccccccccccccccccccccccc3";
+        String page = "{\"Items\":["
+                + "{\"Name\":\"Film \\\"A\\\" \\u00e9\",\"Id\":\"" + movieId + "\",\"Type\":\"Movie\",\"ProviderIds\":{\"Tmdb\":\"11\",\"Imdb\":\"tt0000011\"}},"
+                + "{\"Name\":\"Series B\",\"Id\":\"" + seriesId + "\",\"Type\":\"Series\",\"ProviderIds\":{\"tmdb\":\"11\"}},"
+                + "{\"Name\":\"Film C\",\"Id\":\"" + imdbOnly + "\",\"Type\":\"Movie\",\"ProviderIds\":{\"Imdb\":\"tt0000033\"}},"
+                + "{\"Name\":\"Episode\",\"Id\":\"ddd\",\"Type\":\"Episode\",\"ProviderIds\":{\"Tmdb\":\"44\"}},"
+                + "{\"Name\":\"No ids\",\"Id\":\"eee\",\"Type\":\"Movie\"},"
+                + "{\"Name\":\"Bad id\",\"Id\":\"fff\",\"Type\":\"Movie\",\"ProviderIds\":{\"Tmdb\":\"x1\"}}"
+                + "],\"TotalRecordCount\":1234,\"StartIndex\":0}";
+        java.util.Map<String, String> idx = new java.util.HashMap<>();
+        int[] got = Jellyfin.readItemsPage(page, idx);
+        equal("6 1234", got[0] + " " + got[1], "a page: its items and the library's total");
+        equal(movieId, idx.get("m11"), "a film by its TMDB id");
+        equal(seriesId, idx.get("t11"), "a series by its TMDB id, apart from the same-numbered film");
+        equal(imdbOnly, idx.get("itt0000033"), "a film without a TMDB id, by its IMDb id");
+        equal(3, idx.size(), "episodes, titles without ids and bad ids stay out");
+        equal(null, Jellyfin.readItemsPage("<html>", new java.util.HashMap<String, String>()), "not a JSON page");
+        equal(null, Jellyfin.readItemsPage("{\"Items\":[", new java.util.HashMap<String, String>()), "a cut-off page");
+        equal(movieId, Jellyfin.find(idx, "movie", 11, null), "found: a film");
+        equal(seriesId, Jellyfin.find(idx, "series", 11, null), "found: a series");
+        equal(seriesId, Jellyfin.find(idx, "tv", 11, null), "found: a series, by TMDB's type name");
+        equal(imdbOnly, Jellyfin.find(idx, "movie", 99, "tt0000033"), "found by IMDb when TMDB's isn't there");
+        equal(null, Jellyfin.find(idx, "movie", 12, null), "not in the library");
+        equal(null, Jellyfin.find(java.util.Collections.<String, String>emptyMap(), "movie", 11, null), "no index: nothing");
+
+        // the index file: read back whole, only for its own user
+        String file = Jellyfin.writeIndex(idx, 1_700_000_000_000L, "user1");
+        long[] at = new long[1];
+        java.util.Map<String, String> back = Jellyfin.readIndex(new java.io.BufferedReader(new java.io.StringReader(file)), "user1", at);
+        equal(idx, back, "the index file reads back");
+        equal(1_700_000_000_000L, at[0], "with when it was made");
+        equal(null, Jellyfin.readIndex(new java.io.BufferedReader(new java.io.StringReader(file)), "user2", at), "another user's index isn't used");
+        equal(null, Jellyfin.readIndex(new java.io.BufferedReader(new java.io.StringReader("garbage\n")), "user1", at), "nor a file that isn't one");
+
+        // sign-in answers
+        Jellyfin.Session js = Jellyfin.readAuth("{\"User\":{\"Name\":\"Viewer\",\"Id\":\"u1\",\"ServerId\":\"s1\"},\"AccessToken\":\"t1\",\"ServerId\":\"s1\"}");
+        equal("t1 u1 Viewer s1", js.token + " " + js.userId + " " + js.userName + " " + js.serverId, "an AuthenticationResult");
+        equal(null, Jellyfin.readAuth("{\"User\":{\"Id\":\"u1\"}}"), "no token: not signed in");
+        String[] qc = Jellyfin.readQuickConnect("{\"Authenticated\":false,\"Secret\":\"sec\",\"Code\":\"123456\"}");
+        equal("sec 123456 ", qc[0] + " " + qc[1] + " " + qc[2], "Quick Connect started: its secret and code");
+        truth(!Jellyfin.readQuickConnect("{\"Authenticated\":true,\"Secret\":\"sec\",\"Code\":\"123456\"}")[2].isEmpty(), "Quick Connect approved");
+        equal("Home", Jellyfin.readServerName("{\"ServerName\":\"Home\",\"Version\":\"10.10.3\",\"Id\":\"x\"}"), "a Jellyfin server's name");
+        equal(null, Jellyfin.readServerName("{\"hello\":1}"), "another server isn't Jellyfin");
+        equal("\"a\\\"b\\\\\\u000a\"", Jellyfin.jsonString("a\"b\\\n"), "a name with quotes, a backslash or a line end stays one JSON text");
+
+        // NextUp and where a film was left
+        String[] next = Jellyfin.readFirstItem("{\"Items\":[{\"Id\":\"ep1\",\"UserData\":{\"PlaybackPositionTicks\":6000000000}}],\"TotalRecordCount\":1}");
+        equal("ep1 600000", next[0] + " " + next[1], "the next episode, and where it was left (ticks into ms)");
+        equal(null, Jellyfin.readFirstItem("{\"Items\":[],\"TotalRecordCount\":0}"), "no next episode");
+        equal(90_000L, Jellyfin.readPosition("{\"Id\":\"m\",\"UserData\":{\"PlaybackPositionTicks\":900000000}}"), "a film's place");
+        equal(0L, Jellyfin.readPosition("{\"Id\":\"m\"}"), "never started");
+
+        // what Open does
+        Jellyfin.Launch l = Jellyfin.decide(movieId, false, null, 90_000L);
+        equal(Jellyfin.PLAY + " " + movieId + " 90000", l.kind + " " + l.itemId + " " + l.positionMs, "a film in the library plays, from where it was left");
+        l = Jellyfin.decide(seriesId, true, "ep1", 0);
+        equal(Jellyfin.PLAY + " ep1", l.kind + " " + l.itemId, "a series plays its next episode");
+        l = Jellyfin.decide(seriesId, true, null, 0);
+        equal(Jellyfin.VIEW + " " + seriesId, l.kind + " " + l.itemId, "a series without a next episode opens its page");
+        equal(Jellyfin.SEARCH, Jellyfin.decide(null, false, null, 0).kind, "not in the library: Wholphin's search");
+        equal("wholphin://play?itemId=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1&serverId=11111111-1111-1111-1111-111111111111"
+                + "&userId=22222222-2222-2222-2222-222222222222&position=90000",
+                Jellyfin.link(Jellyfin.decide(movieId, false, null, 90_000L), "11111111111111111111111111111111", "22222222222222222222222222222222"),
+                "Wholphin's link for a film");
+        equal("wholphin://view?itemId=bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb2", Jellyfin.link(Jellyfin.decide(seriesId, true, null, 0), "", ""),
+                "Wholphin's link for a series' page");
+        equal(null, Jellyfin.link(Jellyfin.decide(null, false, null, 0), "", ""), "no link for the search");
+        equal("com.github.damontecres.wholphin.PLAYBACK", Jellyfin.ACTION_PLAYBACK, "Wholphin's playback action");
+
+        // backups: the address is a setting, the session a secret that travels whole, this TV's id stays here
+        truth(!Backup.Policy.isSecretKey(Jellyfin.P_URL) && Backup.Policy.shouldExportSharedKey(Jellyfin.P_URL, false), "the address is backed up");
+        for (String k : new String[] {Jellyfin.P_TOKEN, Jellyfin.P_USER_ID, Jellyfin.P_USER, Jellyfin.P_SERVER_ID}) {
+            truth(Backup.Policy.isSecretKey(k) && !Backup.Policy.shouldExportSharedKey(k, false), k + " only with the secrets");
+            equal("s", Backup.Policy.expectedType(k), k + " is a text");
+        }
+        truth(Backup.Policy.isTransientKey(Jellyfin.P_DEVICE), "this TV's Jellyfin id is never in a backup");
+
+        // never logged, never kept: the token and the password
+        String src = readSource("Jellyfin.java").replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\n]*", "");
+        truth(!src.contains("Log.") && !src.contains("System.out"), "Jellyfin logs nothing");
+        truth(!src.contains("putString(\"jf_pass") && !src.contains("P_PASS"), "the password is never stored");
+        truth(readSource("Streaming.java").contains("String id = Jellyfin.find(app, it);"), "Open looks the title up in the library");
+
+        // the phone page's Jellyfin card
+        String withJf = PhoneSetup.page("t0k", "", "", "", "", false, false, "", "", "http://jellyfin.local:8096", "Viewer");
+        truth(withJf.contains("value='http://jellyfin.local:8096'") && withJf.contains("Signed in as Viewer"), "the phone page shows the address and who's signed in");
+        truth(withJf.contains("<input id=jfpass type=password"), "the password field hides what's typed");
+        truth(!PhoneSetup.page("t0k", "", "", "", "", false, false, "", "").contains("Signed in as"), "nobody signed in: no mark");
     }
 
     /**
