@@ -2,6 +2,22 @@
 
 What changed in each release of **Vesper Home** (`com.vesper.home`).
 
+## v1.7.2-pilou.3 (fork de Pilou)
+
+*2026-12-17*
+
+**En bref :** l'accueil montre les épisodes suivants et les derniers ajouts du serveur Jellyfin ; OK les lit dans Wholphin.
+
+### Nouveau
+
+- **Épisodes suivants** et **Récemment ajoutés**, lus directement sur le serveur Jellyfin : deux faces de plus de la rangée Ma liste, juste sous « Continuer à regarder » (la première vignette passe d'une face à l'autre). Tant qu'aucune face n'a été choisie, « Épisodes suivants » s'affiche d'abord. Une face vide, un compte déconnecté ou un serveur injoignable : la face n'apparaît pas, rien ne casse.
+- Récemment ajoutés : les films, et **une carte par série** pour ses nouveaux épisodes. 20 cartes au plus par face.
+- **OK** : un épisode ou un film se lit dans Wholphin (reprise là où il en était) ; une série ouvre sa fiche dans Wholphin. **Appui long** : Lire, Fiche dans Wholphin, Détails (fiche TMDB, si le titre a un identifiant TMDB).
+- Images servies par Jellyfin (vignette de la série, sinon image de l'épisode ou fond), à la taille de la carte ; le fond et le logo de l'accueil suivent la carte sélectionnée. Aucun jeton dans les adresses d'images.
+- Relues en arrière-plan au retour sur l'accueil si elles ont plus de 5 minutes, et après une lecture lancée depuis l'accueil.
+- Réglages → À la une et Pour vous → Rangée Ma liste : un interrupteur pour chaque face Jellyfin (par profil).
+- Version `1.7.2-pilou.3` (code de version 107023).
+
 ## v1.7.2-pilou.2 (fork de Pilou)
 
 *2026-12-17*
