@@ -1,5 +1,9 @@
 # Vesper Home · Build and computer tools
 
+> **Fork Pilou :** dans ce fork, Nuvio, Stremio, les add-ons Stremio et le guide TV en direct (Live TV, playlists
+> M3U/XMLTV) ont été retirés ; le lecteur est Wholphin (Jellyfin). Les passages qui en parlent ne s'appliquent pas.
+> Voir la section du fork en tête du [README](../README.md).
+
 Mac and Windows ADB scripts, building from source, regression checks and signing. Return to the [README](../README.md), or see [Features and Live TV](features.md) and [Help and privacy](help-and-privacy.md).
 
 ## Mac toolkit

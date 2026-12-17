@@ -90,30 +90,12 @@ else
   esac
 fi
 
-echo; echo "Players (Nuvio / Stremio)"
-nuvio_pkg=""
-stremio_pkg=""
-for cand in com.nuvio.tv.test com.nuvio.tv com.nuvio.app com.nuvio.tv.ke com.nuvio.enhanced; do
-  v=$(A shell dumpsys package "$cand" 2>/dev/null | sed -n 's/.*versionName=//p' | head -1)
-  if [ -n "$v" ]; then
-    [ -z "$nuvio_pkg" ] && { nuvio_pkg="$cand"; pass "$cand $v is installed"; } || info "Also installed: $cand $v"
-  fi
-done
-for cand in com.stremio.one com.stremio.android; do
-  v=$(A shell dumpsys package "$cand" 2>/dev/null | sed -n 's/.*versionName=//p' | head -1)
-  if [ -n "$v" ]; then
-    [ -z "$stremio_pkg" ] && { stremio_pkg="$cand"; pass "$cand $v is installed"; } || info "Also installed: $cand $v"
-  fi
-done
-if [ -n "$nuvio_pkg" ]; then
-  case "$(A shell cmd package query-activities --brief -a android.intent.action.VIEW -d nuvio://tmdb/movie/1)" in
-    */*) pass "Titles from Vesper open in Nuvio";;
-    *) fail "Nuvio links don't open in Nuvio" "Open Nuvio once, then run this again";;
-  esac
-elif [ -n "$stremio_pkg" ]; then
-  pass "Stremio is available as your player app"
+echo; echo "Player (Wholphin)"
+v=$(A shell dumpsys package com.github.damontecres.wholphin 2>/dev/null | sed -n 's/.*versionName=//p' | head -1)
+if [ -n "$v" ]; then
+  pass "Wholphin $v is installed"
 else
-  info "No Nuvio or Stremio app installed (optional — Vesper still works without one)"
+  info "Wholphin isn't installed (titles from Vesper open in Wholphin)"
 fi
 
 echo; echo "Ad blocking (NextDNS)"
@@ -143,12 +125,7 @@ EOF
 fi
 
 echo; echo "Your online services"
-[ -n "$HK_IP" ] && info "Live TV addon and TMDB key: checked when you run mac/health-check.command yourself"
-LIVETV=$(get LIVETV)
-if [ -n "$LIVETV" ]; then
-  name=$(curl -s -m 15 "$LIVETV/manifest.json" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("name",""))' 2>/dev/null)
-  [ -n "$name" ] && pass "Live TV addon is online ($name)" || fail "Live TV addon didn't answer" "Try again in a minute; Cloudflare dashboard > Workers > my-livetv"
-fi
+[ -n "$HK_IP" ] && info "TMDB key: checked when you run mac/health-check.command yourself"
 TMDB=$(get TMDB_KEY)
 if [ -n "$TMDB" ]; then
   code=$(curl -s -m 10 -o /dev/null -w '%{http_code}' "https://api.themoviedb.org/3/configuration?api_key=$TMDB")

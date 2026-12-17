@@ -1,4 +1,8 @@
-# Vesper Home · Features and Live TV
+# Vesper Home · Features
+
+> **Fork Pilou :** dans ce fork, Nuvio, Stremio, les add-ons Stremio et le guide TV en direct (Live TV, playlists
+> M3U/XMLTV) ont été retirés ; le lecteur est Wholphin (Jellyfin). Les passages qui en parlent ne s'appliquent pas.
+> Voir la section du fork en tête du [README](../README.md).
 
 A full guide to what Vesper Home 1.7.2 includes on your TV. Return to the [README](../README.md), or see [Help and privacy](help-and-privacy.md) and [Build and tools](build-and-tools.md).
 
@@ -72,7 +76,7 @@ A full guide to what Vesper Home 1.7.2 includes on your TV. Return to the [READM
 ## More screens
 
 <details>
-<summary><b>Streaming services, cast pages, search, All apps and Live TV</b></summary>
+<summary><b>Streaming services, cast pages, search and All apps</b></summary>
 
 <br>
 
@@ -100,60 +104,5 @@ A full guide to what Vesper Home 1.7.2 includes on your TV. Return to the [READM
   <sub><b>All apps.</b> Grouped by category, with hide, pin and dock order.</sub>
 </p>
 
-<p align="center">
-  <img src="../screenshots/v5-livetv.png" alt="Optional Live TV guide with live channel preview" width="100%">
-  <br>
-  <sub><b>Live TV (optional).</b> A TV guide with live previews.</sub>
-</p>
-
-</details>
-
-## Live TV (optional)
-
-Live TV is completely optional and can be hidden from Home under **Settings → Live TV → Live TV on Home**. Watch TV in another app? **Settings → Live TV → Live TV opens** sends the Live TV tile, and a remote button set to Live TV, to that app instead.
-
-- **Free public channels:** [`livetv-addon/`](../livetv-addon/README.md) is a small Cloudflare Worker you host yourself. It brings public channels from community-maintained sources, with a full TV guide, an overlay guide while watching, and a live preview behind the Home tile.
-- **Your own playlist:** have an IPTV subscription or your own M3U list? Add its link under **Settings → Backup & updates → Phone setup & backup → Advanced → My playlist**, with an optional XMLTV guide link. Its channels appear in the guide as **My playlist**, with your groups as categories, favourites, zapping and the Home tile’s “On now” preview.
-
-<details>
-<summary><b>How My playlist works</b></summary>
-
-<br>
-
-- **Links:** M3U / M3U8. Leave the guide link blank to use the `url-tvg` / `x-tvg-url` guide named inside the playlist. A server on your own network (Threadfin, xTeVe, Tvheadend, `192.168.x.x:port/…`) can be typed without `http://`. A new playlist link replaces the old one and the guide link that went with it.
-- **Live channels only:** films and series (`/movie/` and `/series/` links, `.mkv` / `.avi` files) are left out. Up to 20,000 channels. Several links for one channel become **Try another link**.
-- **Headers:** `#EXTVLCOPT:http-user-agent` / `http-referrer` (or the same names as `#EXTINF` attributes) and Kodi-style `link|User-Agent=…&Referer=…` are passed on to the stream.
-- **Guide:** plain or gzipped XMLTV, even hundreds of MB, is read as a stream once a day. Only your channels’ next ~30 hours are kept.
-  - Channels match on `tvg-id`, else on their name; a guide’s `One.be` also fills `One.be@HD` and `One.be@SD`. Channels without a match say “No TV guide”.
-  - A guide that breaks off is tried again a few hours later (if it breaks off again, the next day).
-- **Reloads:** the list and guide reload daily, 30 minutes after a failed download, or right away with **Settings → Live TV → My playlist → Reload now**. If a reload fails (an expired subscription, say), that row says why and the saved channels keep working.
-- **Playback:** Android’s built-in player, like the free channels.
-  - HLS (`.m3u8`) works best, and Vesper picks its sharpest variant. Other links (`.ts`, Xtream `/live/…`) go straight to the player with no extra connection first.
-  - The guide and the Home tile play a muted preview of the focused channel, which uses a connection. On a one-connection subscription, close other players first.
-  - If a provider’s `.ts` links don’t play, ask it for the HLS / m3u8 version of your link.
-- **Privacy:** playlist links usually contain your login.
-  - The link stays on the TV in Vesper’s private storage and is never logged. Android’s backup is off for Vesper, but a full device-to-device transfer may still copy app data.
-  - After saving, Settings and the phone page only show the channel count.
-  - **Settings → Live TV → My playlist → Remove from this TV** deletes it.
-- Vesper does not ship, recommend or configure any lists or providers.
-
-</details>
-
-- **Stremio-compatible TV add-ons:** paste an add-on’s link (ending in `manifest.json`) under **Phone setup (QR) → Add-ons**. No Stremio app is needed. Each channel list appears under **My add-ons** in the guide.
-
-<details>
-<summary><b>How Stremio-compatible add-ons work</b></summary>
-
-<br>
-
-- **Pick lists from either page:** choose **Settings → Apps & sources → Lists on the Watchlist shelf**, or **Settings → Spotlight & For you → Lists from add-ons**. An add-on’s own menu also offers **Pick its lists for the Watchlist shelf** when it has film or series lists.
-- **One list for both uses:** up to 6 add-ons, shared by the whole TV. Channel lists (catalogues of type `tv`) go to Live TV; film and series lists can be picked per profile for the Watchlist shelf, with up to 30 cards per list. Stremio and Nuvio add-on links work here without either app installed. An add-on that has neither (a stream-only add-on) isn’t saved.
-- **Channels:** read page by page (up to 3,000 per list) and saved on the TV, with the add-on’s groups as categories. A list that only answers per group is read group by group. A reload that fails or comes back with fewer channels keeps the ones saved last time.
-- **Guide:** from the add-on’s `meta` for each channel (its `videos` with start and end times), loaded for the channel in focus and the next few.
-- **Playback:** the add-on’s `stream` links are fetched when you tune in and reused for 10 minutes (an add-on’s links often expire). `http(s)` links only, with the add-on’s request headers.
-- **Links that need setting up:** an add-on whose manifest says it must be configured first is refused; set it up on its own page and paste the link its **Install** or **Copy link** button gives.
-- **Reloads:** each add-on’s manifest is read again once a day; **Settings → Apps & sources → Add-ons** reloads or removes one right away.
-- **Health:** the same page says how many add-ons had a problem, and an add-on’s menu shows when it last worked or what went wrong (and whether saved lists stood in). It comes from requests Vesper makes anyway: nothing is checked in the background.
-- **Privacy:** add-on links can hold an API key or password. They stay in Vesper’s private storage, are never logged, aren’t shown again after saving (Settings and the phone page only show the add-on’s name), and stay out of backups unless you include secrets. A title you save from an add-on list is looked up on TMDB first; pictures from the add-on’s own servers (rating posters, say, whose links can hold your key) aren’t saved with it, as your Watchlist is part of every backup.
 
 </details>

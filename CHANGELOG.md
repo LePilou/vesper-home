@@ -2,6 +2,30 @@
 
 What changed in each release of **Vesper Home** (`com.vesper.home`).
 
+## v1.7.2-pilou.8 (fork de Pilou)
+
+*2026-12-17*
+
+**En bref :** étape 5, le ménage. Tout ce qui ne sert plus au fork est retiré : le guide TV en direct, Nuvio, Stremio et les add-ons Stremio. Wholphin, Jellyfin, Seerr, TMDB, Ma liste, Pour vous, les services, les profils, l'atmosphère et les réglages restent comme avant.
+
+### Retiré
+
+- **Guide TV en direct (Live TV)** : l'écran du guide, la tuile Live TV du dock (et de la rangée des services en disposition classique) avec son aperçu muet et « En ce moment », la page **Réglages → Live TV** (guide, Live TV sur l'accueil, Live TV ouvre…, Ma playlist M3U/XMLTV, add-ons TV, add-on Live TV pour Nuvio), le job « Live TV » des boutons de la télécommande, les champs Live TV / playlist / guide de la page téléphone, le dossier `livetv-addon/`.
+- **Nuvio et Stremio** : plus aucun lancement par `nuvio://` ou `stremio://`, plus de détection de leurs applis ni de choix de lecteur « upstream » ; le dossier `nuvio/`.
+- **Add-ons Stremio** : leur protocole, la carte Add-ons de la page téléphone, les rangées **Add-ons** et **Listes de Ma liste** des réglages, les faces « listes d'add-ons » de la rangée Ma liste.
+- Environ 270 textes devenus inutiles, dans les 8 langues ; les textes qui citaient Live TV, Nuvio ou les add-ons sont réécrits.
+- Scripts Mac/Windows : plus de lien d'add-on Live TV (`LIVETV`) ; le bilan de santé vérifie Wholphin au lieu de Nuvio/Stremio.
+
+### Changé
+
+- **Continuer à regarder** lit d'abord les titres de Wholphin (le lecteur), puis ceux des autres applis quand « Compléter avec les autres applis » est activé ; Nuvio, s'il est encore installé, est une appli comme les autres. La correction des dates de Wholphin (secondes) est inchangée.
+- **Réglages → Applications et sources → Accès à Continuer à regarder** compte les titres de Wholphin.
+- Restaurer une ancienne sauvegarde : les réglages des fonctions retirées (playlist, guide, add-ons, `nuvio_pkg`, `player_pkg`, Live TV sur l'accueil…) sont ignorés sans erreur. Un bouton de télécommande réglé sur « Live TV » redevient libre.
+
+### Gardé exprès
+
+- Le catalogue public de secours des pages de services (utilisé seulement si TMDB n'a pas de clé ou ne répond pas), et les fonds larges publics pour les titres qui n'ont qu'une affiche.
+
 ## v1.7.2-pilou.7 (fork de Pilou)
 
 *2026-12-17*

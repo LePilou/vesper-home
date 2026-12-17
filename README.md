@@ -1,3 +1,31 @@
+<!-- fork Pilou -->
+## Fork de Pilou (Wholphin, Jellyfin, Seerr)
+
+Ce dépôt est un fork de Vesper Home 1.7.2 (licence MIT) pour la TV de Pilou. Différences avec l'original :
+
+- **Lecteur : Wholphin** (client Jellyfin pour Android TV). « Lire » ouvre le titre dans Wholphin (directement
+  s'il est dans la bibliothèque Jellyfin, sinon par la recherche de Wholphin). « Continuer à regarder » lit
+  d'abord ce que Wholphin publie.
+- **Jellyfin** : connexion au serveur depuis la TV (ou la page téléphone), badge « dans Jellyfin » sur les fiches,
+  « Épisodes suivants » et « Récemment ajoutés » comme faces de la rangée Ma liste.
+- **Seerr** (Jellyseerr/Overseerr) : statut et bouton « Demander » sur les fiches (saisons, serveur Sonarr/Radarr).
+- **Retirés** : Nuvio, Stremio et les add-ons Stremio, le guide TV en direct (Live TV, playlists M3U/XMLTV,
+  `livetv-addon/`), le programme de mise à jour intégré (il proposerait les versions officielles).
+- Les fiches films/séries restent alimentées par **TMDB** (clé gratuite, saisie sur la TV).
+
+**Build** (Java pur, sans Gradle), depuis la racine du dépôt :
+
+```sh
+JAVA_HOME=/opt/android/jdk-21 ANDROID_HOME=/opt/android/sdk BUILD_TOOLS=37.0.0 ./launcher/check.sh
+```
+
+APK signé : `launcher/build/VesperHome.apk`. **Clé** : `keystore/pilou-release.jks` (hors Git, à sauvegarder ;
+sans elle, impossible d'installer une mise à jour par-dessus). Version `1.7.2-pilou.N`, détails dans
+[CHANGELOG.md](CHANGELOG.md). La suite de ce README est celle de l'original, en anglais : les passages sur
+Nuvio, Stremio, les add-ons et Live TV ne s'appliquent pas à ce fork.
+
+---
+
 <div align="center">
 
 <img src="screenshots/v6-spotlight.webp" alt="The Spotlight fills Home with film artwork above a small dock of apps" width="100%">
@@ -26,7 +54,7 @@ Vesper follows your TV’s language: English, Dutch, French, German, Italian, Sp
 
 You’ll need a free [TMDB API key](https://www.themoviedb.org/settings/api) for the film artwork and details.
 
-[Live TV & lists](#make-it-yours) &nbsp;·&nbsp; [Movie night](#movie-night) &nbsp;·&nbsp; [TV controls](#apps-and-tv-controls) &nbsp;·&nbsp; [Privacy](docs/help-and-privacy.md#privacy)
+[Make it yours](#make-it-yours) &nbsp;·&nbsp; [Movie night](#movie-night) &nbsp;·&nbsp; [TV controls](#apps-and-tv-controls) &nbsp;·&nbsp; [Privacy](docs/help-and-privacy.md#privacy)
 
 <br>
 
@@ -71,7 +99,7 @@ For Android TV 8 or later, including Google TV and NVIDIA Shield. You can try Ve
 
 | | Android TV and Shield | Google TV | Fire TV |
 |---|---|---|---|
-| Home, Search, Live TV, profiles, Settings | Yes | Yes | Yes, opened as an app |
+| Home, Search, profiles, Settings | Yes | Yes | Yes, opened as an app |
 | Vesper’s menus in your language | Yes | Yes | Yes |
 | The Home button opens Vesper | Yes | Yes (Android 13+ may need a computer once) | No: Amazon keeps the Home button |
 | Remote buttons with a job | Yes | Yes | Not from the TV’s settings (see below) |
@@ -102,59 +130,16 @@ adb shell settings put secure accessibility_enabled 1
 <a id="what-you-get"></a>
 ## Make it yours
 
-Bring your own channels to the TV guide and your favourite film lists to the Watchlist shelf. Each person can choose a backdrop and come back to their own shows.
+Each person can choose a backdrop and come back to their own shows.
 
 To open the phone page, go to **Settings → Apps & sources → Phone setup (QR)** on the TV. Scan the code with a phone on the same Wi-Fi.
-
-<a id="live-tv-optional"></a>
-<details>
-<summary><b>Set up Live TV</b></summary>
-
-Open **Settings → Live TV → Open TV guide**. Choose a country at the top to browse public channels without a playlist or a server of your own.
-
-On the Cinema Dock, pause on **Live TV** for a muted preview when available. Press **OK** during the preview to watch that channel. While watching, press **OK** to see what else is on, or **Back** for the full guide. Hold **OK** on a channel in the guide to add it to your favourites or try another link when available.
-
-- **Missing the tile?** Turn on **Settings → Live TV → Live TV on Home**.
-- **Using a TV add-on?** On the phone page, paste its Stremio-compatible link ending in `manifest.json` under **Add-ons** and choose **Add add-on**. Its channel lists appear in the guide’s country selector.
-- **Watch TV in another app?** **Settings → Live TV → Live TV opens** sends the Live TV tile there instead, such as Nuvio or an IPTV app with its own guide.
-- **Hosting your own [Live TV add-on](livetv-addon/README.md)?** On the phone page, open **Advanced (Live TV & NextDNS)**, enter the **Live TV add-on URL** and choose **Save settings**. To use it in Nuvio too, choose **Settings → Live TV → Install Live TV in Nuvio**.
-
-[Full Live TV guide](docs/features.md#live-tv-optional)
-
-</details>
-
-<details>
-<summary><b>Add your IPTV playlist (M3U) and guide</b></summary>
-
-1. On the phone page, open **Advanced (Live TV & NextDNS)**. Paste your **M3U or M3U8** link into **My playlist**.
-2. Add a **Guide (XMLTV) link** if you have one. Leave it blank to use the guide named in your playlist. Choose **Save settings**.
-3. On the TV, open the Live TV guide and choose **My playlist** in the country selector.
-
-Your playlist’s groups become categories in the guide. Vesper imports live channels only. A new link replaces the current playlist. Keep the link private as it may contain your login.
-
-[Playlist formats, playback and troubleshooting](docs/features.md#live-tv-optional)
-
-</details>
-
-<details>
-<summary><b>Your Watchlist and add-on lists</b></summary>
-
-Open a title and choose **+ Watchlist** to save it to your profile. You can also bring in lists from Stremio-compatible add-ons without installing Stremio.
-
-1. On the phone page, paste the link ending in `manifest.json` under **Add-ons** and choose **Add add-on**.
-2. On the TV, open **Settings → Apps & sources → Lists on the Watchlist shelf**. Pick up to three lists for your profile and choose **Done**.
-3. On Home, select **OK to switch** at the start of the Watchlist shelf to cycle through your lists, Watchlist and For you.
-
-If a list stops refreshing, open **Settings → Apps & sources → Add-ons** and select the add-on to see when it last worked or what went wrong.
-
-</details>
 
 <details>
 <summary><b>Set up profiles for the family</b></summary>
 
 Add people under **Settings → Profiles**. Choose an initial, one of 24 avatars or a photo from your phone. Switch from the avatar beside Search, or turn on **Ask who’s watching on wake**.
 
-Each person gets their own Watchlist, For you picks, Continue watching, Live TV favourites, theme and content language. Switching Vesper profiles leaves the profile inside your player app alone.
+Each person gets their own Watchlist, For you picks, Continue watching, theme and content language. Switching Vesper profiles leaves the profile inside your player app alone.
 
 <p align="center">
   <img src="screenshots/v5-profiles.png" alt="Who's watching? profile picker on Vesper Home" width="100%">
@@ -168,7 +153,7 @@ Each person gets their own Watchlist, For you picks, Continue watching, Live TV 
 - **Cinema Dock or Classic.** Turn off **Settings → Layout & weather → Cinema Dock layout** for Classic rows. You can put apps first, show titles and years on posters, or adjust the screen margins if your TV cuts off the edges.
 - **Colour and motion.** Pick one of eight glass themes in **Look & theme**. Let **Layout & weather → Colours from artwork** tint the glass as you browse. **Reduced motion** in Look & theme stops the drifting background, zoom and gliding focus ring.
 - **Your pictures.** Upload up to 20 wallpapers from your phone. Each profile can choose **Look & theme → Backdrop → Your wallpapers**. The pictures are shared across the TV.
-- **Icons.** Select an **Icon pack** under **Apps & sources** or upload individual icons from your phone, even for Live TV, All apps and Settings.
+- **Icons.** Select an **Icon pack** under **Apps & sources** or upload individual icons from your phone, even for All apps and Settings.
 
 [More ways to personalise Home](docs/features.md#look-and-feel)
 
@@ -217,7 +202,7 @@ In **Settings → Spotlight & For you**, pick films, series or both, set a minim
 
 Set your usual player under **Settings → Apps & sources → Player app**. For one title, hold **OK** on the play button in Details to open **Open with…** without changing your default.
 
-Nuvio and its forks, including Arc, KE, One and Enhanced, and Stremio can open titles directly. Compatible Nuvio and Jellyfin clients can share progress with Continue watching. Stremio can open a title without sharing progress. You can pin Plex or Kodi as apps, but Vesper doesn’t browse their libraries.
+*Fork Pilou:* the player is always Wholphin, which opens titles from your Jellyfin library directly and shares its progress with Continue watching. You can pin Plex or Kodi as apps, but Vesper doesn’t browse their libraries.
 
 </details>
 
@@ -234,7 +219,7 @@ Nuvio and its forks, including Arc, KE, One and Enhanced, and Stremio can open t
 
 ## Apps and TV controls
 
-Keep your sports app beside Live TV and leave the rest in All apps. Depending on your TV, you can also switch HDMI inputs, free up space or block ads and trackers with NextDNS.
+Keep your favourite apps in the dock and leave the rest in All apps. Depending on your TV, you can also switch HDMI inputs, free up space or block ads and trackers with NextDNS.
 
 <details>
 <summary><b>Pin, group or hide your apps</b></summary>
@@ -248,7 +233,7 @@ Group apps under Watch, Play, Listen or Tools in All apps. To bring back an app 
 <details>
 <summary><b>Remote buttons, the Shield remote and HDMI inputs</b></summary>
 
-Give a spare button on your remote a job under **Settings → Device & storage → Remote buttons**: an app, **All apps**, **Live TV**, Vesper’s settings, or nothing at all. Home, Back, the arrows, OK, volume, mute and power keep theirs. It uses the **Vesper Home button** service, so switch that on first. On a Fire TV, see [What works on each TV](#what-works-on-each-tv).
+Give a spare button on your remote a job under **Settings → Device & storage → Remote buttons**: an app, **All apps**, Vesper’s settings, or nothing at all. Home, Back, the arrows, OK, volume, mute and power keep theirs. It uses the **Vesper Home button** service, so switch that on first. On a Fire TV, see [What works on each TV](#what-works-on-each-tv).
 
 On the Shield, enable **Vesper Home button** in Accessibility. Press Home once for Vesper, twice for recent apps or hold it for All apps. The service never reads the screen.
 
@@ -263,7 +248,7 @@ On TVs that expose HDMI inputs to Android, look for **HDMI** at the top of Home.
 
 On TVs with **Network debugging**, Vesper can use your NextDNS profile to filter DNS requests across the TV. What gets blocked depends on your profile.
 
-1. Find your profile ID in your NextDNS account. On the phone page, open **Advanced (Live TV & NextDNS)**, enter it under **NextDNS Profile ID** and choose **Save settings**.
+1. Find your profile ID in your NextDNS account. On the phone page, open **Advanced (NextDNS)**, enter it under **NextDNS Profile ID** and choose **Save settings**.
 2. On the TV, turn on **Settings → Device & storage → Ad & tracker blocking** and confirm. Use the same switch to turn it off.
 
 Wireless debugging alone won’t work for this setting. [Device requirements](docs/features.md#nvidia-shield-controls) · [Privacy](docs/help-and-privacy.md#privacy)
@@ -287,7 +272,7 @@ Use **Search settings** at the top of Settings. Say or type a setting’s name a
 
 On the phone page, open **Backup & Restore** and choose **Download backup**. On the other TV, scan its setup code and choose **Restore from file** on your phone.
 
-The file includes profiles, Watchlists, Live TV favourites and avatar photos. Keys and private links are excluded by default. If you include them, set a passphrase to protect them. Wallpapers stay on the original TV.
+The file includes profiles, Watchlists and avatar photos. Keys and private links are excluded by default. If you include them, set a passphrase to protect them. Wallpapers stay on the original TV.
 
 [What travels with your profile](docs/features.md#profiles-and-backups-optional)
 
@@ -323,7 +308,6 @@ The file includes profiles, Watchlists, Live TV favourites and avatar photos. Ke
 <p align="center">
   <a href="docs/features.md">Features</a> &nbsp;·&nbsp;
   <a id="more-to-see"></a><a href="docs/features.md#more-screens">More screens</a> &nbsp;·&nbsp;
-  <a href="docs/features.md#live-tv-optional">Live TV</a> &nbsp;·&nbsp;
   <a id="privacy"></a><a href="docs/help-and-privacy.md#privacy">Privacy</a> &nbsp;·&nbsp;
   <a id="troubleshooting"></a><a href="docs/help-and-privacy.md#troubleshooting">Troubleshooting</a><br>
   <a id="mac-toolkit"></a><a href="docs/build-and-tools.md#mac-toolkit">Mac &amp; Windows tools</a> &nbsp;·&nbsp;

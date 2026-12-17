@@ -33,7 +33,6 @@ rem -- hand over your settings via the DUMP-protected ConfigReceiver (kept only 
 set "X="
 if not "%NAME%"=="" set X=%X% --es name "%NAME%"
 if not "%TMDB_KEY%"=="" set X=%X% --es tmdb "%TMDB_KEY%"
-if not "%LIVETV%"=="" set X=%X% --es livetv "%LIVETV%"
 if not "%NEXTDNS_ID%"=="" set X=%X% --es nextdns_id "%NEXTDNS_ID%"
 if not "%NEXTDNS_KEY%"=="" set X=%X% --es nextdns_key "%NEXTDNS_KEY%"
 if not "%X%"=="" "%ADB%" -s %IP% shell am broadcast -n %P%/.ConfigReceiver %X% >nul

@@ -63,5 +63,7 @@ JAVA_HOME=/opt/android/jdk-21 ANDROID_HOME=/opt/android/sdk BUILD_TOOLS=37.0.0 .
    *(fait, validé sur la TV)*
 4. Seerr : demander un film ou une série depuis la fiche (badge de statut, choix des saisons puis du serveur
    Sonarr/Radarr ; seul `serverId` est envoyé, Seerr prend les profils/dossiers de ce serveur, anime compris).
-   *(fait, à valider sur la TV)*
+   *(fait, validé sur la TV)*
 5. Ménage : retrait de Nuvio, Stremio, Addons, du guide TV et des traductions devenues inutiles.
+   Gardés : le modèle `Nuvio.Item` (classe `Nuvio` = lecteur Watch Next, nom historique), le catalogue public de
+   secours de `Streaming` (si TMDB manque). *(fait, 1.7.2-pilou.8, à valider sur la TV)*

@@ -4647,7 +4647,7 @@ public final class RefreshRegression {
         truth(readme.contains("<a id=\"what-works-on-each-tv\"></a>") && features.contains("../README.md#what-works-on-each-tv")
                 && help.contains("../README.md#what-works-on-each-tv"), "the guide pages point at the README's per-TV table");
         String table = cut(readme, "| | Android TV and Shield | Google TV | Fire TV |", "\n\n");
-        String[][] fireTvCells = {{"Home, Search, Live TV, profiles, Settings", "Yes, opened as an app"}, {"Vesper’s menus in your language", "Yes"},
+        String[][] fireTvCells = {{"Home, Search, profiles, Settings", "Yes, opened as an app"}, {"Vesper’s menus in your language", "Yes"},
                 {"The Home button opens Vesper", "No: Amazon keeps the Home button"}, {"Remote buttons with a job", "Not from the TV’s settings (see below)"},
                 {"Ambient as the TV’s own screensaver", "No: Amazon’s Ambient Experience shows its own. Ambient still comes on over Vesper’s Home"}};
         List<String> said = new ArrayList<>(), meant = new ArrayList<>();

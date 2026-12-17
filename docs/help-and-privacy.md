@@ -1,5 +1,9 @@
 # Vesper Home · Help, setup and privacy
 
+> **Fork Pilou :** dans ce fork, Nuvio, Stremio, les add-ons Stremio et le guide TV en direct (Live TV, playlists
+> M3U/XMLTV) ont été retirés ; le lecteur est Wholphin (Jellyfin). Les passages qui en parlent ne s'appliquent pas.
+> Voir la section du fork en tête du [README](../README.md).
+
 Device setup, troubleshooting, privacy details and acknowledgements for Vesper Home 1.7.2. Return to the [README](../README.md), or see [Features and Live TV](features.md) and [Build and tools](build-and-tools.md).
 
 ## Install from a computer
@@ -25,7 +29,6 @@ Turn on **Network debugging** on the Shield first: *Settings → Device Preferen
    IP=192.168.1.50:5555
    TMDB_KEY=your_tmdb_api_key
    # Optional:
-   # LIVETV=https://your-livetv-worker.workers.dev
    # NEXTDNS_ID=your_profile_id
    # NEXTDNS_KEY=your_nextdns_api_key
    EOF

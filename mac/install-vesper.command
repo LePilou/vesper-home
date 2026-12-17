@@ -48,7 +48,6 @@ A shell appops set "$P" GET_USAGE_STATS allow >/dev/null 2>&1 || true
 args=()
 NAME=$(get NAME);       [ -n "$NAME" ]       && args+=(--es name "$NAME")
 TMDB=$(get TMDB_KEY);   [ -n "$TMDB" ]       && args+=(--es tmdb "$TMDB")
-LIVETV=$(get LIVETV);   [ -n "$LIVETV" ]     && args+=(--es livetv "$LIVETV")
 NID=$(get NEXTDNS_ID);  [ -n "$NID" ]        && args+=(--es nextdns_id "$NID")
 NKEY=$(get NEXTDNS_KEY);[ -n "$NKEY" ]       && args+=(--es nextdns_key "$NKEY")
 if [ ${#args[@]} -gt 0 ]; then
