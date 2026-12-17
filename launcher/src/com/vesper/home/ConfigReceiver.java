@@ -74,14 +74,6 @@ public class ConfigReceiver extends BroadcastReceiver {
             ed.putString(U.P_NAME, nm.trim());
             changed = true;
         }
-        String np = intent.getStringExtra("nuvio_pkg");
-        if (np != null) {
-            np = np.trim();
-            if (np.isEmpty() || U.isValidPackageName(np)) {
-                ed.putString(U.P_NUVIO_PKG, np);
-                changed = true;
-            }
-        }
         String dk = intent.getStringExtra("dock");
         if (dk != null) {
             java.util.List<String> pkgs = new java.util.ArrayList<>();

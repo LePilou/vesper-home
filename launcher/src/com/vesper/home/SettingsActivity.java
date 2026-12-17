@@ -198,7 +198,7 @@ public class SettingsActivity extends Activity {
     private Glass.Panel drawerGlass;
     private final Map<View, String> rowHelp = new HashMap<>();
     private boolean connectionReady, connectionLoading;
-    private int connectionTotalCount, connectionNuvioCount;
+    private int connectionTotalCount;
     private String connectionDetail = Tr.s(R.string.cw_checking);
 
     @Override protected void onCreate(Bundle b) {
@@ -415,11 +415,6 @@ public class SettingsActivity extends Activity {
             getIntent().removeExtra(EXTRA_INSTALL_UPDATE); // once: not again when Settings is rebuilt
             // Only Home's Install now: other apps can open Settings, but they can't start a download (Codex, RC4)
             if (Updater.takeInstallTicket(ticket)) root.post(this::installFromHome);
-        }
-        // Stremio add-on rows show what's in memory; on a cold start the saved manifests are read in the
-        // background, and the rows are refreshed once they're in.
-        if (!Addons.warmed(this)) {
-            Addons.warmThen(this, () -> { if (!isFinishing() && !isDestroyed()) refreshAll(); });
         }
     }
 
@@ -1573,7 +1568,6 @@ public class SettingsActivity extends Activity {
         section(Tr.s(R.string.sec_for_you));
         toggle(SettingsIndex.FOR_YOU, U.P_FY_ON, true);
         section(Tr.s(R.string.sec_watchlist_shelf));
-        action(SettingsIndex.SHELF_LISTS, this::shelfListsLabel, this::pickShelfLists);
         toggle(SettingsIndex.JF_ROW_NEXT, Jellyfin.P_ROW_NEXT, true); // fork Pilou: Jellyfin's rows (signed in)
         toggle(SettingsIndex.JF_ROW_LATEST, Jellyfin.P_ROW_LATEST, true);
     }
@@ -1631,12 +1625,6 @@ public class SettingsActivity extends Activity {
         buildNuvioStatus();
         buildJellyfin(); // fork Pilou
         buildSeerr(); // fork Pilou (step 4)
-        section(Tr.s(R.string.sec_addons));
-        // the same links Stremio and Nuvio use, read by Vesper itself: no Stremio app needed, so they aren't called
-        // "Stremio add-ons" on screen
-        action(SettingsIndex.ADDONS, this::addonsLabel, this::addonsMenu);
-        // the lists are picked per profile, like under Spotlight & For you: the same row, next to the add-ons
-        action(SettingsIndex.SHELF, this::shelfListsLabel, this::pickShelfLists);
         section(Tr.s(R.string.sec_apps_services));
         action(SettingsIndex.HIDDEN_APPS, () -> Tr.n(R.plurals.hidden_count, hiddenCount()), this::unhideAll);
         action(SettingsIndex.HIDDEN_SERVICES, () -> Tr.n(R.plurals.hidden_count, hiddenServicesCount()), this::unhideAllServices);
@@ -1672,177 +1660,6 @@ public class SettingsActivity extends Activity {
             say(which == 0 ? Tr.s(R.string.icons_back_own) : Tr.s(R.string.icons_updating, packs.get(which - 1).label),
                     Toast.LENGTH_SHORT);
             for (Runnable r : refreshers) r.run();
-        });
-    }
-
-    // ------------------------------------------------------------------ Stremio add-ons
-
-    private String addonsLabel() {
-        List<Addons.Addon> l = Addons.list(this);
-        if (l.isEmpty()) return Tr.s(R.string.none);
-        List<String> names = new ArrayList<>();
-        List<Addons.Health> health = new ArrayList<>();
-        for (Addons.Addon a : l) {
-            names.add(a.name);
-            health.add(Addons.health(a));
-        }
-        return withProblems(TextUtils.join(", ", names), health);
-    }
-
-    /** "A, B  ·  1 with a problem" (1.6.0): from requests Vesper made anyway; details in the add-on's own menu. */
-    private static String withProblems(String names, List<Addons.Health> health) {
-        String p = Addons.Health.problems(health);
-        return p.isEmpty() ? names : names + "  \u00b7  " + p;
-    }
-
-    private String shelfListsLabel() {
-        int n = Addons.shelfLists(this).size();
-        if (n > 0) return Tr.s(R.string.count_of_max, n, Addons.MAX_SHELF);
-        return Addons.homeLists(this).isEmpty() ? Tr.s(R.string.none) : Tr.s(R.string.value_pick);
-    }
-
-    /** Your add-ons: pick one to reload or remove it, or add one with your phone. */
-    private void addonsMenu() {
-        final List<Addons.Addon> list = Addons.list(this);
-        if (list.isEmpty()) { showPhoneSetup(); return; }
-        final List<String> opts = new ArrayList<>();
-        for (Addons.Addon a : list) opts.add(Addons.health(a).failing() ? dot(a.name, Tr.s(R.string.addon_problem)) : a.name);
-        if (list.size() < Addons.MAX) opts.add(Tr.s(R.string.addon_add_phone));
-        glassMenu.show(SettingsIndex.ADDONS.title(), dot(Tr.s(R.string.count_of_max_tv, list.size(), Addons.MAX), Tr.s(R.string.addons_links_private)),
-                opts.toArray(new String[0]), -1, which -> {
-                    if (which >= list.size()) showPhoneSetup();
-                    else addonMenu(list.get(which));
-                });
-    }
-
-    private void addonMenu(final Addons.Addon a) {
-        Stremio.Manifest m = Addons.manifest(this, a);
-        // not in memory yet (a cold start reads it in the background) is something else than not on the TV
-        String use = m != null ? Addons.uses(m) : Addons.warmed(this) ? Tr.s(R.string.addon_not_loaded) : Tr.s(R.string.addon_reading);
-        // 1.6.0: how it has been doing, from the requests Vesper made anyway (never a check of its own)
-        use = Addons.Health.describe(Addons.health(a), System.currentTimeMillis()) + (use.isEmpty() ? "" : "\n" + use);
-        // its film and series lists are picked for the Watchlist shelf right here, not only under Spotlight & For you
-        final boolean lists = m != null && Addons.homeCount(m) > 0;
-        String[] opts = lists ? new String[] {Tr.s(R.string.addon_pick_lists), Tr.s(R.string.reload_now), Tr.s(R.string.remove_from_tv)}
-                : new String[] {Tr.s(R.string.reload_now), Tr.s(R.string.remove_from_tv)};
-        final int first = lists ? 1 : 0; // where Reload now is
-        glassMenu.show(a.name, use, opts, first + 1, which -> {
-            if (lists && which == 0) {
-                pickShelfLists(Addons.firstHomeKey(this, a));
-                return;
-            }
-            if (which == first) {
-                reloadAddon(a);
-                return;
-            }
-            glassMenu.confirmDanger(Tr.s(R.string.remove_name_q, a.name), Addons.removeText(m),
-                    Tr.s(R.string.remove), () -> {
-                        final android.content.Context app = getApplicationContext();
-                        U.IO.execute(() -> {
-                            Addons.remove(app, a.fp); // also clears its saved lists, a few files
-                            U.MAIN.post(() -> {
-                                say(Tr.s(R.string.addon_removed, a.name), Toast.LENGTH_SHORT);
-                                if (!isFinishing() && !isDestroyed()) for (Runnable r : refreshers) r.run();
-                            });
-                        });
-                    });
-        });
-    }
-
-    private boolean addonReloading;
-
-    private void reloadAddon(final Addons.Addon a) {
-        if (addonReloading) return;
-        addonReloading = true;
-        say(Tr.s(R.string.addon_reloading, a.name), Toast.LENGTH_SHORT);
-        final android.content.Context app = getApplicationContext();
-        U.IO.execute(() -> {
-            String msg;
-            try {
-                Stremio.Manifest m = Addons.reload(app, a);
-                String use = Addons.uses(m);
-                msg = use.isEmpty() ? Tr.s(R.string.addon_reloaded, m.name) : Tr.s(R.string.addon_reloaded_use, m.name, use);
-            } catch (Stremio.Failure f) {
-                msg = Tr.s(R.string.addon_reload_failed, a.name, f.getMessage()); // never contains the link
-            }
-            final String text = msg;
-            U.MAIN.post(() -> {
-                addonReloading = false;
-                say(text, Toast.LENGTH_LONG);
-                if (!isFinishing() && !isDestroyed()) for (Runnable r : refreshers) r.run();
-            });
-        });
-    }
-
-    /** Film and series lists of your add-ons: tick up to three as sides of the Watchlist shelf (this profile). */
-    /** The shelf picker waits for the add-ons to be read (a cold start); one press opens it once. */
-    private boolean shelfPickerWaiting;
-
-    private void pickShelfLists() {
-        pickShelfLists(null);
-    }
-
-    /** Opens the picker on every add-on's lists (never on part of them), focused on {@code focusKey} if it's there. */
-    private void pickShelfLists(final String focusKey) {
-        if (!Addons.warmed(this)) {
-            if (shelfPickerWaiting) return;
-            shelfPickerWaiting = true;
-            Addons.warmThen(this, () -> {
-                shelfPickerWaiting = false;
-                if (!isFinishing() && !isDestroyed()) pickShelfLists(focusKey);
-            });
-            return;
-        }
-        final List<Addons.HomeList> all = Addons.homeLists(this);
-        if (all.isEmpty()) {
-            if (!Addons.any(this)) showPhoneSetup();
-            else say(Tr.s(R.string.shelf_no_lists), Toast.LENGTH_LONG);
-            return;
-        }
-        int focus = 0;
-        for (int i = 0; i < all.size(); i++) if (all.get(i).key.equals(focusKey)) focus = i;
-        showShelfPicker(all, focus);
-    }
-
-    private void showShelfPicker(final List<Addons.HomeList> all, int focus) {
-        // what the picker shows is every add-on's lists as of now (pickShelfLists waits for them all to be read)
-        final int shownRev = Addons.revision(this);
-        final List<String> picked = Addons.parseShelf(prefs.getString(Addons.P_SHELF, ""));
-        // numbered among the picks still there: one of a removed add-on stays saved (it's dropped at the next pick)
-        // but holds no number, so a single tick doesn't read "2"
-        List<String> live = Addons.keepPicked(this, picked);
-        final List<String> numbered = live != null ? live : picked;
-        String[] opts = new String[all.size() + 1];
-        for (int i = 0; i < all.size(); i++) {
-            Addons.HomeList h = all.get(i);
-            int at = numbered.indexOf(h.key);
-            opts[i] = (at >= 0 ? "\u2713 " + (at + 1) + "   " : "") + h.name + "  \u00b7  " + h.addonName;
-        }
-        opts[all.size()] = Tr.s(R.string.done);
-        glassMenu.show(SettingsIndex.SHELF.title(), opts, Math.max(0, Math.min(focus, opts.length - 1)), which -> {
-            if (which >= all.size()) return;
-            String k = all.get(which).key;
-            List<String> now = Addons.parseShelf(prefs.getString(Addons.P_SHELF, ""));
-            // a list of a removed add-on doesn't hold a place; one of an add-on not read (yet) does
-            List<String> kept = Addons.revision(this) == shownRev ? Addons.keepPicked(this, now) : null;
-            if (kept == null) {
-                // the add-ons changed while the picker was open (added, reloaded, removed, restored), or aren't all
-                // read: nothing is ticked or dropped; the picker opens again on the lists as they are now
-                say(Tr.s(R.string.shelf_changed), Toast.LENGTH_SHORT);
-                pickShelfLists(k);
-                return;
-            }
-            now = kept;
-            if (now.contains(k)) {
-                now.remove(k);
-            } else if (now.size() >= Addons.MAX_SHELF) {
-                say(Tr.s(R.string.shelf_full, Addons.MAX_SHELF), Toast.LENGTH_SHORT);
-            } else {
-                now.add(k);
-            }
-            Addons.saveShelf(this, now);
-            for (Runnable r : refreshers) r.run();
-            showShelfPicker(all, which); // stays open for the next tick
         });
     }
 
@@ -2654,12 +2471,7 @@ public class SettingsActivity extends Activity {
             } catch (Throwable ignored) {}
             return;
         }
-        List<String> nuvios = U.installedNuvioPkgs(this);
-        if (!nuvios.isEmpty() && connectionNuvioCount == 0) {
-            Apps.launchPackage(this, U.nuvioPkg(this));
-        } else {
-            say(Tr.s(R.string.cw_on), Toast.LENGTH_SHORT);
-        }
+        say(Tr.s(R.string.cw_on), Toast.LENGTH_SHORT);
     }
 
     // ------------------------------------------------------------------ update check & 1-click install (GitHub latest release)
@@ -2862,49 +2674,6 @@ public class SettingsActivity extends Activity {
 
     private void pickPlayerChoice() {
         Streaming.openApp(this, U.playerPkg(this), null);
-    }
-
-    /** Upstream's label for its choice of player (Nuvio / Stremio), no longer used by the fork. */
-    private String upstreamPlayerChoiceLabel() {
-        String p = prefs.getString(U.P_PLAYER_PKG, "");
-        if (TextUtils.isEmpty(p)) p = prefs.getString(U.P_NUVIO_PKG, "");
-        if (!TextUtils.isEmpty(p)) return U.playerLabel(this, p);
-        return Tr.s(R.string.auto_value, U.playerLabel(this, U.playerPkg(this)));
-    }
-
-    /** Upstream's choice of player (Auto, a Nuvio fork or Stremio), no longer used by the fork. */
-    private void upstreamPickPlayerChoice() {
-        final List<String> installed = U.installedPlayerPkgs(this);
-        final List<String> choices = new ArrayList<>();
-        choices.add(""); // Auto
-        for (String pkg : installed) {
-            if (!choices.contains(pkg)) choices.add(pkg);
-        }
-        if (choices.size() == 1) { // nothing installed yet: keep standard presets browsable
-            choices.add(U.NUVIO_ARC);
-            choices.add(U.NUVIO_STD);
-            choices.add(U.STREMIO);
-        }
-        String autoPkg = installed.isEmpty() ? U.NUVIO_ARC : installed.get(0);
-        String cur = prefs.getString(U.P_PLAYER_PKG, "");
-        if (TextUtils.isEmpty(cur)) cur = prefs.getString(U.P_NUVIO_PKG, "");
-        int curIdx = Math.max(0, choices.indexOf(cur));
-        String[] labels = new String[choices.size()];
-        for (int i = 0; i < choices.size(); i++) {
-            String c = choices.get(i);
-            String lab = c.isEmpty() ? Tr.s(R.string.auto_value, U.playerLabel(this, autoPkg)) : U.playerLabel(this, c);
-            labels[i] = (i == curIdx ? "\u2713  " : "") + lab;
-        }
-        glassMenu.show(SettingsIndex.PLAYER.title(), labels, curIdx, which -> {
-            String chosen = choices.get(which);
-            SharedPreferences.Editor ed = prefs.edit().putString(U.P_PLAYER_PKG, chosen);
-            // Only update the Continue Watching source when the user explicitly picks Auto or a Nuvio fork.
-            if (chosen.isEmpty() || U.isNuvioPkg(chosen)) ed.putString(U.P_NUVIO_PKG, chosen);
-            ed.apply();
-            U.clearNuvioCache();
-            for (Runnable r : refreshers) r.run();
-            updateConnectionStatus();
-        });
     }
 
     private boolean hasTmdbKey() {
@@ -4321,7 +4090,7 @@ public class SettingsActivity extends Activity {
     private void updateConnectionStatus() {
         if (connectionLoading) return;
         connectionLoading = true;
-        final String pkg = U.nuvioPkg(this);
+        final String pkg = U.playerPkg(this); // fork Pilou: Wholphin's titles first, then other apps'
         final boolean fillOthers = prefs.getBoolean(U.P_HERO_FILL, true);
         U.IO.execute(() -> {
             final Nuvio.Result result = Nuvio.load(getApplicationContext(), fillOthers);
@@ -4335,13 +4104,11 @@ public class SettingsActivity extends Activity {
             U.MAIN.post(() -> {
                 connectionLoading = false;
                 if (isFinishing() || isDestroyed()) return;
-                if (!pkg.equals(U.nuvioPkg(this))) { updateConnectionStatus(); return; }
-                String app = U.nuvioLabel(this, pkg);
+                String app = U.playerLabel(this, pkg);
                 boolean permOk = hasTvListingsPerm() && result.error == null;
                 int nuvioCount = Math.max(result.nuvioPicks, result.nuvioContinue);
                 int otherCw = Math.max(0, result.continueWatching.size() - result.nuvioContinue);
                 int total = nuvioCount + otherCw;
-                connectionNuvioCount = nuvioCount;
                 connectionTotalCount = total;
                 connectionReady = permOk;
 

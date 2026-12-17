@@ -37,8 +37,7 @@ final class Profiles {
             "spot_batch_key",
             "spot_cur_keys",
             "spot_prev_keys",
-            Addons.P_SHELF,      // add-on lists picked as sides of the Watchlist shelf (1.5.0)
-            Addons.P_SHELF_SIDE,
+            HomeActivity.P_SHELF_SIDE, // the side of the Watchlist shelf picked last (fork Pilou: a Jellyfin row)
             Wallpapers.P_MODE    // the backdrop: films & series, or your wallpapers (1.5.0)
     };
     static final String[] PERSONAL_BOOLEANS = {

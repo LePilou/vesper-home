@@ -29,7 +29,6 @@ final class Backup {
             "tmdb_key",
             "nextdns_id",
             "nextdns_key", // NextDnsStats' API key
-            Addons.P_LIST, // Stremio add-on links often hold an API key or a password in their config
             // fork Pilou: the Jellyfin session travels whole, or not at all (the address is a plain setting)
             Jellyfin.P_TOKEN, Jellyfin.P_USER_ID, Jellyfin.P_USER, Jellyfin.P_SERVER_ID,
             Seerr.P_KEY // fork Pilou (step 4): Seerr's API key (its address is a plain setting)
@@ -38,7 +37,7 @@ final class Backup {
     private static final Set<String> TRANSIENT_KEYS = new HashSet<>(Arrays.asList(
             "upd_latest", "upd_apk_url", "upd_apk_sha", "upd_checked_at", Updater.K_OFFERED,
             "wx_code", "wx_day", "wx_temp", "wx_at", "wx_lat", "wx_lon", "wx_name", Weather.P_CC,
-            U.P_PROFILE_REV, U.P_ICON_REV, U.P_WX_REV, U.P_CW_SEEN, Addons.P_REV,
+            U.P_PROFILE_REV, U.P_ICON_REV, U.P_WX_REV, U.P_CW_SEEN,
             Wallpapers.P_REV, // the pictures themselves aren't in a backup
             SettingsActivity.P_LAST_PAGE, // where Settings was left: this TV's, not a setting
             SettingsActivity.P_HIDE_SETUP, // this TV's own setup checklist, hidden or not (1.6.1, GitHub #5)
@@ -62,7 +61,8 @@ final class Backup {
 
         /**
          * Fork Pilou (step 5): a setting of a feature the fork removed (the TV guide and My playlist: "guide_…",
-         * "pl_…", Live TV on Home). An older backup may hold them: they're never written back, nor exported again.
+         * "pl_…", Live TV on Home; Stremio add-ons and their Watchlist shelf lists; the Nuvio or Stremio player
+         * picked). An older backup may hold them: they're never written back, nor exported again.
          */
         static boolean isDroppedKey(String key) {
             if (key == null) return false;
@@ -70,7 +70,7 @@ final class Backup {
         }
 
         private static final Set<String> DROPPED_KEYS = new HashSet<>(Arrays.asList(
-                "live_home", "live_opens"));
+                "live_home", "live_opens", "addons_v1", "addons_rev", "addon_shelf_v1", "nuvio_pkg", "player_pkg"));
 
         static boolean isSecretKey(String key) {
             return key != null && SECRET_KEYS.contains(key);
@@ -129,17 +129,17 @@ final class Backup {
                 case "hdmi_button": case "home_in_front": case "intro_on": case "profile_wake": case "quiet_netflix":
                 case "spot_mix_fy": case "temp_f": case "v41_artframe": case "v4_ambient_off":
                 case "weather": case "wl_fy": case "wx_day": case "wx_manual": return "b";
-                case "addons_rev": case "ambient_min": case "atmosphere": case "edge":
+                case "ambient_min": case "atmosphere": case "edge":
                 case "hero_secs": case "icon_rev": case "poster_labels": case "profile_rev": case "sleep_boots": case "sleep_mode":
                 case "spot_batch_min": case "spot_min_rating": case "spot_refresh_min": case "spot_type":
                 case "sun_rise_min": case "sun_set_min": case "wp_rev": case "wx_code":
                 case "wx_rev": case "wx_temp": return "i";
                 case "self_update_at": case "sleep_at": case "sleep_boot": case "sleep_up": case "upd_checked_at":
                 case "wx_lat": case "wx_loc_at": case "wx_lon": return "l";
-                case "addon_shelf_side": case "addon_shelf_v1": case "addons_v1": case "cw_hidden_v1":
+                case "addon_shelf_side": case "cw_hidden_v1":
                 case "cw_owners_v1": case "dock_order": case "fy_cache_v1": case "fy_hidden_v1":
                 case "fill_off": case "icon_pack": case "last_seen_ver": case "name": case "nextdns_id":
-                case "nextdns_key": case "nuvio_pkg": case "player_pkg": case "profile_active": case "profiles_v1":
+                case "nextdns_key": case "profile_active": case "profiles_v1":
                 case "recent_searches_v1": case "remap_v1": case "settings_page": case "sleep_label": case "spot_batch_key": case "spot_cur_keys":
                 case "spot_prev_keys": case "theme": case "tmdb_key": case "tmdb_lang":
                 case "tmdb_region": case "upd_apk_sha": case "upd_apk_url": case "upd_latest": case "upd_offered":
@@ -156,7 +156,7 @@ final class Backup {
             if (key.startsWith("count_")) return "i";
             if (U.P_PROFILES.equals(key) || U.P_PROFILE_ACTIVE.equals(key)) return "s";
             // shared settings new in 1.5.0: a TV that never set them has no value to compare a backup's with
-            if (Addons.P_LIST.equals(key) || IconPacks.P_PACK.equals(key)) return "s";
+            if (IconPacks.P_PACK.equals(key)) return "s";
             for (String k : Profiles.PERSONAL_STRINGS) if (k.equals(key)) return "s";
             for (String k : Profiles.PERSONAL_BOOLEANS) if (k.equals(key)) return "b";
             for (String k : Profiles.PERSONAL_INTS) if (k.equals(key)) return "i";
@@ -361,7 +361,7 @@ final class Backup {
     }
 
     /**
-     * Seals a backup's secrets (TMDB key, NextDNS key, add-on links, Jellyfin session, Seerr key) with a passphrase the user picks:
+     * Seals a backup's secrets (TMDB key, NextDNS key, Jellyfin session, Seerr key) with a passphrase the user picks:
      * PBKDF2-HMAC-SHA256 with a random salt makes the key, AES-256-GCM with a random IV encrypts. The header values
      * are bound to the ciphertext, so changing any of them fails like a wrong passphrase. Only the JDK's own crypto;
      * plain Java, for the host checks. The passphrase and the opened secrets are never logged.
@@ -635,9 +635,6 @@ final class Backup {
         // Apply restored active profile's personal store into "home" and bump revision counters.
         hed.putInt(U.P_PROFILE_REV, ((prevAll.get(U.P_PROFILE_REV) instanceof Integer) ? (Integer) prevAll.get(U.P_PROFILE_REV) : 0) + 1);
         hed.putInt(U.P_ICON_REV, ((prevAll.get(U.P_ICON_REV) instanceof Integer) ? (Integer) prevAll.get(U.P_ICON_REV) : 0) + 1);
-        // The add-on list may be another one now: its counter (never in a backup) goes up too, so a TV guide left
-        // open on a removed add-on's channels lets them go.
-        hed.putInt(Addons.P_REV, Policy.nextRevision(prevAll.get(Addons.P_REV)));
         hed.commit();
 
         // The restored active profile's own store wins for its personal keys, as on a profile switch: a key its

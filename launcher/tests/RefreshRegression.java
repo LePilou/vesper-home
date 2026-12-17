@@ -124,20 +124,17 @@ public final class RefreshRegression {
         v13Checks();
         homeAfterUpdateChecks();
         logoFitChecks();
-        nuvioDeepLinkChecks();
         v133Checks();
         installCheckChecks();
         regionChecks();
         profilesChecks();
         profileHardeningChecks();
         v150Checks();
-        v150ReviewChecks();
         v150CodexChecks();
         v150FollowUpChecks();
         v150WhatsNewChecks();
         v150CommunityFixChecks();
         v150ThirdReviewChecks();
-        v150FourthReviewChecks();
         v150AwayChecks();
         v150QaFixChecks();
         v150WatchlistChecks();
@@ -145,7 +142,6 @@ public final class RefreshRegression {
         v150FinalChecks();
         v150AddonDataChecks();
         v150WideBackdropChecks();
-        v150AddonListCountChecks();
         v150ShipChecks();
         v150FinalRoundChecks();
         v150GoogleTvHomeChecks();
@@ -270,10 +266,10 @@ public final class RefreshRegression {
         truth(readSource("Streaming.java").contains("String id = Jellyfin.find(app, it);"), "Open looks the title up in the library");
 
         // the phone page's Jellyfin card
-        String withJf = PhoneSetup.page("t0k", "", "", "", "", "http://jellyfin.local:8096", "Viewer");
+        String withJf = PhoneSetup.page("t0k", "", "", "", "http://jellyfin.local:8096", "Viewer");
         truth(withJf.contains("value='http://jellyfin.local:8096'") && withJf.contains("Signed in as Viewer"), "the phone page shows the address and who's signed in");
         truth(withJf.contains("<input id=jfpass type=password"), "the password field hides what's typed");
-        truth(!PhoneSetup.page("t0k", "", "", "", "").contains("Signed in as"), "nobody signed in: no mark");
+        truth(!PhoneSetup.page("t0k", "", "", "").contains("Signed in as"), "nobody signed in: no mark");
         jellyfinRowChecks(idx, seriesId, movieId);
     }
 
@@ -373,7 +369,7 @@ public final class RefreshRegression {
         String src = readSource("Seerr.java").replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\n]*", "");
         truth(!src.contains("Log.") && !src.contains("System.out"), "Seerr logs nothing");
         truth(!src.toLowerCase(java.util.Locale.ROOT).contains("apikey="), "the key never goes in an address");
-        String withSr = PhoneSetup.page("t0k", "", "", "", "", "", null, "http://seerr.local:5055", true);
+        String withSr = PhoneSetup.page("t0k", "", "", "", "", null, "http://seerr.local:5055", true);
         truth(withSr.contains("value='http://seerr.local:5055'") && withSr.contains("<input id=srkey type=password"), "the phone page: the address, a hidden key field");
         truth(!withSr.contains("id=srkey type=password autocomplete=off autocapitalize=none autocorrect=off spellcheck=false value="), "the key never put back");
     }
@@ -685,12 +681,10 @@ public final class RefreshRegression {
         }
         // fork Pilou (step 5): an older backup's settings of removed features are skipped on restore, never exported
         for (String gone : new String[] {"pl_url", "pl_guide_url", "guide_fav", "guide_cat_be", "guide_lang_be", "guide_src",
-                "live_home", "live_opens"}) {
+                "live_home", "live_opens", "addons_v1", "addons_rev", "addon_shelf_v1", "nuvio_pkg", "player_pkg"}) {
             truth(!Backup.Policy.shouldRestoreKey(gone), "a removed feature's setting isn't restored: " + gone);
             truth(!Backup.Policy.shouldExportSharedKey(gone, true), "nor exported: " + gone);
         }
-        truth(!Backup.Policy.shouldExportSharedKey(Addons.P_LIST, false), "1.5 add-on credentials excluded by default");
-        truth(Backup.Policy.shouldExportSharedKey(Addons.P_LIST, true), "1.5 add-on credentials require explicit opt-in");
         truth(!Backup.Policy.shouldExportSharedKey(Wallpapers.P_REV, true), "wallpaper revision is never exported");
         truth(Backup.Policy.typeFits("future_unknown_key", "l", null), "unrecognised future settings stay compatible");
 
@@ -783,22 +777,6 @@ public final class RefreshRegression {
     }
 
     private static void v150FinalRoundChecks() throws Exception {
-        String input = "{\"name\":\"中😀\",\"videos\":[1]}";
-        String expected = "{\"name\":\"中😀\",\"videos\":null}";
-        int keptBytes = expected.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
-        java.io.ByteArrayInputStream splitUtf8 = new java.io.ByteArrayInputStream(input.getBytes(java.nio.charset.StandardCharsets.UTF_8)) {
-            @Override public synchronized int read(byte[] b, int off, int len) {
-                return super.read(b, off, Math.min(len, 1));
-            }
-        };
-        equal(expected, Stremio.Trim.read(splitUtf8, "videos", keptBytes, 1024),
-                "catalog UTF-8 and surrogate pairs survive one-byte input buffers at the exact byte cap");
-        try {
-            Stremio.Trim.read(new java.io.StringReader(input), "videos", keptBytes - 1);
-            throw new AssertionError("a non-Latin catalog must obey the retained byte cap, not a character cap");
-        } catch (Stremio.Failure expectedFailure) {
-            truth(!expectedFailure.temporary, "retained UTF-8 over the cap is a permanent size failure");
-        }
         truth(!Backup.Policy.shouldExportSharedKey(SettingsActivity.P_LAST_PAGE, true), "last Settings page is not exported");
         truth(!Backup.Policy.shouldRestoreKey(SettingsActivity.P_LAST_PAGE), "last Settings page is ignored on restore too");
         truth(Backup.Policy.shouldRestoreKey("theme") && Backup.Policy.shouldRestoreKey("watchlist_v1"),
@@ -1358,31 +1336,6 @@ public final class RefreshRegression {
         truth(n.shown() == 1, "back on the TV");
     }
 
-    private static void v150FourthReviewChecks() {
-        // Request headers an add-on gives a stream link: plain names, printable ASCII values, nothing that ends a line
-        truth(Stremio.headerOk("User-Agent", "Mozilla/5.0 (Linux; Android 11)"), "a normal user agent passes");
-        truth(Stremio.headerOk("Referer", "https://a.example/"), "a referrer passes");
-        truth(Stremio.headerOk("Origin", "https://a.example"), "an origin passes");
-        truth(Stremio.headerOk("Cookie", "a=1; b=2"), "a cookie passes");
-        truth(Stremio.headerOk("X-Custom_Header.v2", "x\ty"), "token characters in a name, a tab in a value");
-        truth(!Stremio.headerOk("Referer", "https://a.example\r\nX-Injected: 1"), "a line break can't add a header");
-        truth(!Stremio.headerOk("Referer", "https://a.example\nX: 1"), "nor a bare newline");
-        truth(!Stremio.headerOk("Referer", "a\u0000b"), "nor a NUL");
-        truth(!Stremio.headerOk("Referer", "caf\u00e9"), "non-ASCII, which Android's HTTP stack refuses");
-        truth(!Stremio.headerOk("Referer", "a\u007fb"), "DEL");
-        truth(!Stremio.headerOk("X-Bad:Name", "1"), "a colon in a name");
-        truth(!Stremio.headerOk("X Bad", "1"), "a space in a name");
-        truth(!Stremio.headerOk("", "1"), "an empty name");
-        truth(!Stremio.headerOk("Referer", null) && !Stremio.headerOk(null, "1"), "missing name or value");
-        StringBuilder longName = new StringBuilder(), longValue = new StringBuilder();
-        for (int i = 0; i <= Stremio.MAX_HEADER_NAME; i++) longName.append('a');
-        for (int i = 0; i <= Stremio.MAX_HEADER_VALUE; i++) longValue.append('a');
-        truth(!Stremio.headerOk(longName.toString(), "1"), "an overlong name");
-        truth(!Stremio.headerOk("X-A", longValue.toString()), "an overlong value");
-        truth(Stremio.headerOk("X-A", longValue.substring(1)), "a value at the limit");
-        truth(Stremio.MAX_HEADERS == 16, "at most 16 headers a link");
-    }
-
     private static void v150ThirdReviewChecks() {
         // A save under way is still found once its ids are filled in (the card pressed, by Details' own load)
         Watchlist.Pending saves = new Watchlist.Pending();
@@ -1401,21 +1354,19 @@ public final class RefreshRegression {
         truth(byImdb.busy(true, film("Dune: Part One", "tt1160419"), p1), "end() ends only its own change, not another's");
 
         // Ids from an add-on list: only real ones are kept
-        equal("tt1160419", Addons.imdbOf("tt1160419"), "an IMDb id");
-        equal("tt0903747", Addons.imdbOf("tt0903747:1:2"), "an episode opens its series");
-        truth(Addons.imdbOf("tt123/foo") == null && Addons.imdbOf("tt") == null && Addons.imdbOf("ttabc") == null
-                && Addons.imdbOf("tt1:2") == null && Addons.imdbOf(null) == null && Addons.imdbOf("xtt123") == null,
+        equal("tt1160419", Nuvio.Ids.imdbOf("tt1160419"), "an IMDb id");
+        equal("tt0903747", Nuvio.Ids.imdbOf("tt0903747:1:2"), "an episode opens its series");
+        truth(Nuvio.Ids.imdbOf("tt123/foo") == null && Nuvio.Ids.imdbOf("tt") == null && Nuvio.Ids.imdbOf("ttabc") == null
+                && Nuvio.Ids.imdbOf("tt1:2") == null && Nuvio.Ids.imdbOf(null) == null && Nuvio.Ids.imdbOf("xtt123") == null,
                 "a broken IMDb id is none: the title is found by name");
-        equal(438631L, Addons.tmdbOf("tmdb:438631"), "a TMDB id");
-        equal(1396L, Addons.tmdbOf("tmdb:1396:2:3"), "an episode's series");
-        equal(0L, Addons.tmdbOf("tmdb:0"), "tmdb:0 is no id");
-        equal(0L, Addons.tmdbOf("tmdb:00"), "nor tmdb:00");
-        truth(Addons.tmdbOf("tmdb:") == 0 && Addons.tmdbOf("tmdb:12x") == 0 && Addons.tmdbOf("tmdb:9999999999999") == 0
-                && Addons.tmdbOf("kitsu:12") == 0 && Addons.tmdbOf(null) == 0, "anything else is no TMDB id");
+        equal(438631L, Nuvio.Ids.tmdbOf("tmdb:438631"), "a TMDB id");
+        equal(1396L, Nuvio.Ids.tmdbOf("tmdb:1396:2:3"), "an episode's series");
+        equal(0L, Nuvio.Ids.tmdbOf("tmdb:0"), "tmdb:0 is no id");
+        equal(0L, Nuvio.Ids.tmdbOf("tmdb:00"), "nor tmdb:00");
+        truth(Nuvio.Ids.tmdbOf("tmdb:") == 0 && Nuvio.Ids.tmdbOf("tmdb:12x") == 0 && Nuvio.Ids.tmdbOf("tmdb:9999999999999") == 0
+                && Nuvio.Ids.tmdbOf("kitsu:12") == 0 && Nuvio.Ids.tmdbOf(null) == 0, "anything else is no TMDB id");
 
         // A backup can't bring 1.5.0's shared settings back with the wrong type on a TV that never set them
-        truth(!Backup.Policy.typeFits(Addons.P_LIST, "i", null) && Backup.Policy.typeFits(Addons.P_LIST, "s", null),
-                "add-on list: text only");
         truth(!Backup.Policy.typeFits(IconPacks.P_PACK, "b", null) && Backup.Policy.typeFits(IconPacks.P_PACK, "s", null),
                 "icon pack: text only");
 
@@ -1485,7 +1436,7 @@ public final class RefreshRegression {
         pct.title = "Synced Film";
         pct.durationMs = Nuvio.PERCENT_ONLY_MS;
         pct.positionMs = 40_000;
-        pct.shareOnly = Nuvio.Resume.shareOnly(U.Forks.matches("com.nuvio.tv.test"), pct.durationMs); // as read() does
+        pct.shareOnly = Nuvio.Resume.shareOnly(Nuvio.Ids.nuvioRow("com.nuvio.tv.test"), pct.durationMs); // as read() does
         truth(!pct.minutesKnown() && pct.leftMs() == 0, "only the share known: no minutes left to tell");
         equal("40% watched", pct.percentLine(), "says how much instead");
         truth(Math.abs(pct.progress() - 0.4f) < 1e-6, "the bar still shows it");
@@ -1505,7 +1456,7 @@ public final class RefreshRegression {
         synced.title = "Synced Film";
         synced.durationMs = Nuvio.PERCENT_ONLY_MS;
         synced.positionMs = 4_000; // 4%
-        synced.shareOnly = Nuvio.Resume.shareOnly(U.Forks.matches("com.nuvio.tv.test"), synced.durationMs);
+        synced.shareOnly = Nuvio.Resume.shareOnly(Nuvio.Ids.nuvioRow("com.nuvio.tv.test"), synced.durationMs);
         synced.engaged = now;
         Nuvio.Item twoMin = new Nuvio.Item();
         twoMin.title = "Two Minutes";
@@ -1601,88 +1552,24 @@ public final class RefreshRegression {
 
     /** 1.5.0: what a live run against 24 public add-ons turned up (episode lists in catalog pages, IMDb posters). */
     private static void v150AddonDataChecks() {
-        // Catalog pages are read without their items' episode lists ("videos"): a page of 20 series can be 10 MB
-        equal("{\"metas\":[{\"id\":\"tt1\",\"name\":\"A\",\"videos\":null,\"poster\":\"p\"}]}",
-                trim("{\"metas\":[{\"id\":\"tt1\",\"name\":\"A\",\"videos\":[{\"id\":\"tt1:1:1\",\"title\":\"Ep \\\"1\\\" [x] {y}\",\"released\":\"2020\"}],\"poster\":\"p\"}]}"),
-                "an episode list becomes null, the rest stays as sent");
-        equal("{\"videos\" :null , \"a\":1}", trim("{\"videos\" : [1, 2] , \"a\":1}"), "spaces around it stay");
-        equal("{\"videos\":null,\"c\":2}", trim("{\"videos\":{\"a\":[1,{\"b\":\"}]\"}]},\"c\":2}"), "brackets inside its texts don't end it early");
-        equal("{\"videos\":null,\"x\":true}", trim("{\"videos\":123,\"x\":true}"), "a number");
-        equal("{\"videos\":null,\"x\":1}", trim("{\"videos\":\"text with \\\" a quote, and ]\",\"x\":1}"), "a text");
-        equal("{\"a\":{\"videos\":null}}", trim("{\"a\":{\"videos\":false}}"), "true or false, at any depth");
-        equal("{\"videos\":null}", trim("{\"videos\":null}"), "null stays null");
-        equal("{\"name\":\"videos\",\"b\":[\"videos\"]}", trim("{\"name\":\"videos\",\"b\":[\"videos\"]}"), "\"videos\" as a value is kept");
-        equal("{\"videos2\":[1],\"myvideos\":[2],\"Videos\":[3]}", trim("{\"videos2\":[1],\"myvideos\":[2],\"Videos\":[3]}"), "other keys are kept");
-        equal("{\"vid\\u0065os\":[1]}", trim("{\"vid\\u0065os\":[1]}"), "an escaped key isn't recognised, so it's kept");
-        equal("{\"a\\\"\":\"videos\",\"videos\":null}", trim("{\"a\\\"\":\"videos\",\"videos\":[1]}"), "an escaped quote in an earlier key");
-        equal("{\"name\":\"Amélie ✓ 中\",\"videos\":null}", trim("{\"name\":\"Amélie ✓ 中\",\"videos\":[]}"), "other alphabets stay");
-        equal("{\"metas\":[{\"videos\":null", trim("{\"metas\":[{\"videos\":[1,2"), "a cut-off answer ends (the JSON reader then refuses it)");
-        equal("", trim(""), "an empty answer");
-        // 20 series with 600 episodes each: what's kept is the cards, small, and every one is there
-        StringBuilder big = new StringBuilder("{\"metas\":[");
-        for (int i = 0; i < 20; i++) {
-            if (i > 0) big.append(',');
-            big.append("{\"id\":\"tt").append(1000 + i).append("\",\"type\":\"series\",\"name\":\"Show ").append(i).append("\",\"videos\":[");
-            for (int e = 0; e < 600; e++) {
-                if (e > 0) big.append(',');
-                big.append("{\"id\":\"tt").append(1000 + i).append(':').append(e / 20 + 1).append(':').append(e % 20 + 1)
-                        .append("\",\"title\":\"Episode ").append(e).append("\",\"overview\":\"A long text about what happens, with \\\"quotes\\\" and [brackets].\"}");
-            }
-            big.append("],\"poster\":\"https://image.tmdb.org/t/p/w500/").append(i).append(".jpg\"}");
-        }
-        big.append("]}");
-        String bigIn = big.toString();
-        String kept;
-        try {
-            kept = Stremio.Trim.read(new java.io.StringReader(bigIn), "videos", 64 * 1024);
-        } catch (Exception e) {
-            throw new AssertionError("a 20-series page fits once its episodes are left out: " + e);
-        }
-        truth(bigIn.length() > 1_000_000 && kept.length() < 4_000, "the page shrinks from " + bigIn.length() + " to " + kept.length() + " characters");
-        for (int i = 0; i < 20; i++) truth(kept.contains("\"name\":\"Show " + i + "\""), "series " + i + " is kept");
-        // What's kept still has its cap, and so has what's read
-        try {
-            Stremio.Trim.read(new java.io.StringReader("{\"name\":\"" + new String(new char[200]).replace('\0', 'x') + "\"}"), "videos", 100);
-            throw new AssertionError("more kept than allowed is refused");
-        } catch (Stremio.Failure expected) {
-            truth(expected.getMessage().contains("too large") && !expected.temporary, "too large, and not worth trying again");
-        } catch (java.io.IOException e) {
-            throw new AssertionError("too much kept is a Failure, not a read error: " + e);
-        }
-        try {
-            Stremio.Trim.read(new java.io.ByteArrayInputStream(bigIn.getBytes(java.nio.charset.StandardCharsets.UTF_8)), "videos", 64 * 1024, 1_000_000);
-            throw new AssertionError("more read than allowed is refused");
-        } catch (Stremio.Trim.TooLarge expected) {
-            // fetch turns it into "the add-on's answer is too large"
-        } catch (Exception e) {
-            throw new AssertionError("too much read stops reading: " + e);
-        }
-        try {
-            String viaBytes = Stremio.Trim.read(new java.io.ByteArrayInputStream(
-                    "{\"name\":\"Amélie ✓\",\"videos\":[1]}".getBytes(java.nio.charset.StandardCharsets.UTF_8)), "videos", 1000, 1000);
-            equal("{\"name\":\"Amélie ✓\",\"videos\":null}", viaBytes, "read as UTF-8");
-        } catch (Exception e) {
-            throw new AssertionError("a small answer reads: " + e);
-        }
-
         // Pictures a Watchlist save keeps: an '@' in the path is part of the name (all of IMDb's posters have one)
-        truth(Addons.publicArt("https://m.media-amazon.com/images/M/MV5BMTk2NjQ1NDk2N15BMl5BanBnXkFtZTcwMzY5NDE5Mw@@._V1_SX300.jpg"),
+        truth(Watchlist.publicArt("https://m.media-amazon.com/images/M/MV5BMTk2NjQ1NDk2N15BMl5BanBnXkFtZTcwMzY5NDE5Mw@@._V1_SX300.jpg"),
                 "an IMDb poster is kept");
-        truth(!Addons.publicArt("https://user@m.media-amazon.com/images/x.jpg"), "a login before the host: not kept");
-        truth(!Addons.publicArt("https://m.media-amazon.com@other.example/x.jpg"), "a public name as the login of another host: not kept");
-        truth(!Addons.publicArt("https://m.media-amazon.com\\@other.example/x.jpg"), "a backslash trick: not kept");
-        truth(!Addons.publicArt("https://image.tmdb.org:8443/t/p/w500/x.jpg"), "a port: not kept");
-        truth(!Addons.publicArt("https://image.tmdb.org/t/p/w500/x.jpg#key"), "a fragment: not kept");
-        truth(!Addons.publicArt("https://image.tmdb.org/t/p/w500/x.jpg?api_key=k"), "a query: not kept");
-        truth(!Addons.publicArt("https://image.tmdb.org.other.example/x.jpg"), "a longer host: not kept");
-        truth(!Addons.publicArt("https://other.example/image.tmdb.org/x.jpg"), "a public name in another host's path: not kept");
-        truth(!Addons.publicArt("http://image.tmdb.org/t/p/w500/x.jpg"), "plain http: not kept");
-        truth(Addons.publicArt("https://IMAGE.TMDB.ORG/t/p/w500/x.jpg"), "the host in capitals");
+        truth(!Watchlist.publicArt("https://user@m.media-amazon.com/images/x.jpg"), "a login before the host: not kept");
+        truth(!Watchlist.publicArt("https://m.media-amazon.com@other.example/x.jpg"), "a public name as the login of another host: not kept");
+        truth(!Watchlist.publicArt("https://m.media-amazon.com\\@other.example/x.jpg"), "a backslash trick: not kept");
+        truth(!Watchlist.publicArt("https://image.tmdb.org:8443/t/p/w500/x.jpg"), "a port: not kept");
+        truth(!Watchlist.publicArt("https://image.tmdb.org/t/p/w500/x.jpg#key"), "a fragment: not kept");
+        truth(!Watchlist.publicArt("https://image.tmdb.org/t/p/w500/x.jpg?api_key=k"), "a query: not kept");
+        truth(!Watchlist.publicArt("https://image.tmdb.org.other.example/x.jpg"), "a longer host: not kept");
+        truth(!Watchlist.publicArt("https://other.example/image.tmdb.org/x.jpg"), "a public name in another host's path: not kept");
+        truth(!Watchlist.publicArt("http://image.tmdb.org/t/p/w500/x.jpg"), "plain http: not kept");
+        truth(Watchlist.publicArt("https://IMAGE.TMDB.ORG/t/p/w500/x.jpg"), "the host in capitals");
         for (String host : new String[] {"live.metahub.space", "images.justwatch.com", "resizing.flixster.com", "s4.anilist.co",
                 "static.tvmaze.com", "upload.wikimedia.org"}) {
-            truth(Addons.publicArt("https://" + host + "/poster/x.jpg"), "a public picture service add-ons use: " + host);
+            truth(Watchlist.publicArt("https://" + host + "/poster/x.jpg"), "a public picture service add-ons use: " + host);
         }
-        truth(!Addons.publicArt("https://some-addon.pages.dev/poster/x.jpg"), "an add-on's own site: not kept");
+        truth(!Watchlist.publicArt("https://some-addon.pages.dev/poster/x.jpg"), "an add-on's own site: not kept");
     }
 
     /** HSV saturation at least the switch's and brightness at least 85%. */
@@ -1720,92 +1607,47 @@ public final class RefreshRegression {
     }
 
     /** 1.5.0: a backdrop for add-on titles that only have a portrait poster (seen on the Shield: a blocky 182 px poster). */
-    /** 1.5.0: an add-on's lists for the Watchlist shelf, counted as the shelf picker offers them. */
-    private static void v150AddonListCountChecks() {
-        equal(0, Addons.homeCount(null), "no manifest has no lists");
-        Stremio.Manifest m = new Stremio.Manifest();
-        equal(0, Addons.homeCount(m), "no catalogs, no lists");
-        m.catalogs.add(cat("movie", false, false));
-        m.catalogs.add(cat("series", false, false));
-        m.catalogs.add(cat("tv", false, false));          // a channel list: Live TV, not the shelf
-        m.catalogs.add(cat("movie", true, false));        // needs a genre picked
-        m.catalogs.add(cat("series", false, true));       // needs a search text
-        m.catalogs.add(cat("anime", false, false));       // a type the shelf doesn't show
-        equal(2, Addons.homeCount(m), "films and series lists the shelf can show");
-        Stremio.Manifest tvOnly = new Stremio.Manifest();
-        tvOnly.catalogs.add(cat("tv", false, false));
-        equal(0, Addons.homeCount(tvOnly), "a TV add-on has no lists to pick (no Pick its lists option)");
-        // the remove confirmation names only what the add-on has
-        String both = "Removes its link from this TV: its channels leave Live TV and its lists leave the Watchlist shelf.";
-        equal(both, Addons.removeText(m), "channels and lists: both leave");
-        equal("Removes its link from this TV: its channels leave Live TV.", Addons.removeText(tvOnly), "a TV add-on: only channels");
-        Stremio.Manifest listsOnly = new Stremio.Manifest();
-        listsOnly.catalogs.add(cat("movie", false, false));
-        listsOnly.catalogs.add(cat("tv", false, true)); // a channel search it can't use: no channels in Live TV
-        equal("Removes its link from this TV: its lists leave the Watchlist shelf.", Addons.removeText(listsOnly), "a list add-on: no channels mentioned");
-        Stremio.Manifest neither = new Stremio.Manifest();
-        neither.catalogs.add(cat("anime", false, false));
-        equal("Removes its link from this TV.", Addons.removeText(neither), "nothing Vesper shows: just the link");
-        equal(both, Addons.removeText(null), "not read yet: everything it might have");
-    }
 
-    private static Stremio.Catalog cat(String type, boolean genreRequired, boolean otherRequired) {
-        Stremio.Catalog c = new Stremio.Catalog();
-        c.type = type;
-        c.id = type + (genreRequired ? "-g" : "") + (otherRequired ? "-o" : "");
-        c.name = c.id;
-        c.genreRequired = genreRequired;
-        c.otherRequired = otherRequired;
-        return c;
-    }
-
+    /** 1.5.0: a backdrop for titles that only have a portrait poster (fork Pilou: now Nuvio.Ids). */
     private static void v150WideBackdropChecks() {
         String tall = "https://m.media-amazon.com/images/M/MV5BYjk@._V1_UX182_CR0,0,182,268_AL_.jpg";
         Nuvio.Item it = new Nuvio.Item();
         it.imdbId = "tt16995302";
         it.poster = tall;
         it.posterTall = tall; // what Addons.shelfItem gives without a background, and what a Watchlist save keeps
-        String wide = Addons.wideBackdrop(it);
+        String wide = Nuvio.Ids.wideBackdrop(it);
         equal("https://images.metahub.space/background/medium/tt16995302/img", wide, "a poster-only title gets Stremio's public backdrop");
-        truth(Addons.publicArt(wide), "that link holds only the IMDb id, on a public picture host");
+        truth(Watchlist.publicArt(wide), "that link holds only the IMDb id, on a public picture host");
         it.imdbId = "tt16995302:1:2";
-        equal("https://images.metahub.space/background/medium/tt16995302/img", Addons.wideBackdrop(it), "an episode's id: its series' backdrop");
+        equal("https://images.metahub.space/background/medium/tt16995302/img", Nuvio.Ids.wideBackdrop(it), "an episode's id: its series' backdrop");
         it.imdbId = "tt16995302";
         it.poster = null;
-        truth(Addons.wideBackdrop(it) != null, "only a tall poster: the backdrop too");
+        truth(Nuvio.Ids.wideBackdrop(it) != null, "only a tall poster: the backdrop too");
         it.posterTall = null;
-        truth(Addons.wideBackdrop(it) != null, "no picture at all: the backdrop too");
+        truth(Nuvio.Ids.wideBackdrop(it) != null, "no picture at all: the backdrop too");
         Nuvio.Item withBg = new Nuvio.Item();
         withBg.imdbId = "tt16995302";
         withBg.posterTall = tall;
         withBg.poster = "https://images.metahub.space/background/medium/tt0133093/img";
-        truth(Addons.wideBackdrop(withBg) == null, "a title with a wide picture keeps its own");
+        truth(Nuvio.Ids.wideBackdrop(withBg) == null, "a title with a wide picture keeps its own");
         withBg.poster = null;
         withBg.thumb = "https://image.tmdb.org/t/p/w780/still.jpg";
-        truth(Addons.wideBackdrop(withBg) == null, "a title with a wide still keeps its own");
+        truth(Nuvio.Ids.wideBackdrop(withBg) == null, "a title with a wide still keeps its own");
         Nuvio.Item noTall = new Nuvio.Item();
         noTall.imdbId = "tt16995302";
         noTall.poster = "https://image.tmdb.org/t/p/w1280/backdrop.jpg";
-        truth(Addons.wideBackdrop(noTall) == null, "a wide picture without a tall poster is kept too");
+        truth(Nuvio.Ids.wideBackdrop(noTall) == null, "a wide picture without a tall poster is kept too");
         Nuvio.Item byName = new Nuvio.Item();
         byName.poster = tall;
         byName.posterTall = tall;
-        truth(Addons.wideBackdrop(byName) == null, "no IMDb id: nothing to ask for");
+        truth(Nuvio.Ids.wideBackdrop(byName) == null, "no IMDb id: nothing to ask for");
         byName.imdbId = "tmdb:123";
-        truth(Addons.wideBackdrop(byName) == null, "a TMDB id: nothing to ask for");
+        truth(Nuvio.Ids.wideBackdrop(byName) == null, "a TMDB id: nothing to ask for");
         byName.imdbId = "tt12ab";
-        truth(Addons.wideBackdrop(byName) == null, "a broken IMDb id: nothing to ask for");
+        truth(Nuvio.Ids.wideBackdrop(byName) == null, "a broken IMDb id: nothing to ask for");
         byName.imdbId = "tt1/../../x";
-        truth(Addons.wideBackdrop(byName) == null, "nothing but the id goes into the link");
-        truth(Addons.wideBackdrop(null) == null, "no title: nothing");
-    }
-
-    private static String trim(String json) {
-        try {
-            return Stremio.Trim.read(new java.io.StringReader(json), "videos", 1 << 20);
-        } catch (Exception e) {
-            throw new AssertionError("trim failed on a small answer: " + e);
-        }
+        truth(Nuvio.Ids.wideBackdrop(byName) == null, "nothing but the id goes into the link");
+        truth(Nuvio.Ids.wideBackdrop(null) == null, "no title: nothing");
     }
 
     /** 1.5.0 final check: a TMDB id keeps its kind, other apps' pictures, 1.4's "tmdb:0", atmosphere pacing while Home moves. */
@@ -1890,13 +1732,13 @@ public final class RefreshRegression {
     private static void v150ProgressChecks(long now) {
         final String arc = "com.nuvio.tv.test", nuvio = "com.nuvio.tv", other = "com.example.player";
         // who published it decides, not the length alone
-        truth(Nuvio.Resume.shareOnly(U.Forks.matches(arc), Nuvio.PERCENT_ONLY_MS), "Arc's 100,000 ms: only the share known");
-        truth(Nuvio.Resume.shareOnly(U.Forks.matches(nuvio), Nuvio.PERCENT_ONLY_MS), "upstream Nuvio's too (it wrote it first)");
-        truth(!Nuvio.Resume.shareOnly(U.Forks.matches(other), Nuvio.PERCENT_ONLY_MS), "another app's 100 seconds are 100 seconds");
-        truth(!Nuvio.Resume.shareOnly(U.Forks.matches(arc), 99_999) && !Nuvio.Resume.shareOnly(U.Forks.matches(arc), 100_001),
+        truth(Nuvio.Resume.shareOnly(Nuvio.Ids.nuvioRow(arc), Nuvio.PERCENT_ONLY_MS), "Arc's 100,000 ms: only the share known");
+        truth(Nuvio.Resume.shareOnly(Nuvio.Ids.nuvioRow(nuvio), Nuvio.PERCENT_ONLY_MS), "upstream Nuvio's too (it wrote it first)");
+        truth(!Nuvio.Resume.shareOnly(Nuvio.Ids.nuvioRow(other), Nuvio.PERCENT_ONLY_MS), "another app's 100 seconds are 100 seconds");
+        truth(!Nuvio.Resume.shareOnly(Nuvio.Ids.nuvioRow(arc), 99_999) && !Nuvio.Resume.shareOnly(Nuvio.Ids.nuvioRow(arc), 100_001),
                 "only exactly that length");
-        truth(!Nuvio.Resume.shareOnly(U.Forks.matches(arc), 0), "no length: not a share either");
-        truth(!Nuvio.Resume.shareOnly(U.Forks.matches(null), Nuvio.PERCENT_ONLY_MS), "no owner named: a real length");
+        truth(!Nuvio.Resume.shareOnly(Nuvio.Ids.nuvioRow(arc), 0), "no length: not a share either");
+        truth(!Nuvio.Resume.shareOnly(Nuvio.Ids.nuvioRow(null), Nuvio.PERCENT_ONLY_MS), "no owner named: a real length");
 
         // an ambiguous Arc row: the bar and the share, no minutes, and it still opens and resumes as before
         Nuvio.Item share = progressRow(arc, "Share Film", null, Nuvio.PERCENT_ONLY_MS, 40_000, now);
@@ -1969,7 +1811,7 @@ public final class RefreshRegression {
         it.watchNext = true;
         it.durationMs = durationMs;
         it.positionMs = positionMs;
-        it.shareOnly = Nuvio.Resume.shareOnly(U.Forks.matches(pkg), durationMs);
+        it.shareOnly = Nuvio.Resume.shareOnly(Nuvio.Ids.nuvioRow(pkg), durationMs);
         it.engaged = engaged;
         return it;
     }
@@ -2625,113 +2467,11 @@ public final class RefreshRegression {
         equal("\u2713 Saved", Watchlist.saveLabel(Watchlist.State.SAVED), "Saved only when written");
         equal("Saving\u2026", Watchlist.saveLabel(Watchlist.State.SAVING), "while saving: Saving…");
 
-        // 2. Shelf picks: only a list known to be gone loses its place (Codex's case: B not read yet)
-        List<String> picked = Arrays.asList("A|movie|top", "B|series|new");
-        equal(picked, Addons.keepPicked(picked, setOf("A", "B"), setOf("A"), setOf("A|movie|top")), "B not read yet: its pick stays");
-        equal(picked, Addons.keepPicked(picked, setOf("A", "B"), setOf("A", "B"), setOf("A|movie|top", "B|series|new")), "both read: both stay");
-        equal(Arrays.asList("A|movie|top"), Addons.keepPicked(picked, setOf("A", "B"), setOf("A", "B"), setOf("A|movie|top")), "B read without that list: it goes");
-        equal(Arrays.asList("A|movie|top"), Addons.keepPicked(picked, setOf("A"), setOf("A"), setOf("A|movie|top")), "B removed: it goes");
-        equal(new ArrayList<String>(), Addons.keepPicked(Arrays.asList("junk"), setOf("A"), setOf("A"), setOf()), "a key of no add-on goes");
-
-        // 4. Shelf load order (HomeActivity.ShelfLoads, as Home uses it): Codex's slow add-on on a profile switch
-        HomeActivity.ShelfLoads loads = new HomeActivity.ShelfLoads();
-        int a = loads.begin();
-        truth(loads.startNet(), "profile A's load asks the add-ons (a slow one)");
-        truth(loads.savedWanted(a), "A's saved copies go up");
-        int b = loads.begin(); // switch to profile B
-        truth(!loads.startNet(), "B's load waits for A's turn with the add-ons");
-        truth(loads.savedWanted(b), "but B's saved copies go up at once");
-        truth(!loads.savedWanted(a), "A's saved copies, if late, don't");
-        truth(loads.netDone(), "A's add-ons answer: B asks next");
-        truth(!loads.netWanted(a), "A's answer isn't shown");
-        truth(loads.startNet(), "B's turn");
-        truth(loads.netWanted(b), "B's answer is shown");
-        loads.netShown(b);
-        truth(!loads.savedWanted(b), "B's saved copies after its fresh answer don't replace it");
-        truth(!loads.netDone(), "nothing waits after B");
-    }
-
-    /** A TV list served from memory for the paging checks: genre -> its pages, in order (ids only). */
-    private static Addons.Pager.Source pages(final java.util.Map<String, List<List<String>>> byGenre, final List<String> asked) {
-        return (genre, skip) -> {
-            asked.add(genre + "@" + skip);
-            List<List<String>> l = byGenre.get(genre);
-            int at = 0, page = 0;
-            while (l != null && page < l.size() && at < skip) at += l.get(page++).size();
-            return l == null || page >= l.size() ? new ArrayList<String>() : l.get(page);
-        };
     }
 
     /** 1.5.0, Codex review: genre paging, manifest lists, restore counter, TMDB pictures for known ids. */
     private static void v150CodexChecks() throws Exception {
-        // Codex's case: Sports lists A; English lists A, then B on its second page. B must not go missing.
-        java.util.Map<String, List<List<String>>> byGenre = new java.util.HashMap<>();
-        byGenre.put("Sports", Arrays.asList(Arrays.asList("A")));
-        byGenre.put("English", Arrays.asList(Arrays.asList("A"), Arrays.asList("B")));
-        List<String> asked = new ArrayList<>();
-        Addons.Pager got = Addons.Pager.collect(Arrays.asList("Sports", "English"), true, 3000, pages(byGenre, asked), () -> false);
-        equal(Arrays.asList("A", "B"), new ArrayList<>(got.genresById.keySet()), "a channel on a later page of a later genre is read");
-        equal(Arrays.asList("Sports", "English"), new ArrayList<>(got.genresById.get("A")), "a channel listed under two genres keeps both");
-        equal(Arrays.asList("English"), new ArrayList<>(got.genresById.get("B")), "and the other its own");
-        truth(got.complete, "the whole list was read");
-        equal(Arrays.asList("Sports@0", "Sports@1", "English@0", "English@1", "English@2"), asked, "each genre is paged to its end");
-
-        // a list that ignores "skip" gives the same page again: one extra request, then it stops
-        java.util.Map<String, List<List<String>>> same = new java.util.HashMap<>();
-        List<String> pg = Arrays.asList("X", "Y");
-        same.put(null, Arrays.asList(pg, pg, pg, pg, pg));
-        asked.clear();
-        got = Addons.Pager.collect(Arrays.asList((String) null), true, 3000, pages(same, asked), () -> false);
-        equal(2, asked.size(), "a list that ignores skip is asked twice, not thirty times");
-        equal(Arrays.asList("X", "Y"), new ArrayList<>(got.genresById.keySet()), "its channels once");
-        truth(got.genresById.get("X").isEmpty(), "a list without genres gives none");
-
-        // no paging: one request per genre
-        asked.clear();
-        got = Addons.Pager.collect(Arrays.asList("Sports", "English"), false, 3000, pages(byGenre, asked), () -> false);
-        equal(Arrays.asList("Sports@0", "English@0"), asked, "a list without skip: the first page of each genre");
-
-        // the channel cap
-        java.util.Map<String, List<List<String>>> big = new java.util.HashMap<>();
-        big.put("G1", Arrays.asList(Arrays.asList("a", "b", "c")));
-        big.put("G2", Arrays.asList(Arrays.asList("a", "d", "e")));
-        got = Addons.Pager.collect(Arrays.asList("G1", "G2"), false, 4, pages(big, new ArrayList<>()), () -> false);
-        equal(Arrays.asList("a", "b", "c", "d"), new ArrayList<>(got.genresById.keySet()), "at most the cap of channels");
-        equal(Arrays.asList("G1", "G2"), new ArrayList<>(got.genresById.get("a")), "a known channel still gets its genre at the cap");
-
-        // stopping: cancelled, a server that never answers, one that falters twice
-        final int[] calls = {0};
-        got = Addons.Pager.collect(Arrays.asList("Sports", "English"), true, 3000, pages(byGenre, new ArrayList<>()), () -> ++calls[0] > 1);
-        truth(!got.complete && got.genresById.containsKey("A"), "cancelled: what came so far, not complete");
-        Addons.Pager.Source down = (g, skip) -> { throw new Stremio.Failure("down", true); };
-        boolean threw = false;
-        try { Addons.Pager.collect(Arrays.asList("a", "b", "c"), true, 3000, down, () -> false); } catch (Stremio.Failure f) { threw = true; }
-        truth(threw, "a server that doesn't answer at all is a failure at once");
-        final List<String> tries = new ArrayList<>();
-        Addons.Pager.Source falters = (g, skip) -> {
-            tries.add(g);
-            if (!"g1".equals(g)) throw new Stremio.Failure("busy", true);
-            return skip == 0 ? Arrays.asList("k") : new ArrayList<String>();
-        };
-        got = Addons.Pager.collect(Arrays.asList("g1", "g2", "g3", "g4", "g5"), true, 3000, falters, () -> false);
-        truth(!got.complete && got.genresById.containsKey("k"), "a faltering server: what came, not complete (the saved list is kept)");
-        equal(Arrays.asList("g1", "g1", "g2", "g3"), tries, "and it isn't asked for every other genre");
-
-        // manifest lists: each text once, in order, bounded, in one pass
-        equal(Arrays.asList("tv", "movie"), Stremio.distinct(Arrays.asList("tv", "", "movie", "tv", 7, null), 10), "texts once, in order");
-        List<Object> many = new ArrayList<>();
-        for (int i = 0; i < 80_000; i++) many.add("genre " + i);
-        long t0 = System.nanoTime();
-        List<String> kept = Stremio.distinct(many, Stremio.MAX_LIST);
-        List<Object> repeats = new ArrayList<>();
-        for (int i = 0; i < 80_000; i++) repeats.add(i % 2 == 0 ? "Sport" : "News");
-        List<String> two = Stremio.distinct(repeats, Stremio.MAX_LIST);
-        long ms = (System.nanoTime() - t0) / 1_000_000;
-        equal(Stremio.MAX_LIST, kept.size(), "80,000 genres: the first thousand are kept");
-        equal(Arrays.asList("Sport", "News"), two, "80,000 repeats: two genres");
-        truth(ms < 2000, "80,000 values are sorted out in a moment, not seconds (" + ms + " ms)");
-
-        // a restore always moves the add-on counter on, so the guide lets go of removed add-ons
+        // a restore always moves a counter on (Backup.Policy.nextRevision)
         equal(1, Backup.Policy.nextRevision(null), "no counter before: 1");
         equal(6, Backup.Policy.nextRevision(5), "one more than before");
         equal(1, Backup.Policy.nextRevision("5"), "not a number: 1");
@@ -2751,112 +2491,27 @@ public final class RefreshRegression {
         truth(!Streaming.Art.fill(none, "null", "") && none.poster == null && none.posterTall == null, "TMDB without pictures adds nothing");
     }
 
-    /** 1.5.0 review: add-on redirects, and what a refreshed add-on list keeps of its channels. */
-    private static void v150ReviewChecks() throws Exception {
-        // redirects: http -> https and same scheme, relative ones too; never to http from https, nor anywhere else
-        equal("https://new.example.com/m/manifest.json",
-                Stremio.redirectTarget("http://old.example.com/m/manifest.json", "https://new.example.com/m/manifest.json"), "http to https is followed");
-        equal("https://h.example.com/v2/manifest.json",
-                Stremio.redirectTarget("https://h.example.com/m/manifest.json", "/v2/manifest.json"), "a relative redirect stays on its host");
-        equal("http://192.168.0.10:7000/x.json", Stremio.redirectTarget("http://192.168.0.10:7000/a.json", "x.json"), "http to http on a home server");
-        truth(Stremio.redirectTarget("https://h.example.com/a.json", "http://h.example.com/a.json") == null, "never from https back to http");
-        truth(Stremio.redirectTarget("https://h.example.com/a.json", "stremio://h.example.com/a.json") == null
-                && Stremio.redirectTarget("http://h.example.com/a.json", "file:///data/data/x") == null
-                && Stremio.redirectTarget("http://h.example.com/a.json", "javascript:alert(1)") == null, "only web links");
-        truth(Stremio.redirectTarget("https://h.example.com/a.json", "https://user:pw@evil.example.com/") == null, "no user:password");
-        truth(Stremio.redirectTarget("https://h.example.com/a.json", "  ") == null && Stremio.redirectTarget("https://h.example.com/a.json", null) == null,
-                "a redirect without a place");
-        truth(Stremio.isRedirect(301) && Stremio.isRedirect(302) && Stremio.isRedirect(303) && Stremio.isRedirect(307) && Stremio.isRedirect(308)
-                && !Stremio.isRedirect(200) && !Stremio.isRedirect(304) && !Stremio.isRedirect(404), "redirect codes");
-        truth(Stremio.MAX_REDIRECTS == 3, "at most 3 redirects");
-    }
-
-    /** 1.5.0: Stremio add-ons (links, resource URLs, schedules), Live TV on Home, wallpapers and icon packs. */
+    /** 1.5.0: pictures a saved title keeps, backups, wallpapers and icon packs (fork Pilou: no Stremio add-ons). */
     private static void v150Checks() {
-        // add-on links: whatever people paste becomes the add-on's base link
-        equal("https://addon.example.com", Stremio.baseUrl("https://addon.example.com/manifest.json"), "a manifest link gives its base");
-        equal("https://abc.example.com/cfg", Stremio.baseUrl("stremio://abc.example.com/cfg/manifest.json"), "a stremio:// install link is read over https");
-        equal("https://abc.example.com/x", Stremio.baseUrl("  abc.example.com/x/manifest.json?y=1#z "), "no scheme, a query and a fragment are tidied");
-        equal("https://host.example.com", Stremio.baseUrl("https://host.example.com/configure"), "a bare configure page gives its add-on");
-        equal("https://host.example.com/a", Stremio.baseUrl("https://host.example.com/a///"), "trailing slashes go");
-        equal("https://localhost:7000", Stremio.baseUrl("https://localhost:7000/manifest.json"), "localhost with a port is a link");
-        equal("http://192.168.0.10:11470", Stremio.baseUrl("http://192.168.0.10:11470/manifest.json"), "a local add-on over http is kept");
-        truth(Stremio.baseUrl("https://user:pw@host.example.com/manifest.json") == null, "no user:password in front of the host");
-        truth(Stremio.baseUrl("notalink") == null, "one word isn't a link");
-        truth(Stremio.baseUrl("ftp://x.example.com/manifest.json") == null, "only web links");
-        truth(Stremio.baseUrl("https://exa mple.com/manifest.json") == null, "no spaces");
-        truth(Stremio.baseUrl("https://") == null && Stremio.baseUrl("") == null && Stremio.baseUrl(null) == null, "empty links are refused");
-        truth(Stremio.isConfigurePage("https://addon.example.com/configure?cfg=cfg-it"), "a settings page with choices isn't saved as the add-on");
-        truth(Stremio.isConfigurePage("https://h.example.com/configure/?a=b"), "with a slash too");
-        truth(!Stremio.isConfigurePage("https://h.example.com/configure"), "a bare configure page is fine");
-        truth(!Stremio.isConfigurePage("https://h.example.com/manifest.json?x=1"), "a manifest link with a query isn't a settings page");
-
-        // resource links, encoded like Stremio's own client
-        equal("a%20b%7Cc%3Ad", Stremio.enc("a b|c:d"), "ids are encoded like encodeURIComponent");
-        equal("it's%20(x)!~", Stremio.enc("it's (x)!~"), "encodeURIComponent leaves ' ( ) ! ~ alone");
-        equal("https://h.example.com/catalog/tv/live_it/genre=Sport%20%26%20News&skip=100.json",
-                Stremio.resourceUrl("https://h.example.com", "catalog", "tv", "live_it", "genre", "Sport & News", "skip", "100"),
-                "catalog link with genre and skip");
-        equal("https://h.example.com/catalog/movie/top.json", Stremio.resourceUrl("https://h.example.com", "catalog", "movie", "top", "skip", ""),
-                "an empty extra is left out");
-        equal("https://h.example.com/meta/tv/ch_NEWS%2520ONE%7Cgroup%3Ait.json",
-                Stremio.resourceUrl("https://h.example.com", "meta", "tv", "ch_NEWS%20ONE|group:it"),
-                "a channel id that is already percent-encoded is encoded once more, as Stremio does");
-
-        // schedule times and runtimes
-        long five = java.time.Instant.parse("2026-12-10T05:00:00Z").getEpochSecond();
-        equal(five, Stremio.epochSeconds("2026-12-10T05:00:00.000Z"), "ISO time with milliseconds");
-        equal(five, Stremio.epochSeconds("2026-12-10T06:00:00+01:00"), "ISO time with an offset");
-        equal(five, Stremio.epochSeconds("2026-12-10T05:00:00"), "a time without a zone is read as UTC");
-        equal(five, Stremio.epochSeconds(Long.toString(five)), "seconds");
-        equal(five, Stremio.epochSeconds(Long.toString(five * 1000)), "milliseconds");
-        equal(-1L, Stremio.epochSeconds("tonight"), "an unreadable time");
-        equal(-1L, Stremio.epochSeconds(null), "no time");
-        equal(55, Stremio.runtimeMinutes("55 min"), "runtime in minutes");
-        equal(90, Stremio.runtimeMinutes("1h 30m"), "runtime in hours and minutes");
-        equal(120, Stremio.runtimeMinutes("2 hours"), "runtime in hours");
-        equal(90, Stremio.runtimeMinutes("90"), "a bare number is minutes");
-        equal(0, Stremio.runtimeMinutes(""), "no runtime");
-        equal(24 * 60, Stremio.runtimeMinutes("5000"), "a runtime is at most a day");
-        equal(24 * 60, Stremio.runtimeMinutes("1702222200000"), "a timestamp sent as a runtime is no crash");
-        equal(24 * 60, Stremio.runtimeMinutes("99999999999999999999 min"), "nor are digits past any number");
-        equal(24 * 60, Stremio.runtimeMinutes("1h 99999999999m"), "nor hours with huge minutes");
-
-        // the guide's pseudo-countries for add-on channel lists
-        String cc = Addons.tvCc("0123456789abcdef", "tv", "live_it");
-        truth(cc.startsWith(Addons.CC_PREFIX) && cc.length() == Addons.CC_PREFIX.length() + 8, "an add-on list is 'ao.' and 8 hex digits");
-        truth(cc.indexOf(':') < 0, "no ':' (it separates a channel's key)");
-        equal(cc, Addons.tvCc("0123456789abcdef", "tv", "live_it"), "the same list keeps its place");
-        truth(!cc.equals(Addons.tvCc("0123456789abcdef", "tv", "live_de")), "another list gets another place");
-        truth(Addons.isTvCc(cc) && !Addons.isTvCc("it") && !Addons.isTvCc(null), "add-on lists are told apart from countries");
-        equal("fp|movie|top", Addons.homeKey("fp", "movie", "top"), "shelf list key");
-        equal(Arrays.asList("a", "b", "c"), Addons.parseShelf("a\n\n b \na\nc\nd"), "picked lists: no blanks or repeats, at most three");
-        equal(new ArrayList<String>(), Addons.parseShelf(null), "nothing picked");
-        truth(Addons.homeType("movie") && Addons.homeType("series") && !Addons.homeType("tv") && !Addons.homeType(null), "films and series go on Home");
-
         // pictures an add-on title may take into the Watchlist (and so into backups)
-        truth(Addons.publicArt("https://image.tmdb.org/t/p/w342/abc.jpg"), "TMDB pictures can be saved");
-        truth(Addons.publicArt("https://images.metahub.space/poster/medium/tt0111161/img"), "Stremio's own pictures can be saved");
-        truth(!Addons.publicArt("https://api.ratingposterdb.com/t1-KEY123/imdb/poster-default/tt0111161.jpg"), "rating posters carry a key: not saved");
-        truth(!Addons.publicArt("https://lists.example.com/cfg-SECRET/poster/tt0111161.jpg"), "an add-on's own picture links aren't saved");
-        truth(!Addons.publicArt("https://image.tmdb.org.evil.example/t/p/x.jpg"), "a look-alike host isn't TMDB");
-        truth(!Addons.publicArt("https://image.tmdb.org@evil.example/x.jpg") && !Addons.publicArt("https://image.tmdb.org/x.jpg?key=1"),
+        truth(Watchlist.publicArt("https://image.tmdb.org/t/p/w342/abc.jpg"), "TMDB pictures can be saved");
+        truth(Watchlist.publicArt("https://images.metahub.space/poster/medium/tt0111161/img"), "Stremio's own pictures can be saved");
+        truth(!Watchlist.publicArt("https://api.ratingposterdb.com/t1-KEY123/imdb/poster-default/tt0111161.jpg"), "rating posters carry a key: not saved");
+        truth(!Watchlist.publicArt("https://lists.example.com/cfg-SECRET/poster/tt0111161.jpg"), "an add-on's own picture links aren't saved");
+        truth(!Watchlist.publicArt("https://image.tmdb.org.evil.example/t/p/x.jpg"), "a look-alike host isn't TMDB");
+        truth(!Watchlist.publicArt("https://image.tmdb.org@evil.example/x.jpg") && !Watchlist.publicArt("https://image.tmdb.org/x.jpg?key=1"),
                 "no user part or query");
-        truth(!Addons.publicArt("http://image.tmdb.org/t/p/x.jpg") && !Addons.publicArt(null), "https only");
-        truth(Addons.publicArt("https://IMAGE.TMDB.ORG/t/p/x.jpg"), "host names in any case");
+        truth(!Watchlist.publicArt("http://image.tmdb.org/t/p/x.jpg") && !Watchlist.publicArt(null), "https only");
+        truth(Watchlist.publicArt("https://IMAGE.TMDB.ORG/t/p/x.jpg"), "host names in any case");
 
         // a 2 GB TV (which reports a little under 2 GB) isn't a low-RAM one; 1.5 GB is
         truth((1900L << 20) >= U.LOW_RAM_BYTES && (1450L << 20) < U.LOW_RAM_BYTES, "low-RAM cut between 1.5 and 2 GB TVs");
 
         // backups: add-on links are secrets, counters stay out, the new choices go along
-        truth(!Backup.Policy.shouldExportSharedKey(Addons.P_LIST, false), "add-on links left out of a backup by default");
-        truth(Backup.Policy.shouldExportSharedKey(Addons.P_LIST, true), "add-on links in the backup when asked");
-        truth(!Backup.Policy.shouldExportSharedKey(Addons.P_REV, true), "the add-on counter never goes in a backup");
         truth(!Backup.Policy.shouldExportSharedKey(Wallpapers.P_REV, true), "the wallpaper counter never goes in a backup");
         truth(!Backup.Policy.shouldExportSharedKey("live_home", false), "Live TV on Home (gone, fork Pilou) stays out of a backup");
         truth(Backup.Policy.shouldExportSharedKey(IconPacks.P_PACK, false), "the icon pack goes in a backup");
-        equal("s", Backup.Policy.expectedType(Addons.P_SHELF), "picked shelf lists are per profile text");
-        equal("s", Backup.Policy.expectedType(Addons.P_SHELF_SIDE), "the shelf side is per profile text");
+        equal("s", Backup.Policy.expectedType(HomeActivity.P_SHELF_SIDE), "the shelf side is per profile text");
         equal("s", Backup.Policy.expectedType(Wallpapers.P_MODE), "the backdrop choice is per profile text");
 
         // wallpapers: cropped to fill the screen, decoded at a sane size
@@ -3411,18 +3066,6 @@ public final class RefreshRegression {
                 "GitHub's current release-asset host is allowed (where the latest/VesperHome.apk link redirects)");
     }
 
-    /** Nuvio registers stremio:// for addon installs; it must never be misclassified as Stremio. */
-    private static void nuvioDeepLinkChecks() {
-        java.util.Set<String> nuvios = new java.util.HashSet<>(Arrays.asList("com.nuvio.tv.test", "com.nuvio.app", "org.example.customnuvio"));
-        truth(!U.Forks.acceptStremioHandler("com.nuvio.tv.test", nuvios), "Nuvio Arc is never classified as Stremio");
-        truth(!U.Forks.acceptStremioHandler("com.nuvio.app", nuvios), "Official Nuvio (com.nuvio.app) is never classified as Stremio");
-        truth(!U.Forks.acceptStremioHandler("com.nuvio.tv", nuvios), "com.nuvio.tv is never classified as Stremio");
-        truth(!U.Forks.acceptStremioHandler("org.example.customnuvio", nuvios), "custom nuvio:// fork is never classified as Stremio");
-        truth(!U.Forks.acceptStremioHandler("com.vesper.home", nuvios), "Vesper itself is excluded");
-        truth(U.Forks.acceptStremioHandler("com.stremio.one", nuvios), "Stremio is still accepted as Stremio");
-        truth(U.Forks.acceptStremioHandler("org.example.stremiofork", nuvios), "non-Nuvio stremio:// fork is still accepted");
-    }
-
     /** Updating Vesper while Home is on screen used to leave the TV on the stock Android TV home. */
     /** Service logos: trimmed to their ink, flat covers keep their colour, pictures are left alone. */
     private static void logoFitChecks() {
@@ -3607,14 +3250,12 @@ public final class RefreshRegression {
         equal("8\u00b0", WeatherGlyph.formatTemp(8, false), "Celsius formatting");
         equal("46\u00b0F", WeatherGlyph.formatTemp(8, true), "Fahrenheit formatting");
 
-        truth(U.Forks.matches("com.nuvio.tv"), "standard Nuvio recognized");
-        truth(U.Forks.matches("com.nuvio.tv.test"), "Nuvio Arc recognized");
-        truth(U.Forks.matches("com.nuvio.tv.ke"), "Nuvio KE recognized");
-        truth(U.Forks.matches("com.nuvio.enhanced"), "Nuvio Enhanced recognized");
-        truth(U.Forks.matches("com.nuvio.one"), "arbitrary com.nuvio.* fork recognized");
-        truth(!U.Forks.matches("com.netflix.ninja"), "non-Nuvio package ignored");
-        equal("Nuvio KE", U.Forks.fallbackLabel("com.nuvio.tv.ke"), "Nuvio KE fallback label");
-        equal("Nuvio Enhanced", U.Forks.fallbackLabel("com.nuvio.enhanced"), "Nuvio Enhanced fallback label");
+        truth(Nuvio.Ids.nuvioRow("com.nuvio.tv"), "standard Nuvio recognized");
+        truth(Nuvio.Ids.nuvioRow("com.nuvio.tv.test"), "Nuvio Arc recognized");
+        truth(Nuvio.Ids.nuvioRow("com.nuvio.tv.ke"), "Nuvio KE recognized");
+        truth(Nuvio.Ids.nuvioRow("com.nuvio.enhanced"), "Nuvio Enhanced recognized");
+        truth(Nuvio.Ids.nuvioRow("com.nuvio.one"), "arbitrary com.nuvio.* fork recognized");
+        truth(!Nuvio.Ids.nuvioRow("com.netflix.ninja"), "non-Nuvio package ignored");
 
         equal("Saved (\u2026cdef)", PhoneSetup.maskSecret("1234567890abcdef"), "maskSecret hides prefix");
         equal("", PhoneSetup.maskSecret("   "), "maskSecret handles blank");
@@ -3890,14 +3531,6 @@ public final class RefreshRegression {
         truth(Streaming.LocaleCfg.isEnglish("en-GB"), "en-GB treated as English");
         truth(!Streaming.LocaleCfg.isEnglish("pt-BR"), "pt-BR triggers English synopsis fallback when needed");
 
-        // 2. Stremio player detection & deep-link URI builder
-        truth(U.Forks.isStremio("com.stremio.one"), "com.stremio.one detected as Stremio");
-        truth(!U.Forks.isStremio("com.nuvio.tv"), "Nuvio is not Stremio");
-        equal("Stremio", U.Forks.fallbackLabel("com.stremio.one"), "Stremio fallback label");
-        equal("stremio:///detail/movie/tt0133093", Streaming.LocaleCfg.stremioUri("movie", "tt0133093"), "Stremio movie deep link");
-        equal("stremio:///detail/series/tt0944947", Streaming.LocaleCfg.stremioUri("series", "tt0944947"), "Stremio series deep link");
-        equal(null, Streaming.LocaleCfg.stremioUri("movie", "tmdb:603"), "non-IMDb id returns null Stremio URI");
-
         // 3. Cross-language Continue Watching title matching (origTitle fallback)
         Nuvio.Item localized = item("series", 136315, "L'Ours");
         localized.origTitle = "The Bear";
@@ -3939,12 +3572,12 @@ public final class RefreshRegression {
         truth(!Nuvio.Resume.useOwnLink(true, 120_000L, ""), "empty intentUri cannot use own link");
         truth(!Nuvio.Resume.useOwnLink(false, 0, "https://example.com"), "plain TMDB item does not use own link");
 
-        truth(Nuvio.Resume.mayUsePlayerLink(null, false, false), "null pkg may use player link");
-        truth(Nuvio.Resume.mayUsePlayerLink("com.nuvio.tv.test", true, false), "Nuvio pkg may use player link");
-        truth(Nuvio.Resume.mayUsePlayerLink("com.stremio.one", false, true), "Stremio pkg may use player link");
-        truth(!Nuvio.Resume.mayUsePlayerLink("org.jellyfin.androidtv", false, false), "Jellyfin pkg never hijacked to Nuvio");
-        truth(!Nuvio.Resume.mayUsePlayerLink("com.github.damontecres.wholphin", false, false), "Wholphin pkg never hijacked to Nuvio");
-        truth(!Nuvio.Resume.mayUsePlayerLink("com.google.android.youtube.tv", false, false), "YouTube pkg never hijacked to Nuvio");
+        truth(Nuvio.Resume.mayUsePlayerLink(null), "null pkg may use player link");
+        truth(Nuvio.Resume.mayUsePlayerLink(U.NUVIO), "a title Vesper found (U.NUVIO) may use player link");
+        truth(!Nuvio.Resume.mayUsePlayerLink("com.stremio.one"), "fork Pilou: Stremio's rows open as an app");
+        truth(!Nuvio.Resume.mayUsePlayerLink("org.jellyfin.androidtv"), "Jellyfin pkg never hijacked to the player");
+        truth(!Nuvio.Resume.mayUsePlayerLink("com.github.damontecres.wholphin"), "Wholphin rows use their own link");
+        truth(!Nuvio.Resume.mayUsePlayerLink("com.google.android.youtube.tv"), "YouTube pkg never hijacked to the player");
 
         // Part B: ForYou.Rank scoring, filtering, diversity, hidden storage, signature
         List<ForYou.Seed> seeds = Arrays.asList(
@@ -4355,7 +3988,6 @@ public final class RefreshRegression {
             v170TextLanguageChecks(en);
             v170StreamingMoveChecks(en);
             v170PhoneSetupMoveChecks(en);
-            v170AddonsMoveChecks(en);
             v170DetailsMoveChecks(en);
             v170DatesSearchMoveChecks(en);
             v170AvatarsAddonsUpdatesMoveChecks(en);
@@ -4669,18 +4301,16 @@ public final class RefreshRegression {
         // English: the page reads as it did
         equal("Settings \u2192 Look & theme \u2192 Backdrop",
                 PhoneSetup.path(R.string.search_rail_page, R.string.page_look, R.string.set_look_backdrop), "a place on the TV, as Settings names it");
-        String page = PhoneSetup.page("t0k", "", "", "", "");
+        String page = PhoneSetup.page("t0k", "", "", "");
         truth(page.contains("<li>Tap <a href='https://www.themoviedb.org/settings/api' target=_blank>Get free key</a> above, create a free TMDB"),
                 "English: the first step, its link in place");
-        truth(page.contains("pick them on your TV in <b>Settings \u2192 Apps &amp; sources \u2192 Lists on the Watchlist shelf</b>."),
-                "English: the Watchlist shelf's place");
         truth(page.contains("up to 20. They\u2019re cropped") && page.contains("<b>Settings \u2192 Look &amp; theme \u2192 Backdrop</b> (each profile"),
                 "English: the wallpapers' line, with how many and where");
         truth(page.contains("placeholder='Paste your TMDB API Key'"),
                 "English: an empty TV's placeholders");
         truth(!page.contains(PhoneSetup.MARK1) && !page.contains(PhoneSetup.MARK2) && !page.contains(PhoneSetup.MARK3),
                 "no stand-in is left on the page");
-        String filled = PhoneSetup.page("t0k", PhoneSetup.maskSecret("0123456789abcdef0123456789abcdef"), "", "", "");
+        String filled = PhoneSetup.page("t0k", PhoneSetup.maskSecret("0123456789abcdef0123456789abcdef"), "", "");
         truth(filled.contains("placeholder='Saved (\u2026cdef) \u2014 paste new to replace'"), "English: a set-up TV's placeholder");
         // the script: two parts, every T.x it uses is there, and wpAdded counts up to the most wallpapers
         int s0 = page.indexOf("<script>"), s1 = page.indexOf("</script><script>"), s2 = page.lastIndexOf("</script>");
@@ -4713,8 +4343,8 @@ public final class RefreshRegression {
         });
         try {
             List<String> english = new ArrayList<>();
-            for (String p : new String[] {PhoneSetup.page("t0k", "", "", "", ""),
-                    PhoneSetup.page("t0k", PhoneSetup.maskSecret("0123456789abcdef0123456789abcdef"), "y", "z", ""),
+            for (String p : new String[] {PhoneSetup.page("t0k", "", "", ""),
+                    PhoneSetup.page("t0k", PhoneSetup.maskSecret("0123456789abcdef0123456789abcdef"), "y", "z"),
                     PhoneSetup.expiredPage()}) {
                 String shown = p.replaceAll("(?s)<style>.*?</style>", "").replaceAll("(?s)<script>.*?</script>", "")
                         .replaceAll("(?s)<script>.*$", "").replaceAll("</?b>|<a [^>]*>|</a>", ""); // a sentence is read whole
@@ -4760,7 +4390,7 @@ public final class RefreshRegression {
             @Override public java.util.Locale locale() { return java.util.Locale.ENGLISH; }
         });
         try {
-            String bad = PhoneSetup.page("t0k", "", "", "", "") + PhoneSetup.expiredPage();
+            String bad = PhoneSetup.page("t0k", "", "", "") + PhoneSetup.expiredPage();
             truth(!bad.contains("<img") && count(bad, "</script>") == 2 && bad.contains("placeholder='&lt;img src=x onerror=alert(1)&gt;&#39;&quot;"),
                     "a translation's markup and quotes are shown as text, never run, and can't end an attribute or the script");
             truth(PhoneSetup.scriptTexts().contains("\\u003cimg src=x onerror=alert(1)\\u003e'\\\"\\u003c/script\\u003e"), "nor a script text");
@@ -5104,7 +4734,7 @@ public final class RefreshRegression {
         equal(4, one, "one title's kind is the singular, beside Film");
         truth(!kinds.contains("R.string.series)"), "no single title says the plural");
         truth(readSource("SettingsActivity.java").contains("Tr.s(R.string.films), Tr.s(R.string.series)}")
-                && readSource("Addons.java").contains("Tr.s(R.string.series) : Tr.s(R.string.films)"), "lists of titles keep the plural");
+                , "lists of titles keep the plural");
         equal("Serie", HostText.read("launcher/translations/values-de/strings.xml").strings.get("one_series"), "de: Serie · 2014");
 
         // The Settings header has two short lines beside the version: one long word ("VESPER-EINSTELLUNGEN") broke
@@ -5221,7 +4851,7 @@ public final class RefreshRegression {
                 "only Android's Continue watching list counts, not home-screen rows (Home never shows those)");
         truth(others.contains("Item it = read(cur, true);") && others.contains("it.engaged = Resume.engagedMs(getLong(cur, \"last_engagement_time_utc_millis\"));")
                 && others.contains("return adding(rows);"), "rows read as Continue watching reads them, then Home's rules");
-        truth(others.contains("U.isNuvioPkg(it.pkg)") && others.contains("it.pkg.equals(c.getPackageName())"), "Nuvio builds and Vesper left out");
+        truth(others.contains("it.pkg.equals(U.playerPkg(c))") && others.contains("it.pkg.equals(c.getPackageName())"), "the player and Vesper left out");
         truth(cut(settings, "private void pickFillApps() {", "\n    }").contains("new java.util.LinkedHashSet<>(Nuvio.otherApps(app));"),
                 "the list starts from those apps");
         List<String> youtube = new ArrayList<>();
@@ -5274,70 +4904,7 @@ public final class RefreshRegression {
 
     /** 1.7.1 (GitHub #12): add-on lists read again in time and on Reload, and a Spotlight batch without the last one's titles. */
     private static void v171RefreshChecks() throws Exception {
-        final long min = 60_000L, now = 1_800_000_000_000L;
-        truth(Addons.shelfFresh(now - 29 * min, now) && Addons.shelfFresh(now, now), "titles saved under half an hour ago will do");
-        truth(!Addons.shelfFresh(now - 30 * min, now) && !Addons.shelfFresh(now - 170 * min, now), "older ones are read again (3 hours before 1.7.1)");
-        truth(!Addons.shelfFresh(now + min, now), "saved later than now: the TV's clock was wrong, so read again");
-        truth(!Addons.shelfFresh(0, now), "no date: read again");
-        // Reload now: only an answer asked for after it counts, whatever the clock or the file's date says
-        Addons.Reloads r = new Addons.Reloads();
-        truth(r.current("a1", "a") && r.current("b1", "b"), "nothing reloaded yet: the titles saved last time will do");
-        int before = r.count("a"); // Home asks; the add-on is slow
-        r.reloaded("a");
-        truth(!r.current("a1", "a") && !r.current("a2", "a"), "Reload: all of its lists are read again");
-        truth(r.current("b1", "b"), "another add-on's aren't");
-        truth(before != r.count("a"), "the slow answer from before Reload comes in: Vesper knows it's late");
-        java.io.File dir = java.nio.file.Files.createTempDirectory("vesper-reloads").toFile();
-        java.io.File a1 = new java.io.File(dir, "a1");
-        truth(r.save(answer(dir, "new"), a1, "a", r.count("a")) && "new".equals(text(a1)), "the answer asked for after it is kept");
-        truth(r.current("a1", "a") && !r.current("a2", "a"), "and is the new one, for its own list only");
-        truth(!r.save(answer(dir, "old"), a1, "a", before), "the slow one comes in last: not kept");
-        truth("new".equals(text(a1)) && r.current("a1", "a"), "the new titles stay, and still count as the new ones");
-        equal(1, dir.list().length, "and its file is gone");
-        // Codex's recheck of beta.5: a reload right while an answer is put in place waits until it is, and then counts
-        final Addons.Reloads mid = r;
-        final boolean[] between = {false};
-        final Thread[] press = {null};
-        java.io.File slow = new java.io.File(answer(dir, "mid").getPath()) {
-            @Override public boolean renameTo(java.io.File to) {
-                press[0] = new Thread(() -> mid.reloaded("a"));
-                press[0].start();
-                try { press[0].join(150); } catch (InterruptedException e) { throw new RuntimeException(e); }
-                between[0] = !press[0].isAlive();
-                return super.renameTo(to);
-            }
-        };
-        truth(r.save(slow, a1, "a", r.count("a")), "an answer is put in place");
-        press[0].join(5000);
-        truth(!between[0], "no reload gets in between the check, the file and the note of what it was asked for");
-        truth(!r.current("a1", "a"), "Reload again: read again");
-        truth(!r.save(new java.io.File(dir, "none"), a1, "a", r.count("a")) && !r.current("a1", "a"), "a file that can't be put in place doesn't count");
-        for (java.io.File left : dir.listFiles()) truth(left.delete(), "cleaned up");
-        truth(dir.delete(), "cleaned up too");
-        truth(!Addons.shelfDue(7 * min, 12 * min - 1) && Addons.shelfDue(7 * min, 12 * min), "Home looks every 5 minutes");
-        truth(Addons.SHELF_CHECK_MS + Addons.SHELF_TTL_MS <= 35 * min, "so a list is never much over half an hour behind, also after a restart");
-
-        String addons = readSource("Addons.java");
-        String reload = addons.substring(addons.indexOf("static Stremio.Manifest reload(Context c, Addon a)"), addons.indexOf("static void remove(Context c, String fp)"));
-        int marked = reload.indexOf("RELOADS.reloaded(a.fp);");
-        truth(marked > reload.indexOf("keep(c, a.fp, got);") && marked < reload.indexOf("saveList(c, list);") && marked > 0,
-                "Reload marks the saved titles as old once the add-on answered, before Home hears of it");
-        String items = cut(addons, "static List<Nuvio.Item> shelfItems(Context c, HomeList h, boolean network) {", "\n    }\n");
-        truth(ordered(items, "final int reload = RELOADS.count(addonFp);", "if (f.exists() && (!network || (RELOADS.current(f.getName(), addonFp) && shelfFresh(f.lastModified(), System.currentTimeMillis())))) {",
-                "a = Stremio.catalogPage(h.base, h.catalog, null, 0);", "RELOADS.save(tmp, f, addonFp, reload);"),
-                "counted before asking, checked after the answer; saved titles still show first, and when the add-on can't be reached");
-        truth(!items.contains("renameTo") && count(addons, "RELOADS.save(") == 1, "a list's file is put in place by that one step only");
-        String gone = addons.substring(addons.indexOf("static void remove(Context c, String fp)"), addons.indexOf("static void refreshStale(Context c)"));
-        truth(ordered(gone, "RELOADS.reloaded(fp);", "n.startsWith(\"addon_shelf_\" + fp)"), "removing an add-on: an answer still on its way can't bring its list back");
-        truth(addons.contains("RELOADS.reloaded(added.fp); // added again: an answer still on its way was asked of the old one\n            saveList(c, list);"),
-                "adding one again: the same, before Home hears of it");
-        String home = readSource("HomeActivity.java");
-        String load = home.substring(home.indexOf("private void loadAddonShelf() {"), home.indexOf("private void loadForYou() {"));
-        truth(load.indexOf("aoAskedAt = SystemClock.elapsedRealtime();") > 0 && load.indexOf("aoAskedAt = ") < load.indexOf("aoLoads.begin()"),
-                "the wait counts from the asking: a slow add-on isn't asked over and over, its answer never shown");
-        equal(1, count(home, "aoAskedAt = "), "and from nothing else");
-        truth(home.contains("if (!ambient && !aoLists.isEmpty() && Addons.shelfDue(aoAskedAt, SystemClock.elapsedRealtime())) loadAddonShelf();"), "Home's own check");
-
+        // fork Pilou: the add-on shelf's reload checks went with the Stremio add-ons
         // a batch never repeats the one before it while there are enough others, also when one list is short: on the
         // Shield (1.7.1-beta.4) three of the few Belgian titles came straight back while other lists had new ones
         for (int[] sizes : new int[][] {{45, 30, 30, 0}, {45, 30, 30, 24}, {45, 30, 30, 13}, {45, 30, 30, 3}, {60, 3, 0, 0}, {48, 0, 0, 1}, {12, 12, 12, 12}}) {
@@ -5753,13 +5320,9 @@ public final class RefreshRegression {
     private static void v170AvatarsAddonsUpdatesMoveChecks(final HostText en) throws Exception {
         equal("Fox", AvatarArt.labelFor("fox"), "an avatar's name");
         equal("Clapper", AvatarArt.labelFor("clapper"), "the clapperboard");
-        equal("the add-on refused (HTTP 401); check its settings", Tr.s(R.string.sm_http_refused, 401), "an add-on refusing, with the code");
         equal("GitHub answered HTTP 502", Tr.s(R.string.upd_http, 502), "GitHub's answer code");
-        String stremio = readSource("Stremio.java"), updater = readSource("Updater.java");
-        equal(0, count(stremio, "new Failure(\""), "every add-on failure comes from strings.xml");
+        String updater = readSource("Updater.java");
         equal(0, count(updater, "new IOException(\""), "every update failure comes from strings.xml");
-        truth(stremio.contains("static final String UA = \"VesperHome (Android TV; Stremio add-on client)\";"),
-                "the add-on client's name for servers stays as it is (it's no text on screen)");
 
         Tr.use(new Tr.Source() {
             @Override public String text(int id, boolean english) {
@@ -5863,68 +5426,6 @@ public final class RefreshRegression {
         } finally {
             Tr.use(en);
         }
-    }
-
-    private static void v170AddonsMoveChecks(final HostText en) throws Exception {
-        long now = 1_000_000_000L;
-        equal("1 min ago", Addons.Health.ago(now - 60_000, now), "a minute");
-        equal("3 h ago", Addons.Health.ago(now - 3 * 3_600_000L, now), "hours");
-        equal("4 days ago", Addons.Health.ago(now - 4 * 86_400_000L, now), "days");
-        equal("2 with a problem", Addons.Health.problems(Arrays.asList(failing(now), failing(now), null)), "two with a problem");
-        Stremio.Manifest m = new Stremio.Manifest();
-        m.catalogs.add(cat("tv", false, false));
-        equal("1 channel list in Live TV", Addons.uses(m), "one channel list");
-        m.catalogs.add(cat("tv", false, false));
-        m.catalogs.add(cat("movie", false, false));
-        equal("2 channel lists in Live TV  ·  1 list for the Watchlist shelf", Addons.uses(m), "what an add-on is used for");
-        m.catalogs.add(cat("series", false, false));
-        truth(Addons.uses(m).endsWith("2 lists for the Watchlist shelf"), "two lists");
-        equal("there are already 12 add-ons on this TV; remove one first", Tr.n(R.plurals.ad_full, 12), "a full TV");
-
-        final String[] hidden = {"«(link hidden)»"};
-        Tr.use(new Tr.Source() {
-            @Override public String text(int id, boolean english) {
-                if (english || id == R.string.tr_language) return en.text(id, english);
-                return id == R.string.ad_link_hidden ? hidden[0] : "«" + en.text(id, true) + "»";
-            }
-            @Override public String plural(int id, int count, boolean english) {
-                return english ? en.plural(id, count, true) : "«" + en.plural(id, count, true) + "»";
-            }
-            @Override public java.util.Locale locale() { return java.util.Locale.ENGLISH; }
-        });
-        try {
-            Addons.Health h = new Addons.Health();
-            equal("«Not used since the TV started»", Addons.Health.describe(h, now), "an unused add-on, in the TV's language");
-            h.ok(now - 5 * 60_000);
-            equal("«Working» · «5 min ago»", Addons.Health.describe(h, now), "working, and when");
-            h.failed("no answer", true, now - 60_000);
-            equal("«Problem «1 min ago»: no answer» · «showing saved lists»", Addons.Health.describe(h, now),
-                    "a problem, when, and that saved lists stand in");
-            equal("«yesterday»", Addons.Health.ago(now - 86_400_000L - 5, now), "yesterday");
-            equal("«a problem»", Addons.Health.problems(Arrays.asList(failing(now))), "one add-on with a problem");
-            equal("«it didn't answer»", Addons.Health.safe(""), "no message");
-            truth(Addons.removeText(null).startsWith("«Removes its link") && Addons.uses(m).startsWith("«2 channel lists"),
-                    "removing one, and what it's used for");
-            hidden[0] = "(lien $1 \\ caché)";
-            equal("see (lien $1 \\ caché) now", Addons.Health.safe("see https://x.example/a/manifest.json now"),
-                    "a translation with $ and \\ replaces the link as written");
-        } finally {
-            Tr.use(en);
-        }
-        String src = readSource("Addons.java");
-        truth(!src.contains("new Stremio.Failure(\"") && !src.contains("return \"Working") && !src.contains("\" min ago\"")
-                && src.contains("? Tr.s(R.string.series) : Tr.s(R.string.films);"), "no reason, line or label of the add-ons' in English");
-        List<String> left = new ArrayList<>();
-        for (String line : file("launcher/tests/texts-to-move.tsv").split("\n")) {
-            if (line.startsWith("move\tAddons.")) left.add(line);
-        }
-        equal(new ArrayList<String>(), left, "nothing of the add-ons' is still to move");
-    }
-
-    private static Addons.Health failing(long now) {
-        Addons.Health h = new Addons.Health();
-        h.failed("x", false, now - 1000);
-        return h;
     }
 
     /**
@@ -7356,7 +6857,6 @@ public final class RefreshRegression {
         v160DatesChecks();
         v160FranchiseChecks();
         v160SealChecks();
-        v160HealthChecks();
         v160SearchChecks();
         v160LaneChecks();
         v160ToneChecks();
@@ -7565,13 +7065,11 @@ public final class RefreshRegression {
                 "if (Apps.changedSince(this, appsSeen)) {", "loadNuvio();", "U.MAIN.postDelayed(staggerNuvio, 240);"),
                 "forgotten before Continue watching is read again, on a first start and on a return");
         String forget = cut(home, "private void forgetPlayer() {", "private void fillServices() {");
-        truth(ordered(forget, "playersSeen = Apps.changeCount(this);", "U.clearNuvioCache();"), "the count first: a change after it is seen next time");
+        truth(forget.contains("playersSeen = Apps.changeCount(this);"), "the count first: a change after it is seen next time");
         equal(2, count(home, "playersSeen = "), "set where it's declared and where the pick is forgotten, nowhere else");
         truth(!cut(home, "private void loadApps(boolean onlyIfChanged) {", "static boolean appsRedraw(").contains("playersSeen"),
                 "reading the apps doesn't count as forgetting the pick");
-        truth(u.contains("static void clearNuvioCache() { resolvedNuvio = null; resolvedPlayer = null; }"), "both picks: the Nuvio app and the player");
-        truth(u.contains("String pref = prefs(c).getString(P_PLAYER_PKG, \"\");\n        if (!TextUtils.isEmpty(pref) && isValidPackageName(pref)) return pref;"),
-                "a chosen player stays chosen");
+        truth(u.contains("static String playerPkg(Context c) {\n        return WHOLPHIN;\n    }"), "fork Pilou: the player is always Wholphin");
         String rx = cut(home, "private final BroadcastReceiver pkgRx = new BroadcastReceiver() {", "// ================================================================== lifecycle");
         truth(ordered(rx, "forgetPlayer();", "U.MAIN.postDelayed(quietAppsLoad, APPS_SETTLE_MS);"), "an app change while Home is in front: the same");
         String load = cut(home, "private void loadApps(boolean onlyIfChanged) {", "static boolean appsRedraw(");
@@ -7579,10 +7077,10 @@ public final class RefreshRegression {
                 "apps = list;", "fillRows();", "if (searchSheet != null) searchSheet.appsChanged();"),
                 "after a read: the player first, also when Home's list stays the same (final review); a search on screen follows a new list (F3)");
         truth(ordered(cut(home, "private void followPlayer() {", "static final int CW_SHOW"), "showPlayerName();",
-                "if (started && cwFrom != null && !cwFrom.equals(U.nuvioPkg(this))) {", "nuvioSig = null;", "loadNuvio();"),
-                "Continue watching read again from the Nuvio app picked now");
+                "if (started && cwFrom != null && !cwFrom.equals(U.playerPkg(this))) {", "nuvioSig = null;", "loadNuvio();"),
+                "Continue watching read again from the player picked now");
         String noted = cut(home, "private void loadNuvio() {", "final String forProfile");
-        truth(ordered(noted, "final String from = U.nuvioPkg(this);", "cwFrom = from;"), "noted where Continue watching is read from");
+        truth(ordered(noted, "final String from = U.playerPkg(this);", "cwFrom = from;"), "noted where Continue watching is read from");
         truth(cut(home, "private void fillServices() {", "svcRow.removeAllViews();").contains("showPlayerName();")
                 && home.contains("svcSub = header(block, Tr.s(R.string.hm_services));\n        showPlayerName();"),
                 "the services heading names the player picked now");
@@ -7789,15 +7287,15 @@ public final class RefreshRegression {
         equal(HomeActivity.CW_READ_AGAIN, HomeActivity.cwResult(arc, arc, std), "the pick moved on with no newer read: read again, from Nuvio");
         equal(HomeActivity.CW_SHOW, HomeActivity.cwResult(arc, arc, arc), "nothing changed: shown");
         String nl = cut(home, "private void loadNuvio() {", "private void applyNuvioResult(");
-        truth(ordered(nl, "final String from = U.nuvioPkg(this);", "cwFrom = from;", "Nuvio.load(getApplicationContext(), from, fill);",
+        truth(ordered(nl, "final String from = U.playerPkg(this);", "cwFrom = from;", "Nuvio.load(getApplicationContext(), from, fill);",
                 "if (isDestroyed() || !TextUtils.equals(forProfile, shownProfileId) || forRestore != shownRestoreGen) return;",
-                "int next = cwResult(from, cwFrom, U.nuvioPkg(this));", "if (next == CW_SHOW) applyNuvioResult(r, pick, sig);",
+                "int next = cwResult(from, cwFrom, U.playerPkg(this));", "if (next == CW_SHOW) applyNuvioResult(r, pick, sig);",
                 "else if (next == CW_READ_AGAIN) followPlayer();"),
                 "one app per read: noted, read from, and checked when it comes in, after the profile and restore checks");
         equal(1, count(home, "applyNuvioResult(r, pick, sig)"), "a read is shown only through that check");
-        truth(nuvio.contains("static Result load(Context c, boolean fillFromOthers) {\n        return load(c, U.nuvioPkg(c), fillFromOthers);\n    }"),
+        truth(nuvio.contains("static Result load(Context c, boolean fillFromOthers) {\n        return load(c, U.playerPkg(c), fillFromOthers);\n    }"),
                 "Settings' reader picks the app itself");
-        equal(1, count(nuvio, "U.nuvioPkg("), "Home's reader uses the app Home noted, not a second lookup");
+        equal(1, count(cut(nuvio, "static Result load(Context c, boolean", "static boolean mayFill("), "U.playerPkg("), "Home's reader uses the app Home noted, not a second lookup");
         truth(nuvio.contains("static Result load(Context c, final String active, boolean fillFromOthers) {"), "which can't be changed on the way");
 
         // F2: TMDB's answer comes in after you went to an app chip
@@ -8041,7 +7539,7 @@ public final class RefreshRegression {
         truth(settings.contains("private final Runnable updaterRefresh = () -> { if (!isFinishing() && !isDestroyed()) refreshAll(); };"), "never on a closed screen");
 
         // Codex's other surviving faults: the effects, not just the words around them
-        String wl = cut(home, "private void fillWatchlist() {", "/** An add-on title's card tag");
+        String wl = cut(home, "private void fillWatchlist() {", "private FrameLayout makeShelfSwitch(");
         truth(wl.contains("if (focusTag.equals(wlRow.getChildAt(i).getTag())) target = wlRow.getChildAt(i);"), "the Watchlist finds the same title by its tag");
         truth(wl.contains("scroll.restoreFocusAfterRefresh(target, WL_SWITCH.equals(focusTag) ? 0 : scrollX, target::isFocused);"),
                 "the row's scroll comes back (0 only for the side switch)");
@@ -8139,7 +7637,7 @@ public final class RefreshRegression {
         truth(Updater.Meta.isNewerVersion("1.6.0", "1.6.1"), "fixture: a real update kept after a failure: the dot stays");
 
         // Fire TV: the Watchlist row holds focus too
-        String wl = cut(home, "private void fillWatchlist() {", "/** An add-on title's card tag");
+        String wl = cut(home, "private void fillWatchlist() {", "private FrameLayout makeShelfSwitch(");
         truth(wl.contains("final HeldFocus held = hadFocus ? holdFocus(wlRow) : null;")
                 && ordered(wl, "holdFocus(wlRow)", "wlRow.removeAllViews();"), "the Watchlist holds focus before it's emptied");
         truth(wl.contains("} finally {\n            releaseFocus(held);"), "and always lets go");
@@ -9074,7 +8572,6 @@ public final class RefreshRegression {
         truth(readSource("SearchSheet.java").contains("Tr.s(R.string.sr_press_voice, Tr.s(R.string.sr_voice))")
                 && "Press Voice or type to search movies, series, actors, directors, and apps.".equals(Tr.s(R.string.sr_press_voice, Tr.s(R.string.sr_voice))),
                 "search: the Voice button, any remote");
-        truth(SettingsIndex.SHELF_LISTS.help().startsWith("Up to 3 film or series lists from your add-ons as more sides of the Watchlist shelf"), "lists, no names");
     }
 
     /** The words of {@code text} whose hash (SHA-256 of the lower-case word, first 16 hex digits) is in {@code hashes}: their hashes. */
@@ -10093,7 +9590,7 @@ public final class RefreshRegression {
         for (SettingsActivity.Cat c : SettingsActivity.categories(true)) cats.add(c.id);
         equal("[]", SettingsIndex.check(searchAll(), cats).toString(), "the definitions are sound (ids, pages, no links or keys)");
         for (String id : new String[] {"look.theme", "look.atmosphere", "spotlight.language", "layout.weather", "layout.clock_24h",
-                "sources.addons", "sources.tmdb_key", "device.ambient", "backup.phone", "rail.sleep"}) {
+                "sources.tmdb_key", "device.ambient", "backup.phone", "rail.sleep"}) {
             truth(SettingsIndex.byId(id) != null, "stable id kept: " + id);
         }
 
@@ -10162,56 +9659,6 @@ public final class RefreshRegression {
         truth(code.contains("if (withRecommendations(googleHomeHere(), installed(TVREC))) {")
                 && code.contains("if (!withRecommendations(googleHomeHere(), installed(TVREC))) all.remove(SettingsIndex.TV_RECS);"),
                 "Search leaves out the recommendations row where Settings doesn't build it");
-    }
-
-    /** 1.6.0: add-on health from the requests Vesper makes anyway; shown in Settings, never on Home. */
-    private static void v160HealthChecks() {
-        long now = 1_000_000_000L;
-        Addons.Health h = new Addons.Health();
-        equal("Not used since the TV started", Addons.Health.describe(h, now), "nothing asked yet");
-        equal("Not used since the TV started", Addons.Health.describe(null, now), "no record");
-        h.ok(now - 5 * 60_000);
-        equal("Working \u00b7 5 min ago", Addons.Health.describe(h, now), "worked 5 minutes ago");
-        h.failed("couldn't reach https://secret.example/abc123/manifest.json now", true, now - 60_000);
-        String d = Addons.Health.describe(h, now);
-        equal("Problem 1 min ago: couldn't reach (link hidden) now \u00b7 showing saved lists", d, "a failure covered by saved lists");
-        truth(!d.contains("secret") && !d.contains("abc123"), "never any part of a link");
-        h.failed("an older request", false, now - 10 * 60_000);
-        truth(h.error.contains("link hidden") && h.cached, "a failure older than the last success is ignored (the newer failure stays)");
-        Addons.Health u = new Addons.Health();
-        u.ok(now);
-        u.failed("old", false, now - 1);
-        truth(!u.failing(), "a failure that started before the last success doesn't count");
-        h.ok(now);
-        equal("Working \u00b7 just now", Addons.Health.describe(h, now), "recovered");
-        truth(!h.cached && h.error == null, "a success clears the error and the saved-list note");
-        Addons.Health b = new Addons.Health();
-        b.ok(now - 3 * 86_400_000L);
-        b.failed("the add-on is busy (too many requests); try again in a minute", false, now - 2 * 3600_000L);
-        equal("Problem 2 h ago: the add-on is busy (too many requests); try again in a minute \u00b7 last worked 3 days ago",
-                Addons.Health.describe(b, now), "a problem, and when it last worked");
-        equal("1 with a problem", Addons.Health.problems(Arrays.asList(h, b)), "the row counts problems");
-        equal("a problem", Addons.Health.problems(Arrays.asList(b)), "one add-on with a problem");
-        equal("", Addons.Health.problems(Arrays.asList(h)), "none: nothing added to the row");
-        equal("", Addons.Health.problems(null), "no add-ons");
-        equal("yesterday", Addons.Health.ago(now - 86_400_000L - 5, now), "a day");
-        equal("just now", Addons.Health.ago(now + 5000, now), "a clock step back reads just now");
-        equal("it didn't answer", Addons.Health.safe("  "), "an empty message");
-        truth(Addons.Health.safe(new String(new char[300]).replace('\0', 'x')).length() <= 90, "a long message is cut");
-        equal("a b", Addons.Health.safe("a\n  b"), "one line");
-        truth(Addons.Health.safe("see stremio://x.example/manifest.json").contains("(link hidden)"), "stremio links too");
-
-        String base = "https://addon.example/very-secret-config/";
-        Addons.noteFailed(base, "the add-on refused (HTTP 403); check its settings", false);
-        truth(Addons.health(base).failing(), "a failed request is remembered for its add-on");
-        Addons.noteCached(base);
-        truth(Addons.health(base).cached, "the guide showed its saved channels");
-        Addons.noteOk(base);
-        truth(!Addons.health(base).failing() && Addons.health(base).okAt > 0, "the next request that works clears it");
-        truth(!Addons.health("https://other.example/").failing() && Addons.health("https://other.example/").okAt == 0,
-                "another add-on isn't affected");
-        Addons.health(base).failed("x", false, Long.MAX_VALUE);
-        truth(!Addons.health(base).failing(), "health() hands out a copy");
     }
 
     private static boolean throwsWrong(Backup.Seal.Box b, String pass) {
@@ -10293,7 +9740,7 @@ public final class RefreshRegression {
         truth(PhoneSetup.Restore.isWrapped("{\"vesperRestore\":1,\"passphrase\":\"p\",\"backup\":\"{}\"}"), "the page's wrapped restore");
         truth(!PhoneSetup.Restore.isWrapped("{\n  \"format\": \"vesper-home-backup\""), "a backup file itself isn't wrapped");
         truth(!PhoneSetup.Restore.isWrapped(null) && !PhoneSetup.Restore.isWrapped(""), "nothing isn't wrapped");
-        for (String k : new String[] {"tmdb_key", "nextdns_id", "nextdns_key", Addons.P_LIST}) {
+        for (String k : new String[] {"tmdb_key", "nextdns_id", "nextdns_key", Jellyfin.P_TOKEN, Seerr.P_KEY}) {
             truth(Backup.Policy.isSecretKey(k), "sealed restore takes only secret keys: " + k);
         }
         truth(!Backup.Policy.isSecretKey("theme") && !Backup.Policy.isSecretKey(U.P_PROFILES), "and nothing else");

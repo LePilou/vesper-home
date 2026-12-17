@@ -512,7 +512,28 @@ final class Watchlist {
      */
     private static String keepArt(Nuvio.Item it, String url) {
         if (empty(url)) return null; // not TextUtils: the host checks save copies too
-        return !it.addonArt || Addons.publicArt(url) ? url : null;
+        return !it.addonArt || publicArt(url) ? url : null;
+    }
+
+    /** Picture hosts whose links hold nothing personal (fork Pilou: was Addons', gone with the Stremio add-ons). */
+    private static final String[] PUBLIC_ART = {
+            "image.tmdb.org", "images.metahub.space", "episodes.metahub.space", "live.metahub.space", "m.media-amazon.com",
+            "artworks.thetvdb.com", "assets.fanart.tv", "walter.trakt.tv", "media.kitsu.io", "images.justwatch.com",
+            "resizing.flixster.com", "s4.anilist.co", "static.tvmaze.com", "upload.wikimedia.org"};
+
+    /**
+     * Whether a picture link from another app can be kept with a saved title. Others can carry a key of their own
+     * (rating posters: https://api.ratingposterdb.com/KEY/..., a media server's token), and the Watchlist goes along
+     * in backups.
+     */
+    static boolean publicArt(String url) {
+        if (url == null || !url.startsWith("https://") || url.indexOf('?') >= 0 || url.indexOf('#') >= 0) return false;
+        int end = url.indexOf('/', 8);
+        // the host exactly: a login ("user@host"), a port or a backslash makes it another text. An '@' in the path is
+        // part of the picture's name (IMDb's posters all have one)
+        String host = (end < 0 ? url.substring(8) : url.substring(8, end)).toLowerCase(java.util.Locale.ROOT);
+        for (String h : PUBLIC_ART) if (host.equals(h)) return true;
+        return false;
     }
 
     private static void save(Context c, List<Nuvio.Item> list) {

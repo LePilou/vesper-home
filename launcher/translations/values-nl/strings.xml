@@ -244,15 +244,6 @@
     <!-- en: recommendations suggestions personal -->
     <string name="set_spotlight_for_you_words">aanbevelingen suggesties tips persoonlijk</string>
 
-    <!-- en: Lists from add-ons -->
-    <string name="set_spotlight_shelf_lists">Lijsten van add-ons</string>
-
-    <!-- en: Up to 3 film or series lists from your add-ons as more sides of the Watchlist shelf; its first tile switches. Your add-ons are under Apps & sources -->
-    <string name="set_spotlight_shelf_lists_help">Tot 3 film- of serielijsten van je add-ons als extra lijsten in de rij Kijklijst; de eerste tegel wisselt. Je add-ons staan onder Apps en bronnen</string>
-
-    <!-- en: watchlist shelf catalogs sides addons -->
-    <string name="set_spotlight_shelf_lists_words">kijklijst rij catalogi lijsten addons add-ons</string>
-
     <!-- en: Add profile -->
     <string name="set_profiles_add">Profiel toevoegen</string>
 
@@ -439,8 +430,8 @@
     <!-- en: Setup checklist -->
     <string name="set_sources_checklist">Checklist om te beginnen</string>
 
-    <!-- en: Check TMDB key, default home, Home button and Nuvio in one place -->
-    <string name="set_sources_checklist_help">Controleer TMDB-sleutel, standaard startscherm, Home-knop en Nuvio op één plek</string>
+    <!-- en: Check TMDB key, default home, Home button and Continue watching access in one place -->
+    <string name="set_sources_checklist_help">Controleer TMDB-sleutel, standaard startscherm, Home-knop en toegang tot Verder kijken op één plek</string>
 
     <!-- en: getting started steps -->
     <string name="set_sources_checklist_words">beginnen starten stappen instellen</string>
@@ -448,8 +439,8 @@
     <!-- en: Phone setup (QR) -->
     <string name="set_sources_phone_setup">Instellen met je telefoon (QR)</string>
 
-    <!-- en: Set up TMDB, weather city, custom app icons, wallpapers, add-ons, your Live TV playlist, or NextDNS over Wi-Fi -->
-    <string name="set_sources_phone_setup_help">Stel via wifi TMDB, je weerlocatie, eigen app-iconen, wallpapers, add-ons, je afspeellijst voor Live tv of NextDNS in</string>
+    <!-- en: Set up TMDB, weather city, custom app icons, wallpapers, Jellyfin, Seerr or NextDNS over Wi-Fi -->
+    <string name="set_sources_phone_setup_help">Stel via wifi TMDB, je weerlocatie, eigen app-iconen, wallpapers, Jellyfin, Seerr of NextDNS in</string>
 
     <!-- en: qr code phone upload -->
     <string name="set_sources_phone_setup_words">qr code qr-code telefoon gsm mobiel uploaden</string>
@@ -526,29 +517,11 @@
     <!-- en: Continue watching access -->
     <string name="set_sources_cw_access">Toegang tot Verder kijken</string>
 
-    <!-- en: Whether Vesper may read Continue watching from Nuvio and your other apps -->
-    <string name="set_sources_cw_access_help">Of Vesper Verder kijken mag lezen uit Nuvio en je andere apps</string>
+    <!-- en: Whether Vesper may read Continue watching from Wholphin and your other apps -->
+    <string name="set_sources_cw_access_help">Of Vesper Verder kijken mag lezen uit Wholphin en je andere apps</string>
 
-    <!-- en: nuvio permission progress -->
-    <string name="set_sources_cw_access_words">nuvio toestemming machtiging voortgang</string>
-
-    <!-- en: Add-ons -->
-    <string name="set_sources_addons">Add-ons</string>
-
-    <!-- en: Stremio-compatible add-ons: the links Stremio and Nuvio use, read by Vesper itself. TV add-ons add channels to Live TV, list add-ons fill the Watchlist shelf. Add them with Phone setup (QR) -->
-    <string name="set_sources_addons_help">Add-ons die met Stremio werken: de links die Stremio en Nuvio gebruiken, door Vesper zelf gelezen. Tv-add-ons voegen zenders toe aan Live tv, lijst-add-ons vullen de rij Kijklijst. Voeg ze toe met Instellen met je telefoon (QR)</string>
-
-    <!-- en: addons catalogs extensions -->
-    <string name="set_sources_addons_words">addons add-ons catalogi extensies uitbreidingen</string>
-
-    <!-- en: Lists on the Watchlist shelf -->
-    <string name="set_sources_shelf">Lijsten in de rij Kijklijst</string>
-
-    <!-- en: Up to 3 film or series lists from your add-ons as more sides of the Watchlist shelf. Each profile picks its own; also under Spotlight & For you -->
-    <string name="set_sources_shelf_help">Tot 3 film- of serielijsten van je add-ons als extra lijsten in de rij Kijklijst. Elk profiel kiest zijn eigen; ook onder Spotlight en Voor jou</string>
-
-    <!-- en: sides catalogs -->
-    <string name="set_sources_shelf_words">lijsten catalogi wisselen</string>
+    <!-- en: wholphin permission progress -->
+    <string name="set_sources_cw_access_words">wholphin toestemming machtiging voortgang</string>
 
     <!-- en: Show hidden apps again -->
     <string name="set_sources_hidden_apps">Verborgen apps weer tonen</string>
@@ -829,15 +802,6 @@
     <!-- en: Remove -->
     <string name="remove">Verwijderen</string>
 
-    <!-- en: Reload now -->
-    <string name="reload_now">Nu opnieuw laden</string>
-
-    <!-- en: Remove from this TV -->
-    <string name="remove_from_tv">Verwijderen van deze tv</string>
-
-    <!-- en: Remove %s? -->
-    <string name="remove_name_q">%s verwijderen?</string>
-
     <!-- en: Films & series -->
     <string name="films_series">Films en series</string>
 
@@ -852,12 +816,6 @@
 
     <!-- en: Not installed -->
     <string name="value_not_installed">Niet geïnstalleerd</string>
-
-    <!-- en: Pick › -->
-    <string name="value_pick">Kiezen ›</string>
-
-    <!-- en: %1$d of %2$d -->
-    <string name="count_of_max">%1$d van %2$d</string>
 
     <!-- en: %1$d of %2$d on this TV -->
     <string name="count_of_max_tv">%1$d van %2$d op deze tv</string>
@@ -904,8 +862,8 @@
     <!-- en: Spotlight & For you -->
     <string name="page_spotlight">Spotlight en Voor jou</string>
 
-    <!-- en: What the spotlight shows, how often it changes, language, For you picks and add-on lists. -->
-    <string name="page_spotlight_about">Wat de spotlight toont, hoe vaak die wisselt, taal, tips voor jou en lijsten van add-ons.</string>
+    <!-- en: What the spotlight shows, how often it changes, language, For you picks and Jellyfin rows. -->
+    <string name="page_spotlight_about">Wat de spotlight toont, hoe vaak die wisselt, taal, tips voor jou en rijen van Jellyfin.</string>
 
     <!-- en: Profiles -->
     <string name="page_profiles">Profielen</string>
@@ -922,8 +880,8 @@
     <!-- en: Apps & sources -->
     <string name="page_sources">Apps en bronnen</string>
 
-    <!-- en: TMDB key, icon pack, default player, add-ons, Watch Next and hidden items. -->
-    <string name="page_sources_about">TMDB-sleutel, iconenpakket, standaardspeler, add-ons, Watch Next en verborgen items.</string>
+    <!-- en: TMDB key, icon pack, player, Jellyfin, Seerr, Watch Next and hidden items. -->
+    <string name="page_sources_about">TMDB-sleutel, iconenpakket, speler, Jellyfin, Seerr, Watch Next en verborgen items.</string>
 
     <!-- en: Device & storage -->
     <string name="page_device">Apparaat en opslag</string>
@@ -988,17 +946,14 @@
     <!-- en: Players & Watch Next -->
     <string name="sec_players">Spelers en Watch Next</string>
 
-    <!-- en: Add-ons -->
-    <string name="sec_addons">Add-ons</string>
-
     <!-- en: Apps & services -->
     <string name="sec_apps_services">Apps en diensten</string>
 
     <!-- en: Vesper settings -->
     <string name="rail_brand">Instellingen van Vesper</string>
 
-    <!-- en: Checking Nuvio… -->
-    <string name="rail_checking_nuvio">Nuvio controleren…</string>
+    <!-- en: Checking Continue watching… -->
+    <string name="rail_checking_nuvio">Verder kijken controleren…</string>
 
     <!-- en: Checking Continue watching access… -->
     <string name="cw_checking">Toegang tot Verder kijken controleren…</string>
@@ -1093,8 +1048,8 @@
     <!-- en: Find a setting by name: type it, or use the mic on the on-screen keyboard -->
     <string name="search_help">Zoek een instelling op naam: typ die, of gebruik de microfoon op het schermtoetsenbord</string>
 
-    <!-- en: Weather, clock, add-ons… -->
-    <string name="search_hint">Weer, klok, add-ons…</string>
+    <!-- en: Weather, clock, Jellyfin… -->
+    <string name="search_hint">Weer, klok, Jellyfin…</string>
 
     <!-- en: Type what you\'re looking for. The keyboard\'s mic works too -->
     <string name="search_explain">Typ wat je zoekt. De microfoon van het toetsenbord werkt ook</string>
@@ -1225,48 +1180,6 @@
 
     <!-- en: %s: icons update on Home in a moment -->
     <string name="icons_updating">%s: de iconen op het startscherm veranderen zo meteen</string>
-
-    <!-- en: a problem -->
-    <string name="addon_problem">een probleem</string>
-
-    <!-- en: + Add one with your phone -->
-    <string name="addon_add_phone">+ Voeg er een toe met je telefoon</string>
-
-    <!-- en: Not loaded yet: reload it -->
-    <string name="addon_not_loaded">Nog niet geladen: laad opnieuw</string>
-
-    <!-- en: links stay private -->
-    <string name="addons_links_private">links blijven privé</string>
-
-    <!-- en: Still reading it from this TV… -->
-    <string name="addon_reading">Nog bezig met lezen op deze tv…</string>
-
-    <!-- en: Pick its lists for the Watchlist shelf -->
-    <string name="addon_pick_lists">Kies de lijsten voor de rij Kijklijst</string>
-
-    <!-- en: %s was removed -->
-    <string name="addon_removed">%s is verwijderd</string>
-
-    <!-- en: Reloading %s… -->
-    <string name="addon_reloading">%s opnieuw laden…</string>
-
-    <!-- en: Reloaded %s -->
-    <string name="addon_reloaded">%s opnieuw geladen</string>
-
-    <!-- en: Reloaded %1$s: %2$s -->
-    <string name="addon_reloaded_use">%1$s opnieuw geladen: %2$s</string>
-
-    <!-- en: Couldn\'t reload %1$s: %2$s -->
-    <string name="addon_reload_failed">Kan %1$s niet opnieuw laden: %2$s</string>
-
-    <!-- en: Your add-ons have no film or series lists -->
-    <string name="shelf_no_lists">Je add-ons hebben geen film- of serielijsten</string>
-
-    <!-- en: Your add-ons changed: pick again -->
-    <string name="shelf_changed">Je add-ons zijn veranderd: kies opnieuw</string>
-
-    <!-- en: Up to %d lists: untick one first -->
-    <string name="shelf_full">Maximaal %d lijsten: vink er eerst een uit</string>
 
     <!-- en: Couldn\'t open Android\'s installer — use Downloader code 4975548 -->
     <string name="upd_installer_failed">Kan het installatieprogramma van Android niet openen — gebruik Downloader-code 4975548</string>
@@ -1580,8 +1493,8 @@
     <!-- en: 4. Continue watching access -->
     <string name="check_4">4. Toegang tot Verder kijken</string>
 
-    <!-- en: Lets Vesper show what you\'re watching in Nuvio, Jellyfin apps and other TV apps that share it -->
-    <string name="check_4_help">Laat Vesper tonen wat je kijkt in Nuvio, Jellyfin-apps en andere tv-apps die dat delen</string>
+    <!-- en: Lets Vesper show what you\'re watching in Wholphin and other TV apps that share it -->
+    <string name="check_4_help">Laat Vesper tonen wat je kijkt in Wholphin en andere tv-apps die dat delen</string>
 
     <!-- en: ✓ Saved -->
     <string name="check_saved">✓ Opgeslagen</string>
@@ -1666,8 +1579,8 @@
     <!-- en: Select to allow reading Continue watching from TV apps -->
     <string name="cw_select_allow">Kies dit om Verder kijken uit tv-apps te laten lezen</string>
 
-    <!-- en: Allowed — nothing shared yet. Start something in Nuvio, Jellyfin, or another TV app -->
-    <string name="cw_allowed_nothing">Toegestaan — nog niets gedeeld. Begin iets te kijken in Nuvio, Jellyfin of een andere tv-app</string>
+    <!-- en: Allowed — nothing shared yet. Start something in Wholphin or another TV app -->
+    <string name="cw_allowed_nothing">Toegestaan — nog niets gedeeld. Begin iets te kijken in Wholphin of een andere tv-app</string>
 
     <!-- en: %1$d from %2$s · %3$d from other apps -->
     <string name="cw_detail_both">%1$d uit %2$s · %3$d uit andere apps</string>
@@ -1750,8 +1663,8 @@
     <!-- en: Connect this TV to Wi-Fi or Ethernet first -->
     <string name="phone_needs_network">Verbind deze tv eerst met wifi of ethernet</string>
 
-    <!-- en: Scan with your phone camera (same Wi-Fi) to paste your TMDB key, set weather city, paste add-on links, or upload wallpapers and app icons -->
-    <string name="phone_sub">Scan met de camera van je telefoon (zelfde wifi) om je TMDB-sleutel te plakken, je weerlocatie in te stellen, links van add-ons te plakken of wallpapers en app-iconen te uploaden</string>
+    <!-- en: Scan with your phone camera (same Wi-Fi) to paste your TMDB key, set weather city, connect Jellyfin and Seerr, or upload wallpapers and app icons -->
+    <string name="phone_sub">Scan met de camera van je telefoon (zelfde wifi) om je TMDB-sleutel te plakken, je weerlocatie in te stellen, Jellyfin en Seerr te koppelen of wallpapers en app-iconen te uploaden</string>
 
     <!-- en: Waiting for your phone… Press Done when you\'re finished. -->
     <string name="phone_waiting">Wachten op je telefoon… Druk op Klaar als je alles gedaan hebt.</string>
@@ -2052,8 +1965,8 @@
     <!-- en: Set up Vesper -->
     <string name="hm_setup_title">Vesper instellen</string>
 
-    <!-- en: 4 quick steps: TMDB key (QR), default home, Home button & Nuvio -->
-    <string name="hm_setup_line">4 snelle stappen: TMDB-sleutel (QR), standaard startscherm, Home-knop en Nuvio</string>
+    <!-- en: 4 quick steps: TMDB key (QR), default home, Home button & Continue watching -->
+    <string name="hm_setup_line">4 snelle stappen: TMDB-sleutel (QR), standaard startscherm, Home-knop en Verder kijken</string>
 
     <!-- en: Open setup checklist -->
     <string name="hm_setup_button">Checklist openen</string>
@@ -2114,9 +2027,6 @@
 
     <!-- en: picked from what you save and watch -->
     <string name="hm_fy_extra">gekozen op basis van wat je bewaart en kijkt</string>
-
-    <!-- en: from %s -->
-    <string name="hm_from_addon">van %s</string>
 
     <!-- en: saved -->
     <string name="hm_saved">bewaard</string>
@@ -2511,12 +2421,6 @@
     <!-- en: That doesn\'t look like a TMDB API Key or Read Access Token. -->
     <string name="ps_tmdb_bad">Dat lijkt geen API-sleutel of Read Access Token van TMDB.</string>
 
-    <!-- en: Pick which of its lists show on the Watchlist shelf on your TV: %s. -->
-    <string name="ps_addon_lists_note">Kies op je tv welke van de lijsten in de rij Kijklijst verschijnen: %s.</string>
-
-    <!-- en: Add-on not added: %s. -->
-    <string name="ps_addon_failed">Add-on niet toegevoegd: %s.</string>
-
     <!-- en: NextDNS profile ID should be 4–16 letters/numbers. -->
     <string name="ps_err_nextdns">Een profiel-ID van NextDNS bestaat uit 4–16 letters/cijfers.</string>
 
@@ -2537,12 +2441,6 @@
 
     <!-- en: NextDNS ID -->
     <string name="ps_f_nextdns">NextDNS-ID</string>
-
-    <!-- en: add-on %s -->
-    <string name="ps_f_addon">add-on %s</string>
-
-    <!-- en: add-on %1$s (%2$s) -->
-    <string name="ps_f_addon_use">add-on %1$s (%2$s)</string>
 
     <!-- en: Weather (%s) -->
     <string name="ps_f_weather">Weer (%s)</string>
@@ -2628,30 +2526,6 @@
     <!-- en: Save settings -->
     <string name="ps_save">Instellingen opslaan</string>
 
-    <!-- en: Paste a Stremio-compatible add-on’s link (it ends in %1$s; its install page or Stremio’s %2$s gives it). -->
-    <string name="ps_addons_p1">Plak de link van een add-on die met Stremio werkt (die eindigt op %1$s; je vindt hem op de installatiepagina of via %2$s in Stremio).</string>
-
-    <!-- en: The links Stremio and Nuvio use work here too, without the Stremio app. TV add-ons add their channels to Live TV. -->
-    <string name="ps_addons_p2">De links die Stremio en Nuvio gebruiken, werken hier ook, zonder de app van Stremio. Tv-add-ons voegen hun zenders toe aan Live tv.</string>
-
-    <!-- en: List add-ons can show their lists on the Watchlist shelf: pick them on your TV in %s. -->
-    <string name="ps_addons_p3">Lijst-add-ons kunnen hun lijsten in de rij Kijklijst tonen: kies ze op je tv in %s.</string>
-
-    <!-- en: Links stay on this TV and aren’t shown again, as they often hold an API key. -->
-    <string name="ps_addons_p4">Links blijven op deze tv en worden niet meer getoond, omdat er vaak een API-sleutel in staat.</string>
-
-    <!-- en: Add-on link -->
-    <string name="ps_addon_label">Link van de add-on</string>
-
-    <!-- en: Add add-on -->
-    <string name="ps_addon_add">Add-on toevoegen</string>
-
-    <!-- en: Remove an add-on on your TV: %s. -->
-    <string name="ps_addon_remove_hint">Een add-on verwijder je op je tv: %s.</string>
-
-    <!-- en: No add-ons on this TV yet. -->
-    <string name="ps_no_addons">Nog geen add-ons op deze tv.</string>
-
     <!-- en: Wallpapers -->
     <string name="ps_card_wallpapers">Wallpapers</string>
 
@@ -2709,17 +2583,8 @@
     <!-- en: Loading apps… -->
     <string name="ps_loading_apps">Apps laden…</string>
 
-    <!-- en: Paste an add-on link first -->
-    <string name="ps_paste_addon">Plak eerst de link van een add-on</string>
-
-    <!-- en: Checking the add-on on the TV… -->
-    <string name="ps_checking_addon">De add-on wordt op de tv gecontroleerd…</string>
-
     <!-- en: Failed -->
     <string name="ps_failed">Mislukt</string>
-
-    <!-- en: Added. Press Done on your TV. -->
-    <string name="ps_added_done">Toegevoegd. Druk op Klaar op je tv.</string>
 
     <!-- en: Could not reach TV -->
     <string name="ps_no_tv">Kan de tv niet bereiken</string>
@@ -2850,121 +2715,6 @@
 
     <!-- en: This setup link is from an earlier session. Open %s on your TV and scan the new QR code. -->
     <string name="ps_expired_text">Deze instellink komt uit een eerdere sessie. Open %s op je tv en scan de nieuwe QR-code.</string>
-
-    <!-- en: Add-on -->
-    <string name="ad_default_name">Add-on</string>
-
-    <!-- en: Not used since the TV started -->
-    <string name="ad_unused">Niet gebruikt sinds de tv startte</string>
-
-    <!-- en: Working -->
-    <string name="ad_working">Werkt</string>
-
-    <!-- en: Problem %1$s: %2$s -->
-    <string name="ad_problem">Probleem %1$s: %2$s</string>
-
-    <!-- en: showing saved lists -->
-    <string name="ad_showing_saved">toont opgeslagen lijsten</string>
-
-    <!-- en: last worked %s -->
-    <string name="ad_last_worked">werkte het laatst %s</string>
-
-    <!-- en: a problem -->
-    <string name="ad_a_problem">een probleem</string>
-
-    <!-- en one: %d with a problem -->
-    <!-- en other: %d with a problem -->
-    <plurals name="ad_with_problem">
-        <item quantity="one">%d met een probleem</item>
-        <item quantity="other">%d met een probleem</item>
-    </plurals>
-
-    <!-- en: just now -->
-    <string name="ad_just_now">zojuist</string>
-
-    <!-- en one: %d min ago -->
-    <!-- en other: %d min ago -->
-    <plurals name="ad_min_ago">
-        <item quantity="one">%d min geleden</item>
-        <item quantity="other">%d min geleden</item>
-    </plurals>
-
-    <!-- en one: %d h ago -->
-    <!-- en other: %d h ago -->
-    <plurals name="ad_h_ago">
-        <item quantity="one">%d uur geleden</item>
-        <item quantity="other">%d uur geleden</item>
-    </plurals>
-
-    <!-- en: yesterday -->
-    <string name="ad_yesterday">gisteren</string>
-
-    <!-- en one: %d day ago -->
-    <!-- en other: %d days ago -->
-    <plurals name="ad_days_ago">
-        <item quantity="one">%d dag geleden</item>
-        <item quantity="other">%d dagen geleden</item>
-    </plurals>
-
-    <!-- en: it didn\'t answer -->
-    <string name="ad_no_answer">er kwam geen antwoord</string>
-
-    <!-- en: (link hidden) -->
-    <string name="ad_link_hidden">(link verborgen)</string>
-
-    <!-- en: that link isn\'t a Stremio-compatible add-on (no manifest there) -->
-    <string name="ad_not_addon">die link is geen add-on die met Stremio werkt (er staat geen manifest)</string>
-
-    <!-- en: this add-on needs setting up first: open its configure page, then copy the link it gives you -->
-    <string name="ad_needs_setup">deze add-on moet eerst ingesteld worden: open de configuratiepagina en kopieer dan de link die je krijgt</string>
-
-    <!-- en: couldn\'t save the add-on on the TV -->
-    <string name="ad_save_failed">kan de add-on niet op de tv opslaan</string>
-
-    <!-- en: that\'s the add-on\'s settings page: press its %1$s or %2$s button and paste the link it gives -->
-    <string name="ad_settings_page">dat is de instellingenpagina van de add-on: druk op de knop %1$s of %2$s en plak de link die je krijgt</string>
-
-    <!-- en: that isn\'t a web link (it should end in %s) -->
-    <string name="ad_not_web">dat is geen weblink (die moet eindigen op %s)</string>
-
-    <!-- en one: there is already %d add-on on this TV; remove it first -->
-    <!-- en other: there are already %d add-ons on this TV; remove one first -->
-    <plurals name="ad_full">
-        <item quantity="one">er staat al %d add-on op deze tv; verwijder die eerst</item>
-        <item quantity="other">er staan al %d add-ons op deze tv; verwijder er eerst een</item>
-    </plurals>
-
-    <!-- en: this add-on has no channel lists or film and series lists Vesper can show (add-ons that only give links, like torrent add-ons, are for Nuvio or Stremio) -->
-    <string name="ad_nothing_to_show">deze add-on heeft geen zenderlijsten of film- en serielijsten die Vesper kan tonen (add-ons die alleen links geven, zoals torrent-add-ons, zijn voor Nuvio of Stremio)</string>
-
-    <!-- en: the add-on was removed from this TV -->
-    <string name="ad_gone">de add-on is van deze tv verwijderd</string>
-
-    <!-- en: Removes its link from this TV: its channels leave Live TV and its lists leave the Watchlist shelf. -->
-    <string name="ad_remove_all">Verwijdert de link van deze tv: de zenders verdwijnen uit Live tv en de lijsten uit de rij Kijklijst.</string>
-
-    <!-- en: Removes its link from this TV: its channels leave Live TV. -->
-    <string name="ad_remove_tv">Verwijdert de link van deze tv: de zenders verdwijnen uit Live tv.</string>
-
-    <!-- en: Removes its link from this TV: its lists leave the Watchlist shelf. -->
-    <string name="ad_remove_lists">Verwijdert de link van deze tv: de lijsten verdwijnen uit de rij Kijklijst.</string>
-
-    <!-- en: Removes its link from this TV. -->
-    <string name="ad_remove_link">Verwijdert de link van deze tv.</string>
-
-    <!-- en one: %d channel list in Live TV -->
-    <!-- en other: %d channel lists in Live TV -->
-    <plurals name="ad_uses_tv">
-        <item quantity="one">%d zenderlijst in Live tv</item>
-        <item quantity="other">%d zenderlijsten in Live tv</item>
-    </plurals>
-
-    <!-- en one: %d list for the Watchlist shelf -->
-    <!-- en other: %d lists for the Watchlist shelf -->
-    <plurals name="ad_uses_lists">
-        <item quantity="one">%d lijst voor de rij Kijklijst</item>
-        <item quantity="other">%d lijsten voor de rij Kijklijst</item>
-    </plurals>
 
     <!-- en: + Watchlist -->
     <string name="wl_save">+ Kijklijst</string>
@@ -3215,54 +2965,6 @@
 
     <!-- en: Crown -->
     <string name="av_crown">Kroon</string>
-
-    <!-- en: the add-on sent a list Vesper can\'t read -->
-    <string name="sm_bad_list">de add-on stuurde een lijst die Vesper niet kan lezen</string>
-
-    <!-- en: the add-on sent a schedule Vesper can\'t read -->
-    <string name="sm_bad_schedule">de add-on stuurde een programmagids die Vesper niet kan lezen</string>
-
-    <!-- en: the add-on sent links Vesper can\'t read -->
-    <string name="sm_bad_links">de add-on stuurde links die Vesper niet kan lezen</string>
-
-    <!-- en: the add-on sent Vesper somewhere it can\'t follow -->
-    <string name="sm_bad_redirect">de add-on verwees Vesper door naar een adres dat het niet kan volgen</string>
-
-    <!-- en: the add-on redirected too many times -->
-    <string name="sm_redirects">de add-on verwees te vaak door</string>
-
-    <!-- en: the add-on has no answer there (HTTP 404) -->
-    <string name="sm_http_404">de add-on heeft daar geen antwoord (HTTP 404)</string>
-
-    <!-- en: the add-on refused (HTTP %d); check its settings -->
-    <string name="sm_http_refused">de add-on weigerde (HTTP %d); controleer de instellingen ervan</string>
-
-    <!-- en: the add-on is busy (too many requests); try again in a minute -->
-    <string name="sm_http_busy">de add-on is bezet (te veel verzoeken); probeer het over een minuut opnieuw</string>
-
-    <!-- en: the add-on\'s server had a problem (HTTP %d) -->
-    <string name="sm_http_server">de server van de add-on had een probleem (HTTP %d)</string>
-
-    <!-- en: the add-on answered HTTP %d -->
-    <string name="sm_http">de add-on antwoordde HTTP %d</string>
-
-    <!-- en: the add-on\'s answer is too large -->
-    <string name="sm_too_large">het antwoord van de add-on is te groot</string>
-
-    <!-- en: couldn\'t find the add-on\'s server (no internet, or a typo in the link) -->
-    <string name="sm_no_server">kan de server van de add-on niet vinden (geen internet, of een typfout in de link)</string>
-
-    <!-- en: the add-on took too long to answer -->
-    <string name="sm_timeout">de add-on deed er te lang over om te antwoorden</string>
-
-    <!-- en: that isn\'t a valid link -->
-    <string name="sm_bad_link">dat is geen geldige link</string>
-
-    <!-- en: couldn\'t open a secure connection to the add-on -->
-    <string name="sm_no_tls">kan geen beveiligde verbinding met de add-on maken</string>
-
-    <!-- en: couldn\'t reach the add-on -->
-    <string name="sm_unreachable">kan de add-on niet bereiken</string>
 
     <!-- en: GitHub has no version to install right now. Try again later -->
     <string name="upd_none_on_github">GitHub heeft nu geen versie om te installeren. Probeer het later opnieuw</string>

@@ -872,7 +872,7 @@ final class DetailsSheet {
         }
 
         playBtnText.setText(Nuvio.Resume.useOwnLink(it.watchNext, it.positionMs, it.intentUri)
-                ? Nuvio.Resume.label(it.watchNextType, it.positionMs, U.nuvioLabel(act, it.pkg))
+                ? Nuvio.Resume.label(it.watchNextType, it.positionMs, U.playerLabel(act, it.pkg))
                 : Tr.s(R.string.ds_open));
         showSaveState(it);
         playBtn.post(playBtn::requestFocus);
@@ -1109,7 +1109,7 @@ final class DetailsSheet {
             pkgs.add(null);
             labels.add(Tr.s(R.string.jf_view_in, U.playerLabel(act, U.WHOLPHIN)));
         }
-        // Direct-link players (Nuvio forks + Stremio) first, then other installed Watch / media apps only.
+        // The player (fork Pilou: Wholphin) first, then other installed Watch / media apps only.
         for (String pkg : U.installedPlayerPkgs(act)) {
             if (seen.add(pkg)) {
                 pkgs.add(pkg);
@@ -1118,7 +1118,7 @@ final class DetailsSheet {
         }
         for (Apps.App app : Apps.load(act)) {
             // fork Pilou: Nuvio and Stremio are no longer offered, not even as plain apps
-            if (U.isNuvioPkg(app.pkg) || U.isStremioPkg(app.pkg)) continue;
+            if (Nuvio.Ids.nuvioRow(app.pkg) || app.pkg.startsWith("com.stremio.")) continue;
             if (Apps.WATCH.equals(app.category) && seen.add(app.pkg)) {
                 pkgs.add(app.pkg);
                 labels.add(app.label);

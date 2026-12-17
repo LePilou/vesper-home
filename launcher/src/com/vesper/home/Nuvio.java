@@ -18,8 +18,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Reads the rows Nuvio publishes for the Android TV home screen (its channels and its Continue
- * Watching list) through the system TV provider, and turns them into hero-wall items.
+ * Reads the rows apps publish for the Android TV home screen (their channels and Android's Continue watching list,
+ * "Watch Next") through the system TV provider, and turns them into hero-wall items.
+ *
+ * <p>Fork Pilou: historical name (upstream read Nuvio's rows first). The player whose rows come first is Wholphin
+ * now ({@link U#playerPkg}); Nuvio is no longer detected or opened. {@link Item} is the title model all of Vesper
+ * uses. Renaming the class would touch some fifty files for nothing, so it keeps its name.
  */
 final class Nuvio {
     private static final String TAG = "VesperNuvio";
@@ -174,8 +178,12 @@ final class Nuvio {
             return v > 0 && v < 100_000_000_000L ? v * 1000L : v;
         }
 
-        static boolean mayUsePlayerLink(String pkg, boolean pkgIsNuvio, boolean pkgIsStremio) {
-            return pkg == null || pkg.isEmpty() || pkgIsNuvio || pkgIsStremio;
+        /**
+         * Whether a title without its own link opens in the player: one Vesper found itself ({@link U#NUVIO}) or a
+         * row from an app with no name. Fork Pilou: Stremio's rows no longer do (it opens as an app). Pure.
+         */
+        static boolean mayUsePlayerLink(String pkg) {
+            return pkg == null || pkg.isEmpty() || Ids.nuvioRow(pkg);
         }
 
         /**
@@ -193,11 +201,11 @@ final class Nuvio {
             if (kind != null) it.type = kind;
             if (contentId == null) return;
             String id = contentId.trim();
-            String imdb = Addons.imdbOf(id);
+            String imdb = Ids.imdbOf(id);
             if (imdb != null) {
                 it.imdbId = imdb;
             } else if (id.startsWith("tmdb:") && kind != null) {
-                long tmdb = Addons.tmdbOf(id);
+                long tmdb = Ids.tmdbOf(id);
                 if (tmdb > 0) it.matched(tmdb, "series".equals(kind));
             }
         }
@@ -206,17 +214,69 @@ final class Nuvio {
         static final int PROGRAM_MOVIE = 0, PROGRAM_SERIES = 1, PROGRAM_SEASON = 2, PROGRAM_EPISODE = 3;
     }
 
+    /**
+     * Fork Pilou: ids and pictures of a title, plain Java (they were Addons', which went with the Stremio add-ons).
+     */
+    static final class Ids {
+        private Ids() {}
+
+        private static final java.util.regex.Pattern IMDB_ID = java.util.regex.Pattern.compile("(tt\\d{1,12})(?::\\d{1,5}:\\d{1,5})?");
+        private static final java.util.regex.Pattern TMDB_ID = java.util.regex.Pattern.compile("tmdb:(\\d{1,12})(?::\\d{1,5}:\\d{1,5})?");
+
+        /**
+         * A row published by a Nuvio app (or a title Vesper found itself, {@link U#NUVIO}): Nuvio's rows are still
+         * read as Nuvio writes them (share watched, exact ids), but Nuvio is never opened as the player.
+         */
+        static boolean nuvioRow(String pkg) {
+            return pkg != null && pkg.startsWith("com.nuvio.");
+        }
+
+        /** The IMDb id in an id: "tt123", or its series for an episode ("tt123:1:2"); else null. */
+        static String imdbOf(String id) {
+            if (id == null) return null;
+            java.util.regex.Matcher m = IMDB_ID.matcher(id.trim());
+            return m.matches() ? m.group(1) : null;
+        }
+
+        /** The TMDB id in an id: "tmdb:123", or its series for an episode ("tmdb:123:1:2"); else 0 (also for "tmdb:0"). */
+        static long tmdbOf(String id) {
+            if (id == null) return 0;
+            java.util.regex.Matcher m = TMDB_ID.matcher(id.trim());
+            if (!m.matches()) return 0;
+            try {
+                long n = Long.parseLong(m.group(1));
+                return n > 0 ? n : 0;
+            } catch (NumberFormatException e) {
+                return 0;
+            }
+        }
+
+        /**
+         * A wide backdrop for a title whose only picture is its portrait poster (a service page's public catalog,
+         * see Streaming.catalogRows, or a Watchlist title saved from one): the public backdrop for its IMDb id
+         * (metahub), a link that holds nothing but that id. Null when the title has a wide picture already, or no
+         * IMDb id. Where there's none, Home shows the poster as before (HomeActivity.showBackdrop).
+         */
+        static String wideBackdrop(Item it) {
+            if (it == null || (it.thumb != null && !it.thumb.isEmpty())) return null;
+            if (it.poster != null && !it.poster.isEmpty() && !it.poster.equals(it.posterTall)) return null;
+            String imdb = imdbOf(it.imdbId);
+            return imdb == null ? null : "https://images.metahub.space/background/medium/" + imdb + "/img";
+        }
+    }
+
     private Nuvio() {}
 
     static Result load(Context c, boolean fillFromOthers) {
-        return load(c, U.nuvioPkg(c), fillFromOthers);
+        return load(c, U.playerPkg(c), fillFromOthers);
     }
 
-    /** Reads the rows as Nuvio app {@code active} published them: Home passes the app it noted for this read. */
+    /**
+     * Reads the rows, those of app {@code active} first: Home passes the app it noted for this read. Fork Pilou: the
+     * player, Wholphin; every other app (Nuvio included) fills in when that's on, like any app.
+     */
     static Result load(Context c, final String active, boolean fillFromOthers) {
         Result r = new Result();
-        // Only the Nuvio app in use counts. Other Nuvio builds on the device (a backup install signed in
-        // to the same account publishes the same list) are left out entirely, also from "other apps".
         Map<Long, String> channelNames = new HashMap<>();
         Cursor ch = null;
         try {
@@ -240,7 +300,6 @@ final class Nuvio {
                     Item it = read(cur, false);
                     if (it == null || TextUtils.isEmpty(it.art())) continue;
                     final boolean mine = active.equals(it.pkg);
-                    if (!mine && U.isNuvioPkg(it.pkg)) continue;
                     if (!mine && !mayFill(it.pkg, fillOff)) continue;
                     long cid = getLong(cur, "channel_id");
                     it.channel = channelNames.get(cid);
@@ -266,7 +325,6 @@ final class Nuvio {
                     Item it = read(cur, true);
                     if (it == null) continue;
                     final boolean mine = active.equals(it.pkg);
-                    if (!mine && U.isNuvioPkg(it.pkg)) continue;
                     if (!mine && !mayFill(it.pkg, fillOff)) continue;
                     it.engaged = Resume.engagedMs(getLong(cur, "last_engagement_time_utc_millis"));
                     if (mine) nuvioNext.add(it); else otherNext.add(it);
@@ -307,7 +365,7 @@ final class Nuvio {
     }
 
     /**
-     * The other apps that add titles to Continue watching now, Nuvio builds and Vesper left out: the ones "Apps that
+     * The other apps that add titles to Continue watching now, the player (fork Pilou: Wholphin) and Vesper left out: the ones "Apps that
      * fill in" lists. Only Android's Continue watching list (Watch Next) counts, and only rows Home would show: an app
      * with home-screen rows alone, or only titles Home leaves out, adds nothing (Shield, 14 Dec: such apps were
      * listed). Empty when the TV's list can't be read. Off the main thread.
@@ -319,7 +377,7 @@ final class Nuvio {
             cur = c.getContentResolver().query(TvContract.WatchNextPrograms.CONTENT_URI, null, null, null, null);
             if (cur != null) while (cur.moveToNext()) {
                 Item it = read(cur, true);
-                if (it == null || !U.isValidPackageName(it.pkg) || U.isNuvioPkg(it.pkg) || it.pkg.equals(c.getPackageName())) continue;
+                if (it == null || !U.isValidPackageName(it.pkg) || it.pkg.equals(U.playerPkg(c)) || it.pkg.equals(c.getPackageName())) continue;
                 it.engaged = Resume.engagedMs(getLong(cur, "last_engagement_time_utc_millis")); // fork Pilou: Wholphin writes seconds
                 rows.add(it);
             }
@@ -383,13 +441,13 @@ final class Nuvio {
         it.durationMs = getLong(c, "duration_millis");
         it.positionMs = getLong(c, "last_playback_position_millis");
         // package_name is filled in by the TV provider with the app that published the row (apps can't set it)
-        it.shareOnly = Resume.shareOnly(U.isNuvioPkg(it.pkg), it.durationMs);
+        it.shareOnly = Resume.shareOnly(Ids.nuvioRow(it.pkg), it.durationMs);
         int programType = getInt(c, "type", -1);
         if (watchNext) {
             boolean episode = (!TextUtils.isEmpty(sn) && !TextUtils.isEmpty(en)) || programType == Resume.PROGRAM_EPISODE;
             it.watchNextType = Resume.typeOf(it.watchNextType, episode, it.positionMs, it.durationMs);
         }
-        if (U.isNuvioPkg(it.pkg) && it.intentUri != null && it.intentUri.startsWith("intent:")) {
+        if (Ids.nuvioRow(it.pkg) && it.intentUri != null && it.intentUri.startsWith("intent:")) {
             try {
                 Intent i = Intent.parseUri(it.intentUri, Intent.URI_INTENT_SCHEME);
                 Resume.exactIds(it, i.getStringExtra("contentId"), i.getStringExtra("contentType"), programType);
@@ -454,7 +512,7 @@ final class Nuvio {
         return Tr.s(R.string.st_runtime_hm, (int) (m / 60), (int) (m % 60));
     }
 
-    /** Opens a title via its publishing app's own resume link first, never hijacking other apps into Nuvio/Stremio. */
+    /** Opens a title via its publishing app's own resume link first, never hijacking other apps into the player. */
     static boolean open(Context c, Item it) {
         if (it == null) return false;
         // Claimed for the profile once per open: here, or in Streaming.openIn when the player link is used.
@@ -462,7 +520,7 @@ final class Nuvio {
             Profiles.claimCwOnOpen(c, it);
             return true;
         }
-        if (it.imdbId != null && Resume.mayUsePlayerLink(it.pkg, U.isNuvioPkg(it.pkg), U.isStremioPkg(it.pkg))) {
+        if (it.imdbId != null && Resume.mayUsePlayerLink(it.pkg)) {
             return Streaming.open(c, it);
         }
         Profiles.claimCwOnOpen(c, it);

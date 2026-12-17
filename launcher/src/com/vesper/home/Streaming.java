@@ -30,6 +30,12 @@ import java.util.Set;
  */
 final class Streaming {
     private static final String TAG = "VesperStreaming";
+    /**
+     * Fork Pilou: kept on purpose. A public, read-only catalog (plain JSON over HTTPS: no Stremio app, no add-on
+     * protocol, no account) that fills a service page only when TMDB can't: no key, or TMDB doesn't answer. Its
+     * titles have an IMDb id: Details finds them on TMDB, Wholphin by name. Without it a service page would be empty
+     * then, so it stays until it's no longer of use.
+     */
     static final String CATALOG = "https://7a82163c306e-stremio-netflix-catalog-addon.baby-beamup.club";
     private static final String K = "https://imkaptain.github.io/nuvio-assets/assets/images/";
     private static final String P = "https://raw.githubusercontent.com/bramst0ne/prism-wallpapers/main/collections/";
@@ -89,9 +95,6 @@ final class Streaming {
     private static final Map<String, String> memLang = new HashMap<>();
     private static final Map<String, String> memFallbackRegion = new HashMap<>();
     private static int memGen;
-    private static volatile boolean stremioLaunching;
-    /** A title known only by name is being looked up before Nuvio opens it: a second OK meanwhile is ignored. */
-    private static volatile boolean nuvioLaunching;
 
     private Streaming() {}
 
@@ -204,11 +207,6 @@ final class Streaming {
         static String logoLanguages(String tmdbLang) {
             String code = langCode(tmdbLang);
             return "en".equals(code) ? "en,null" : (code + ",en,null");
-        }
-
-        static String stremioUri(String type, String imdbId) {
-            if (imdbId == null || !imdbId.startsWith("tt")) return null;
-            return "stremio:///detail/" + ("series".equals(type) ? "series" : "movie") + "/" + imdbId;
         }
 
         /** True for every valid region except the US: the US lists are the default, so only other regions get local picks. */
@@ -1870,7 +1868,7 @@ final class Streaming {
         }
     }
 
-    // ---------------------------------------------------------------- open in player (Nuvio forks + Stremio)
+    // ---------------------------------------------------------------- open in the player (fork Pilou: Wholphin)
 
     static boolean open(Context c, Nuvio.Item it) {
         return openIn(c, it, U.playerPkg(c));
@@ -1889,9 +1887,9 @@ final class Streaming {
         }
     }
 
-    /** Wholphin, Nuvio, Stremio, or the app picked as the player: an app a title's page opens in. */
+    /** The player (fork Pilou: Wholphin, no longer Nuvio or Stremio): the app a title's page opens in. */
     private static boolean isPlayer(Context c, String pkg) {
-        return U.isWholphinPkg(pkg) || U.isNuvioPkg(pkg) || U.isStremioPkg(pkg) || (pkg != null && pkg.equals(U.playerPkg(c)));
+        return U.isWholphinPkg(pkg) || (pkg != null && pkg.equals(U.playerPkg(c)));
     }
 
     /** Opens an app for {@code title}, or says why it didn't open. */
@@ -1910,71 +1908,18 @@ final class Streaming {
                 android.widget.Toast.LENGTH_LONG).show();
     }
 
-    /** Opens a title in a specific player package (Nuvio fork or Stremio). Says so when it can't. */
+    /** Opens a title in a player package (fork Pilou: Wholphin), else the app itself. Says so when it can't. */
     static boolean openIn(Context c, Nuvio.Item it, String pkg) {
         if (it == null) return false;
         final String target = TextUtils.isEmpty(pkg) ? U.playerPkg(c) : pkg;
-        // No player on the TV at all: say so now, before looking the title up and "Opening in Nuvio…".
+        // No player on the TV at all: say so now, before looking the title up and "Opening in Wholphin…".
         if (isPlayer(c, target) && !U.isInstalled(c.getPackageManager(), target) && U.installedPlayerPkgs(c).isEmpty()) {
             sayNotOpened(c, target, it.title);
             return false;
         }
         Profiles.claimCwOnOpen(c, it);
         if (U.isWholphinPkg(target)) return launchWholphin(c, it, target); // fork Pilou
-        // Populate discovered Nuvio/Stremio sets on cold start if a saved custom fork package isn't a known prefix.
-        if (!U.isNuvioPkg(target) && !U.isStremioPkg(target)) U.installedPlayerPkgs(c);
-        if (U.isStremioPkg(target)) {
-            if (!TextUtils.isEmpty(it.imdbId) && it.imdbId.startsWith("tt")) {
-                return launchStremio(c, target, it.type, it.imdbId, it.title);
-            }
-            if (stremioLaunching) return true;
-            stremioLaunching = true;
-            final Context app = c.getApplicationContext();
-            U.MAIN.post(() -> android.widget.Toast.makeText(app, Tr.s(R.string.st_opening_in, U.playerLabel(app, target)),
-                    android.widget.Toast.LENGTH_SHORT).show());
-            // Resolve IMDb ID from TMDB external_ids off the main thread when launching directly (e.g. long-press).
-            U.IO.execute(() -> {
-                String imdb = null;
-                try {
-                    if (it.tmdbId <= 0) resolveTmdb(app, it);
-                    imdb = resolveImdbId(app, it);
-                } finally {
-                    final String resolved = imdb;
-                    U.MAIN.post(() -> {
-                        stremioLaunching = false;
-                        if (!TextUtils.isEmpty(resolved)) launchStremio(app, target, it.type, resolved, it.title);
-                        else openApp(app, target, it.title);
-                    });
-                }
-            });
-            return true;
-        }
-        if (!U.isNuvioPkg(target)) {
-            return openApp(c, target, it.title);
-        }
-        if (it.tmdbId <= 0 && TextUtils.isEmpty(it.imdbId)) {
-            // Known only by name (a title from a Stremio add-on list with the add-on's own id): find it on TMDB first.
-            if (nuvioLaunching) return true;
-            nuvioLaunching = true;
-            final Context app = c.getApplicationContext();
-            U.MAIN.post(() -> android.widget.Toast.makeText(app, Tr.s(R.string.st_opening_in, U.playerLabel(app, target)),
-                    android.widget.Toast.LENGTH_SHORT).show());
-            U.IO.execute(() -> {
-                try {
-                    resolveTmdb(app, it);
-                } catch (Throwable ignored) {
-                    // opened by name in the app below
-                } finally {
-                    U.MAIN.post(() -> {
-                        nuvioLaunching = false;
-                        if (it.tmdbId > 0) launchNuvio(app, it, target);
-                        else openApp(app, target, it.title);
-                    });
-                }
-            });
-            return true;
-        }
-        return launchNuvio(c, it, target);
+        return openApp(c, target, it.title); // fork Pilou: Nuvio and Stremio links are gone
     }
 
     /**
@@ -2044,59 +1989,6 @@ final class Streaming {
             if (Apps.start(c, byName) || Apps.start(c, byPkg)) { Apps.noteLaunch(c, target); return true; }
         }
         return openApp(c, target, it.title);
-    }
-
-    /** Opens a title in a Nuvio app by its TMDB id, else its IMDb id; the app itself when neither link works. */
-    private static boolean launchNuvio(Context c, Nuvio.Item it, String target) {
-        List<String> links = new ArrayList<>();
-        if (it.tmdbId > 0) {
-            links.add("nuvio://tmdb/" + it.type + "/" + it.tmdbId);
-        } else {
-            links.add("nuvio://" + it.type + "/" + it.imdbId);
-            links.add("nuvio://detail/" + it.type + "/" + it.imdbId);
-        }
-        for (String l : links) {
-            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(l)).setPackage(target);
-            if (Apps.start(c, i)) { Apps.noteLaunch(c, target); return true; }
-        }
-        return openApp(c, target, it.title);
-    }
-
-    private static boolean launchStremio(Context c, String pkg, String type, String imdbId, String title) {
-        String uri = LocaleCfg.stremioUri(type, imdbId);
-        if (uri != null) {
-            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(uri)).setPackage(pkg);
-            if (Apps.start(c, i)) { Apps.noteLaunch(c, pkg); return true; }
-            // Another Stremio app that takes the link, never any app: a Nuvio app takes stremio:// links too, but
-            // only to install add-ons, and would just open.
-            try {
-                Intent any = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
-                for (android.content.pm.ResolveInfo ri : c.getPackageManager().queryIntentActivities(any, 0)) {
-                    String p = ri.activityInfo == null ? null : ri.activityInfo.packageName;
-                    if (p == null || p.equals(pkg) || !U.isStremioPkg(p)) continue;
-                    if (Apps.start(c, new Intent(any).setPackage(p))) { Apps.noteLaunch(c, p); return true; }
-                }
-            } catch (Throwable ignored) {}
-        }
-        return openApp(c, pkg, title);
-    }
-
-    /** Resolves and caches a title's IMDb ID (tt...) via TMDB external_ids for Stremio deep links. */
-    static String resolveImdbId(Context c, Nuvio.Item it) {
-        if (it == null) return null;
-        if (!TextUtils.isEmpty(it.imdbId) && it.imdbId.startsWith("tt")) return it.imdbId;
-        String k = tmdbKey(c);
-        if (TextUtils.isEmpty(k) || it.tmdbId <= 0) return null;
-        boolean series = "series".equals(it.type);
-        JSONObject o = cachedObj(c, "https://api.themoviedb.org/3/" + (series ? "tv" : "movie") + "/" + it.tmdbId
-                + "/external_ids?api_key=" + k);
-        if (o == null) return null;
-        String imdb = o.optString("imdb_id", "");
-        if (imdb.startsWith("tt")) {
-            it.imdbId = imdb;
-            return imdb;
-        }
-        return null;
     }
 
     // ---------------------------------------------------------------- http + disk cache

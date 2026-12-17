@@ -98,9 +98,6 @@
     <string name="set_spotlight_for_you">For you picks</string>
     <string name="set_spotlight_for_you_help">Show personalized TMDB recommendations alongside your Watchlist (built on your TV)</string>
     <string name="set_spotlight_for_you_words">recommendations suggestions personal</string>
-    <string name="set_spotlight_shelf_lists">Lists from add-ons</string>
-    <string name="set_spotlight_shelf_lists_help">Up to 3 film or series lists from your add-ons as more sides of the Watchlist shelf; its first tile switches. Your add-ons are under Apps &amp; sources</string>
-    <string name="set_spotlight_shelf_lists_words">watchlist shelf catalogs sides addons</string>
     <string name="set_profiles_add">Add profile</string>
     <string name="set_profiles_add_tag">+ Add profile</string>
     <string name="set_profiles_add_help">Create a profile with its own Watchlist, For you, Continue watching, theme &amp; language</string>
@@ -164,10 +161,10 @@
     <string name="set_layout_weather_place_help">Set your city manually if automatic IP location isn\'t working, or use Automatic</string>
     <string name="set_layout_weather_place_words">city place town</string>
     <string name="set_sources_checklist">Setup checklist</string>
-    <string name="set_sources_checklist_help">Check TMDB key, default home, Home button and Nuvio in one place</string>
+    <string name="set_sources_checklist_help">Check TMDB key, default home, Home button and Continue watching access in one place</string>
     <string name="set_sources_checklist_words">getting started steps</string>
     <string name="set_sources_phone_setup">Phone setup (QR)</string>
-    <string name="set_sources_phone_setup_help">Set up TMDB, weather city, custom app icons, wallpapers, add-ons, your Live TV playlist, or NextDNS over Wi-Fi</string>
+    <string name="set_sources_phone_setup_help">Set up TMDB, weather city, custom app icons, wallpapers, Jellyfin, Seerr or NextDNS over Wi-Fi</string>
     <string name="set_sources_phone_setup_words">qr code phone upload</string>
     <string name="set_sources_icon_pack">Icon pack</string>
     <string name="set_sources_icon_pack_help">Icons from an icon pack app for your apps on Home and in All apps. Icons you upload with Phone setup still come first</string>
@@ -193,14 +190,8 @@
     <string name="set_sources_hidden_fy_help">Restore titles you marked Not interested</string>
     <string name="set_sources_hidden_fy_words">unhide restore</string>
     <string name="set_sources_cw_access">Continue watching access</string>
-    <string name="set_sources_cw_access_help">Whether Vesper may read Continue watching from Nuvio and your other apps</string>
-    <string name="set_sources_cw_access_words">nuvio permission progress</string>
-    <string name="set_sources_addons">Add-ons</string>
-    <string name="set_sources_addons_help">Stremio-compatible add-ons: the links Stremio and Nuvio use, read by Vesper itself. TV add-ons add channels to Live TV, list add-ons fill the Watchlist shelf. Add them with Phone setup (QR)</string>
-    <string name="set_sources_addons_words">addons catalogs extensions</string>
-    <string name="set_sources_shelf">Lists on the Watchlist shelf</string>
-    <string name="set_sources_shelf_help">Up to 3 film or series lists from your add-ons as more sides of the Watchlist shelf. Each profile picks its own; also under Spotlight &amp; For you</string>
-    <string name="set_sources_shelf_words">sides catalogs</string>
+    <string name="set_sources_cw_access_help">Whether Vesper may read Continue watching from Wholphin and your other apps</string>
+    <string name="set_sources_cw_access_words">wholphin permission progress</string>
     <string name="set_sources_hidden_apps">Show hidden apps again</string>
     <string name="set_sources_hidden_apps_words">unhide restore</string>
     <string name="set_sources_hidden_services">Show hidden services again</string>
@@ -296,22 +287,17 @@
     <string name="uninstall_firetv_yes">Uninstall</string>
     <string name="uninstall_firetv_no_home">Amazon\'s home screen is switched off on this Fire TV, so without Vesper it would have none. Switch it back on from a computer first: adb shell pm enable com.amazon.tv.launcher</string>
     <string name="ok">OK</string>
-    <!-- Settings: shared words, its pages, the rail, Look & theme, Spotlight, Layout, Apps & sources and add-ons (SettingsActivity) -->
+    <!-- Settings: shared words, its pages, the rail, Look & theme, Spotlight, Layout, Apps & sources (SettingsActivity) -->
     <!-- Words used in many places -->
     <string name="off">Off</string>
     <string name="none">None</string>
     <string name="done">Done</string>
     <string name="remove">Remove</string>
-    <string name="reload_now">Reload now</string>
-    <string name="remove_from_tv">Remove from this TV</string>
-    <string name="remove_name_q">Remove %s?</string>
     <string name="films_series">Films &amp; series</string>
     <string name="films">Films</string>
     <string name="series">Series</string>
     <string name="value_not_set">Not set</string>
     <string name="value_not_installed">Not installed</string>
-    <string name="value_pick">Pick ›</string>
-    <string name="count_of_max">%1$d of %2$d</string>
     <string name="count_of_max_tv">%1$d of %2$d on this TV</string>
     <plurals name="on_this_tv">
         <item quantity="one">%d on this TV</item>
@@ -333,13 +319,13 @@
     <string name="page_look">Look &amp; theme</string>
     <string name="page_look_about">Theme colours, subtle atmosphere, and the backdrop: film art or your own wallpapers.</string>
     <string name="page_spotlight">Spotlight &amp; For you</string>
-    <string name="page_spotlight_about">What the spotlight shows, how often it changes, language, For you picks and add-on lists.</string>
+    <string name="page_spotlight_about">What the spotlight shows, how often it changes, language, For you picks and Jellyfin rows.</string>
     <string name="page_profiles">Profiles</string>
     <string name="page_profiles_about">Separate Watchlists, For you, Continue watching, theme &amp; language.</string>
     <string name="page_layout">Layout &amp; weather</string>
     <string name="page_layout_about">Dock layout, posters, artwork mood, content region and weather.</string>
     <string name="page_sources">Apps &amp; sources</string>
-    <string name="page_sources_about">TMDB key, icon pack, default player, add-ons, Watch Next and hidden items.</string>
+    <string name="page_sources_about">TMDB key, icon pack, player, Jellyfin, Seerr, Watch Next and hidden items.</string>
     <string name="page_device">Device &amp; storage</string>
     <string name="page_device_about">Storage &amp; caches, Home screen, ad blocking and system tweaks.</string>
     <string name="page_backup">Backup &amp; updates</string>
@@ -363,11 +349,10 @@
     <string name="sec_region_weather">Region &amp; weather</string>
     <string name="sec_setup_icons">Setup &amp; icons</string>
     <string name="sec_players">Players &amp; Watch Next</string>
-    <string name="sec_addons">Add-ons</string>
     <string name="sec_apps_services">Apps &amp; services</string>
     <!-- The rail on the left (its headings are shown in capitals). %s in rail_for is a profile's name -->
     <string name="rail_brand">Vesper settings</string>
-    <string name="rail_checking_nuvio">Checking Nuvio…</string>
+    <string name="rail_checking_nuvio">Checking Continue watching…</string>
     <string name="cw_checking">Checking Continue watching access…</string>
     <string name="rail_active_profile">Active profile</string>
     <string name="rail_active_theme">Active · %s</string>
@@ -402,7 +387,7 @@
     <!-- Search settings. %s in search_not_here is a setting's name -->
     <string name="search_settings">Search settings</string>
     <string name="search_help">Find a setting by name: type it, or use the mic on the on-screen keyboard</string>
-    <string name="search_hint">Weather, clock, add-ons…</string>
+    <string name="search_hint">Weather, clock, Jellyfin…</string>
     <string name="search_explain">Type what you\'re looking for. The keyboard\'s mic works too</string>
     <string name="search_rail_page">Settings</string>
     <!-- What Android's voice search shows while it listens -->
@@ -453,21 +438,6 @@
     <string name="icons_none_own">None (the apps\' own icons)</string>
     <string name="icons_back_own">Back to the apps\' own icons</string>
     <string name="icons_updating">%s: icons update on Home in a moment</string>
-    <!-- Add-ons. Settings shows addon_problem after an add-on's name ("Name · a problem"). %s is an add-on's name; in addon_reloaded_use, %2$s says what it offers; in addon_reload_failed, %2$s is what went wrong -->
-    <string name="addon_problem">a problem</string>
-    <string name="addon_add_phone">+ Add one with your phone</string>
-    <string name="addon_not_loaded">Not loaded yet: reload it</string>
-    <string name="addons_links_private">links stay private</string>
-    <string name="addon_reading">Still reading it from this TV…</string>
-    <string name="addon_pick_lists">Pick its lists for the Watchlist shelf</string>
-    <string name="addon_removed">%s was removed</string>
-    <string name="addon_reloading">Reloading %s…</string>
-    <string name="addon_reloaded">Reloaded %s</string>
-    <string name="addon_reloaded_use">Reloaded %1$s: %2$s</string>
-    <string name="addon_reload_failed">Couldn\'t reload %1$s: %2$s</string>
-    <string name="shelf_no_lists">Your add-ons have no film or series lists</string>
-    <string name="shelf_changed">Your add-ons changed: pick again</string>
-    <string name="shelf_full">Up to %d lists: untick one first</string>
     <!-- Updates -->
     <string name="upd_installer_failed">Couldn\'t open Android\'s installer — use Downloader code 4975548</string>
     <!-- Settings, continued: Device & storage, the checklist, updates, players, phone setup, TMDB key, weather, Continue watching and profiles (SettingsActivity) -->
@@ -582,7 +552,7 @@
     <string name="check_3">3. Home button (Accessibility)</string>
     <string name="check_3_help">Makes the remote\'s Home button always open Vesper while keeping double-press and hold</string>
     <string name="check_4">4. Continue watching access</string>
-    <string name="check_4_help">Lets Vesper show what you\'re watching in Nuvio, Jellyfin apps and other TV apps that share it</string>
+    <string name="check_4_help">Lets Vesper show what you\'re watching in Wholphin and other TV apps that share it</string>
     <string name="check_saved">✓ Saved</string>
     <string name="check_scan_qr">Scan QR ›</string>
     <string name="check_set_default">Set default ›</string>
@@ -616,7 +586,7 @@
         <item quantity="other">%d titles</item>
     </plurals>
     <string name="cw_select_allow">Select to allow reading Continue watching from TV apps</string>
-    <string name="cw_allowed_nothing">Allowed — nothing shared yet. Start something in Nuvio, Jellyfin, or another TV app</string>
+    <string name="cw_allowed_nothing">Allowed — nothing shared yet. Start something in Wholphin or another TV app</string>
     <string name="cw_detail_both">%1$d from %2$s · %3$d from other apps</string>
     <plurals name="cw_label_both">
         <item quantity="one">%2$s (%3$d) + %1$d other title</item>
@@ -651,7 +621,7 @@
     <!-- Phone setup -->
     <string name="phone_connected">Phone connected — fill in the page on your phone</string>
     <string name="phone_needs_network">Connect this TV to Wi-Fi or Ethernet first</string>
-    <string name="phone_sub">Scan with your phone camera (same Wi-Fi) to paste your TMDB key, set weather city, paste add-on links, or upload wallpapers and app icons</string>
+    <string name="phone_sub">Scan with your phone camera (same Wi-Fi) to paste your TMDB key, set weather city, connect Jellyfin and Seerr, or upload wallpapers and app icons</string>
     <string name="phone_waiting">Waiting for your phone… Press Done when you\'re finished.</string>
     <string name="phone_type_key">Type TMDB key on TV</string>
     <string name="phone_no_phone">No phone yet? Use the same Wi-Fi (not guest), turn off mobile data &amp; VPN. On iPhone Chrome, allow Local Network — or press Type TMDB key on TV.</string>
@@ -744,7 +714,7 @@
     <!-- Shared: Home now, Details and Search later -->
     <string name="details">Details</string>
     <string name="open_with">Open with…</string>
-    <!-- %s: the player app, like Nuvio -->
+    <!-- %s: the player app, like Wholphin -->
     <string name="open_in">Open in %s</string>
     <string name="wl_add">+ Add to Watchlist</string>
     <string name="wl_remove">Remove from Watchlist</string>
@@ -769,7 +739,7 @@
     <!-- Before setup is done; the first is shown in capitals -->
     <string name="hm_welcome">Welcome to Vesper</string>
     <string name="hm_setup_title">Set up Vesper</string>
-    <string name="hm_setup_line">4 quick steps: TMDB key (QR), default home, Home button &amp; Nuvio</string>
+    <string name="hm_setup_line">4 quick steps: TMDB key (QR), default home, Home button &amp; Continue watching</string>
     <string name="hm_setup_button">Open setup checklist</string>
     <!-- Read aloud by screen readers -->
     <string name="hm_more_info_desc">More info (long-press for Details or Open)</string>
@@ -794,8 +764,6 @@
     <string name="hm_services_short">Services</string>
     <string name="hm_all_apps">All apps</string>
     <string name="hm_fy_extra">picked from what you save and watch</string>
-    <!-- %s: the add-on a list comes from -->
-    <string name="hm_from_addon">from %s</string>
     <string name="hm_saved">saved</string>
     <string name="hm_ok_switch">OK to switch</string>
     <!-- While an app in the dock is moved; %s is its name -->
@@ -964,11 +932,6 @@
     <string name="ps_tmdb_empty">TMDB key is empty.</string>
     <string name="ps_tmdb_token_short">That TMDB Read Access Token looks incomplete — make sure you copied the whole thing.</string>
     <string name="ps_tmdb_bad">That doesn\'t look like a TMDB API Key or Read Access Token.</string>
-    <!-- %s: why, starting with a small letter -->
-    <!-- %s: where on the TV (Settings → Apps & sources → …) -->
-    <string name="ps_addon_lists_note">Pick which of its lists show on the Watchlist shelf on your TV: %s.</string>
-    <!-- %s: why, from the add-on's answer -->
-    <string name="ps_addon_failed">Add-on not added: %s.</string>
     <string name="ps_err_nextdns">NextDNS profile ID should be 4–16 letters/numbers.</string>
     <!-- %s: what was typed -->
     <string name="ps_err_city">Couldn\'t find weather city \"%s\" — try City, Country (e.g. Ghent, Belgium or Austin, TX).</string>
@@ -978,9 +941,6 @@
     <string name="ps_f_tmdb_verified">TMDB key (verified)</string>
     <string name="ps_f_tmdb_unchecked">TMDB key (couldn\'t reach TMDB right now to verify)</string>
     <string name="ps_f_nextdns">NextDNS ID</string>
-    <!-- %s: an add-on's name; %2$s: what it's used for -->
-    <string name="ps_f_addon">add-on %s</string>
-    <string name="ps_f_addon_use">add-on %1$s (%2$s)</string>
     <!-- %s: a city -->
     <string name="ps_f_weather">Weather (%s)</string>
     <string name="ps_f_weather_auto">Weather (Automatic)</string>
@@ -1020,17 +980,6 @@
     <!-- %1$s: the link my.nextdns.io; %2$s: the setting's name (Ad & tracker blocking); %3$s: where on the TV (Settings → Device & storage) -->
     <string name="ps_nextdns_hint">Find your ID at %1$s, then switch on %2$s in %3$s on your TV (requires Network debugging; not available on Google TV).</string>
     <string name="ps_save">Save settings</string>
-    <!-- %1$s: manifest.json; %2$s: Stremio's button, Copy link (in English) -->
-    <string name="ps_addons_p1">Paste a Stremio-compatible add-on’s link (it ends in %1$s; its install page or Stremio’s %2$s gives it).</string>
-    <string name="ps_addons_p2">The links Stremio and Nuvio use work here too, without the Stremio app. TV add-ons add their channels to Live TV.</string>
-    <!-- %s: where on the TV (Settings → Apps & sources → Lists on the Watchlist shelf) -->
-    <string name="ps_addons_p3">List add-ons can show their lists on the Watchlist shelf: pick them on your TV in %s.</string>
-    <string name="ps_addons_p4">Links stay on this TV and aren’t shown again, as they often hold an API key.</string>
-    <string name="ps_addon_label">Add-on link</string>
-    <string name="ps_addon_add">Add add-on</string>
-    <!-- %s: where on the TV (Settings → Apps & sources → Add-ons) -->
-    <string name="ps_addon_remove_hint">Remove an add-on on your TV: %s.</string>
-    <string name="ps_no_addons">No add-ons on this TV yet.</string>
     <string name="ps_card_wallpapers">Wallpapers</string>
     <!-- %1$d: how many at most; %2$s: where on the TV (Settings → Look & theme → Backdrop) -->
     <string name="ps_wp_intro">Your own pictures as Home’s backdrop instead of film art, up to %1$d. They’re cropped to fill the screen and stay on your TV. Turn them on on your TV: %2$s (each profile picks its own).</string>
@@ -1052,10 +1001,7 @@
     <string name="ps_icons_intro">Pick any PNG, JPG, or WebP from your phone. Square images look best (max 5 MB). Your Cinema Dock apps are listed first.</string>
     <string name="ps_loading_apps">Loading apps…</string>
     <!-- On the phone, while it works (the page's own messages) -->
-    <string name="ps_paste_addon">Paste an add-on link first</string>
-    <string name="ps_checking_addon">Checking the add-on on the TV…</string>
     <string name="ps_failed">Failed</string>
-    <string name="ps_added_done">Added. Press Done on your TV.</string>
     <string name="ps_no_tv">Could not reach TV</string>
     <string name="ps_saving">Saving…</string>
     <string name="ps_saved_done">Saved. Press Done on your TV.</string>
@@ -1105,69 +1051,6 @@
     <!-- The page from an old QR code. %s: where on the TV (Settings → Phone setup (QR)) -->
     <string name="ps_expired_title">Setup link expired</string>
     <string name="ps_expired_text">This setup link is from an earlier session. Open %s on your TV and scan the new QR code.</string>
-    <!-- Add-ons: what they are used for, how they are doing, and why one can't be added (Addons), 1.7.0 -->
-    <!-- An add-on without a name of its own -->
-    <string name="ad_default_name">Add-on</string>
-    <!-- Settings, an add-on's line: how it is doing -->
-    <string name="ad_unused">Not used since the TV started</string>
-    <string name="ad_working">Working</string>
-    <!-- %1$s: when (like "5 min ago" or "yesterday"); %2$s: what went wrong, starting with a small letter -->
-    <string name="ad_problem">Problem %1$s: %2$s</string>
-    <string name="ad_showing_saved">showing saved lists</string>
-    <!-- %s: when (like "3 days ago") -->
-    <string name="ad_last_worked">last worked %s</string>
-    <!-- After a row's add-on names: one add-on, or %d of them, had a problem -->
-    <string name="ad_a_problem">a problem</string>
-    <plurals name="ad_with_problem">
-        <item quantity="one">%d with a problem</item>
-        <item quantity="other">%d with a problem</item>
-    </plurals>
-    <!-- When, for the lines above -->
-    <string name="ad_just_now">just now</string>
-    <plurals name="ad_min_ago">
-        <item quantity="one">%d min ago</item>
-        <item quantity="other">%d min ago</item>
-    </plurals>
-    <plurals name="ad_h_ago">
-        <item quantity="one">%d h ago</item>
-        <item quantity="other">%d h ago</item>
-    </plurals>
-    <string name="ad_yesterday">yesterday</string>
-    <plurals name="ad_days_ago">
-        <item quantity="one">%d day ago</item>
-        <item quantity="other">%d days ago</item>
-    </plurals>
-    <!-- What went wrong, starting with a small letter (it follows "Couldn't add:" or "Problem 5 min ago:") -->
-    <string name="ad_no_answer">it didn\'t answer</string>
-    <!-- In place of a link in an add-on's error message -->
-    <string name="ad_link_hidden">(link hidden)</string>
-    <string name="ad_not_addon">that link isn\'t a Stremio-compatible add-on (no manifest there)</string>
-    <string name="ad_needs_setup">this add-on needs setting up first: open its configure page, then copy the link it gives you</string>
-    <string name="ad_save_failed">couldn\'t save the add-on on the TV</string>
-    <!-- %1$s, %2$s: the buttons' names on the add-on's page, Install and Copy link (in English there) -->
-    <string name="ad_settings_page">that\'s the add-on\'s settings page: press its %1$s or %2$s button and paste the link it gives</string>
-    <!-- %s: manifest.json, the file name -->
-    <string name="ad_not_web">that isn\'t a web link (it should end in %s)</string>
-    <plurals name="ad_full">
-        <item quantity="one">there is already %d add-on on this TV; remove it first</item>
-        <item quantity="other">there are already %d add-ons on this TV; remove one first</item>
-    </plurals>
-    <string name="ad_nothing_to_show">this add-on has no channel lists or film and series lists Vesper can show (add-ons that only give links, like torrent add-ons, are for Nuvio or Stremio)</string>
-    <string name="ad_gone">the add-on was removed from this TV</string>
-    <!-- Removing an add-on: what goes with it -->
-    <string name="ad_remove_all">Removes its link from this TV: its channels leave Live TV and its lists leave the Watchlist shelf.</string>
-    <string name="ad_remove_tv">Removes its link from this TV: its channels leave Live TV.</string>
-    <string name="ad_remove_lists">Removes its link from this TV: its lists leave the Watchlist shelf.</string>
-    <string name="ad_remove_link">Removes its link from this TV.</string>
-    <!-- What an add-on is used for (two of these are joined by " · ") -->
-    <plurals name="ad_uses_tv">
-        <item quantity="one">%d channel list in Live TV</item>
-        <item quantity="other">%d channel lists in Live TV</item>
-    </plurals>
-    <plurals name="ad_uses_lists">
-        <item quantity="one">%d list for the Watchlist shelf</item>
-        <item quantity="other">%d lists for the Watchlist shelf</item>
-    </plurals>
     <!-- The Details sheet: a title or a person (DetailsSheet), and the Watchlist button (Watchlist), 1.7.0 -->
     <!-- The Watchlist button on a title's Details: + Watchlist saves it; Saving… and Removing… while that is under way -->
     <string name="wl_save">+ Watchlist</string>
@@ -1277,24 +1160,6 @@
     <string name="av_clapper">Clapper</string>
     <string name="av_headphones">Headphones</string>
     <string name="av_crown">Crown</string>
-    <!-- Add-ons: why one couldn't be reached or read (Stremio). They follow "Problem 5 min ago:" or stand alone, so they start with a small letter, 1.7.0 -->
-    <string name="sm_bad_list">the add-on sent a list Vesper can\'t read</string>
-    <string name="sm_bad_schedule">the add-on sent a schedule Vesper can\'t read</string>
-    <string name="sm_bad_links">the add-on sent links Vesper can\'t read</string>
-    <string name="sm_bad_redirect">the add-on sent Vesper somewhere it can\'t follow</string>
-    <string name="sm_redirects">the add-on redirected too many times</string>
-    <string name="sm_http_404">the add-on has no answer there (HTTP 404)</string>
-    <!-- %d: the web server's answer code, like 401 or 503 -->
-    <string name="sm_http_refused">the add-on refused (HTTP %d); check its settings</string>
-    <string name="sm_http_busy">the add-on is busy (too many requests); try again in a minute</string>
-    <string name="sm_http_server">the add-on\'s server had a problem (HTTP %d)</string>
-    <string name="sm_http">the add-on answered HTTP %d</string>
-    <string name="sm_too_large">the add-on\'s answer is too large</string>
-    <string name="sm_no_server">couldn\'t find the add-on\'s server (no internet, or a typo in the link)</string>
-    <string name="sm_timeout">the add-on took too long to answer</string>
-    <string name="sm_bad_link">that isn\'t a valid link</string>
-    <string name="sm_no_tls">couldn\'t open a secure connection to the add-on</string>
-    <string name="sm_unreachable">couldn\'t reach the add-on</string>
     <!-- Updates: why one can't be installed now (Updater), 1.7.0 -->
     <!-- Settings → About & updates. 4975548 is the code for the Downloader app, which installs Vesper from the web -->
     <string name="upd_none_on_github">GitHub has no version to install right now. Try again later</string>
@@ -1352,7 +1217,7 @@
     <string name="aa_hide">Hide</string>
     <string name="aa_dock_full">The dock is full: unpin an app first</string>
     <!-- A streaming service's page, opened from Home (ServiceActivity), 1.7.0 -->
-    <!-- Small capitals above the service's name; %s: the player app (Nuvio, Stremio...) -->
+    <!-- Small capitals above the service's name; %s: the player app (Wholphin) -->
     <string name="sv_streaming_on">Streaming on %s</string>
     <string name="sv_on">On %s</string>
     <!-- %s: the service, like Netflix -->
@@ -1361,7 +1226,7 @@
     <!-- Under the service: %s in sv_catalog is a country code (US), in sv_key_needed a country as in a sentence (Belgium, the Netherlands) -->
     <string name="sv_catalog">%s catalog</string>
     <string name="sv_key_needed">TMDB key needed for %s</string>
-    <!-- Continue watching and the Home hero: how far along a title is and what OK does (Nuvio), 1.7.0 -->
+    <!-- Continue watching and the Home hero: how far along a title is and what OK does (Nuvio: the Watch Next reader), 1.7.0 -->
     <!-- Under a Continue watching card. %s: how long, like 1h 25m -->
     <string name="nv_left">%s left</string>
     <string name="nv_under_min">Under 1m left</string>

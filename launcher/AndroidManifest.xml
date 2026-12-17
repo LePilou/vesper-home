@@ -40,21 +40,7 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="nuvio" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="stremio" />
-        </intent>
-        <package android:name="com.nuvio.tv" />
-        <package android:name="com.nuvio.tv.test" />
-        <package android:name="com.nuvio.tv.ke" />
-        <package android:name="com.nuvio.enhanced" />
-        <package android:name="com.nuvio.app" />
-        <package android:name="com.stremio.one" />
-        <package android:name="com.stremio.android" />
+        <!-- fork Pilou: no more nuvio:// or stremio:// links, nor Nuvio or Stremio packages to look for -->
         <package android:name="com.xgimi.xhplayer" />
         <package android:name="com.xgimi.atmosphere" />
         <package android:name="com.google.android.tvlauncher" />

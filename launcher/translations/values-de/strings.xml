@@ -244,15 +244,6 @@
     <!-- en: recommendations suggestions personal -->
     <string name="set_spotlight_for_you_words">empfehlungen vorschläge persönlich tipps</string>
 
-    <!-- en: Lists from add-ons -->
-    <string name="set_spotlight_shelf_lists">Listen aus Add-ons</string>
-
-    <!-- en: Up to 3 film or series lists from your add-ons as more sides of the Watchlist shelf; its first tile switches. Your add-ons are under Apps & sources -->
-    <string name="set_spotlight_shelf_lists_help">Bis zu 3 Film- oder Serienlisten aus deinen Add-ons als weitere Seiten der Merklisten-Reihe; die erste Kachel schaltet um. Deine Add-ons stehen unter Apps &amp; Quellen</string>
-
-    <!-- en: watchlist shelf catalogs sides addons -->
-    <string name="set_spotlight_shelf_lists_words">merkliste reihe kataloge seiten addons listen</string>
-
     <!-- en: Add profile -->
     <string name="set_profiles_add">Profil hinzufügen</string>
 
@@ -439,8 +430,8 @@
     <!-- en: Setup checklist -->
     <string name="set_sources_checklist">Einrichtungsliste</string>
 
-    <!-- en: Check TMDB key, default home, Home button and Nuvio in one place -->
-    <string name="set_sources_checklist_help">TMDB-Schlüssel, Standard-Startbildschirm, Home-Taste und Nuvio an einem Ort prüfen</string>
+    <!-- en: Check TMDB key, default home, Home button and Continue watching access in one place -->
+    <string name="set_sources_checklist_help">TMDB-Schlüssel, Standard-Startbildschirm, Home-Taste und Zugriff auf Weiterschauen an einem Ort prüfen</string>
 
     <!-- en: getting started steps -->
     <string name="set_sources_checklist_words">erste schritte start einrichtung checkliste</string>
@@ -448,8 +439,8 @@
     <!-- en: Phone setup (QR) -->
     <string name="set_sources_phone_setup">Einrichtung per Handy (QR)</string>
 
-    <!-- en: Set up TMDB, weather city, custom app icons, wallpapers, add-ons, your Live TV playlist, or NextDNS over Wi-Fi -->
-    <string name="set_sources_phone_setup_help">TMDB, Wetterort, eigene App-Icons, Hintergrundbilder, Add-ons, deine Live-TV-Playlist oder NextDNS über WLAN einrichten</string>
+    <!-- en: Set up TMDB, weather city, custom app icons, wallpapers, Jellyfin, Seerr or NextDNS over Wi-Fi -->
+    <string name="set_sources_phone_setup_help">TMDB, Wetterort, eigene App-Icons, Hintergrundbilder, Jellyfin, Seerr oder NextDNS über WLAN einrichten</string>
 
     <!-- en: qr code phone upload -->
     <string name="set_sources_phone_setup_words">qr code handy smartphone hochladen</string>
@@ -526,29 +517,11 @@
     <!-- en: Continue watching access -->
     <string name="set_sources_cw_access">Zugriff auf Weiterschauen</string>
 
-    <!-- en: Whether Vesper may read Continue watching from Nuvio and your other apps -->
-    <string name="set_sources_cw_access_help">Ob Vesper Weiterschauen aus Nuvio und deinen anderen Apps lesen darf</string>
+    <!-- en: Whether Vesper may read Continue watching from Wholphin and your other apps -->
+    <string name="set_sources_cw_access_help">Ob Vesper Weiterschauen aus Wholphin und deinen anderen Apps lesen darf</string>
 
-    <!-- en: nuvio permission progress -->
-    <string name="set_sources_cw_access_words">nuvio berechtigung fortschritt zugriff</string>
-
-    <!-- en: Add-ons -->
-    <string name="set_sources_addons">Add-ons</string>
-
-    <!-- en: Stremio-compatible add-ons: the links Stremio and Nuvio use, read by Vesper itself. TV add-ons add channels to Live TV, list add-ons fill the Watchlist shelf. Add them with Phone setup (QR) -->
-    <string name="set_sources_addons_help">Stremio-kompatible Add-ons: die Links, die Stremio und Nuvio nutzen, von Vesper selbst gelesen. TV-Add-ons bringen Sender in Live-TV, Listen-Add-ons füllen die Merklisten-Reihe. Hinzufügen über Einrichtung per Handy (QR)</string>
-
-    <!-- en: addons catalogs extensions -->
-    <string name="set_sources_addons_words">addons kataloge erweiterungen</string>
-
-    <!-- en: Lists on the Watchlist shelf -->
-    <string name="set_sources_shelf">Listen in der Merklisten-Reihe</string>
-
-    <!-- en: Up to 3 film or series lists from your add-ons as more sides of the Watchlist shelf. Each profile picks its own; also under Spotlight & For you -->
-    <string name="set_sources_shelf_help">Bis zu 3 Film- oder Serienlisten aus deinen Add-ons als weitere Seiten der Merklisten-Reihe. Jedes Profil wählt eigene; auch unter Spotlight &amp; Für dich</string>
-
-    <!-- en: sides catalogs -->
-    <string name="set_sources_shelf_words">seiten kataloge listen</string>
+    <!-- en: wholphin permission progress -->
+    <string name="set_sources_cw_access_words">wholphin berechtigung fortschritt zugriff</string>
 
     <!-- en: Show hidden apps again -->
     <string name="set_sources_hidden_apps">Ausgeblendete Apps zeigen</string>
@@ -829,15 +802,6 @@
     <!-- en: Remove -->
     <string name="remove">Entfernen</string>
 
-    <!-- en: Reload now -->
-    <string name="reload_now">Jetzt neu laden</string>
-
-    <!-- en: Remove from this TV -->
-    <string name="remove_from_tv">Von diesem Fernseher entfernen</string>
-
-    <!-- en: Remove %s? -->
-    <string name="remove_name_q">%s entfernen?</string>
-
     <!-- en: Films & series -->
     <string name="films_series">Filme &amp; Serien</string>
 
@@ -852,12 +816,6 @@
 
     <!-- en: Not installed -->
     <string name="value_not_installed">Nicht installiert</string>
-
-    <!-- en: Pick › -->
-    <string name="value_pick">Wählen ›</string>
-
-    <!-- en: %1$d of %2$d -->
-    <string name="count_of_max">%1$d von %2$d</string>
 
     <!-- en: %1$d of %2$d on this TV -->
     <string name="count_of_max_tv">%1$d von %2$d auf diesem Fernseher</string>
@@ -904,8 +862,8 @@
     <!-- en: Spotlight & For you -->
     <string name="page_spotlight">Spotlight &amp; Für dich</string>
 
-    <!-- en: What the spotlight shows, how often it changes, language, For you picks and add-on lists. -->
-    <string name="page_spotlight_about">Was das Spotlight zeigt, wie oft es wechselt, Sprache, Vorschläge für dich und Add-on-Listen.</string>
+    <!-- en: What the spotlight shows, how often it changes, language, For you picks and Jellyfin rows. -->
+    <string name="page_spotlight_about">Was das Spotlight zeigt, wie oft es wechselt, Sprache, Vorschläge für dich und Jellyfin-Reihen.</string>
 
     <!-- en: Profiles -->
     <string name="page_profiles">Profile</string>
@@ -922,8 +880,8 @@
     <!-- en: Apps & sources -->
     <string name="page_sources">Apps &amp; Quellen</string>
 
-    <!-- en: TMDB key, icon pack, default player, add-ons, Watch Next and hidden items. -->
-    <string name="page_sources_about">TMDB-Schlüssel, Icon-Paket, Standard-Player, Add-ons, Watch Next und Ausgeblendetes.</string>
+    <!-- en: TMDB key, icon pack, player, Jellyfin, Seerr, Watch Next and hidden items. -->
+    <string name="page_sources_about">TMDB-Schlüssel, Icon-Paket, Player, Jellyfin, Seerr, Watch Next und Ausgeblendetes.</string>
 
     <!-- en: Device & storage -->
     <string name="page_device">Gerät &amp; Speicher</string>
@@ -988,17 +946,14 @@
     <!-- en: Players & Watch Next -->
     <string name="sec_players">Player &amp; Watch Next</string>
 
-    <!-- en: Add-ons -->
-    <string name="sec_addons">Add-ons</string>
-
     <!-- en: Apps & services -->
     <string name="sec_apps_services">Apps &amp; Dienste</string>
 
     <!-- en: Vesper settings -->
     <string name="rail_brand">Einstellungen von Vesper</string>
 
-    <!-- en: Checking Nuvio… -->
-    <string name="rail_checking_nuvio">Nuvio wird geprüft…</string>
+    <!-- en: Checking Continue watching… -->
+    <string name="rail_checking_nuvio">Weiterschauen wird geprüft…</string>
 
     <!-- en: Checking Continue watching access… -->
     <string name="cw_checking">Zugriff auf Weiterschauen wird geprüft…</string>
@@ -1093,8 +1048,8 @@
     <!-- en: Find a setting by name: type it, or use the mic on the on-screen keyboard -->
     <string name="search_help">Finde eine Einstellung über ihren Namen: Tipp ihn ein oder nutze das Mikrofon der Bildschirmtastatur</string>
 
-    <!-- en: Weather, clock, add-ons… -->
-    <string name="search_hint">Wetter, Uhr, Add-ons…</string>
+    <!-- en: Weather, clock, Jellyfin… -->
+    <string name="search_hint">Wetter, Uhr, Jellyfin…</string>
 
     <!-- en: Type what you\'re looking for. The keyboard\'s mic works too -->
     <string name="search_explain">Tipp ein, wonach du suchst. Das Mikrofon der Tastatur geht auch</string>
@@ -1225,48 +1180,6 @@
 
     <!-- en: %s: icons update on Home in a moment -->
     <string name="icons_updating">%s: Die Icons auf dem Startbildschirm ändern sich gleich</string>
-
-    <!-- en: a problem -->
-    <string name="addon_problem">Problem</string>
-
-    <!-- en: + Add one with your phone -->
-    <string name="addon_add_phone">+ Mit dem Handy hinzufügen</string>
-
-    <!-- en: Not loaded yet: reload it -->
-    <string name="addon_not_loaded">Noch nicht geladen: neu laden</string>
-
-    <!-- en: links stay private -->
-    <string name="addons_links_private">Links bleiben privat</string>
-
-    <!-- en: Still reading it from this TV… -->
-    <string name="addon_reading">Wird noch von diesem Fernseher gelesen…</string>
-
-    <!-- en: Pick its lists for the Watchlist shelf -->
-    <string name="addon_pick_lists">Listen für die Merklisten-Reihe wählen</string>
-
-    <!-- en: %s was removed -->
-    <string name="addon_removed">%s wurde entfernt</string>
-
-    <!-- en: Reloading %s… -->
-    <string name="addon_reloading">%s wird neu geladen…</string>
-
-    <!-- en: Reloaded %s -->
-    <string name="addon_reloaded">%s neu geladen</string>
-
-    <!-- en: Reloaded %1$s: %2$s -->
-    <string name="addon_reloaded_use">%1$s neu geladen: %2$s</string>
-
-    <!-- en: Couldn\'t reload %1$s: %2$s -->
-    <string name="addon_reload_failed">%1$s ließ sich nicht neu laden: %2$s</string>
-
-    <!-- en: Your add-ons have no film or series lists -->
-    <string name="shelf_no_lists">Deine Add-ons haben keine Film- oder Serienlisten</string>
-
-    <!-- en: Your add-ons changed: pick again -->
-    <string name="shelf_changed">Deine Add-ons haben sich geändert: neu wählen</string>
-
-    <!-- en: Up to %d lists: untick one first -->
-    <string name="shelf_full">Bis zu %d Listen: Erst eine abwählen</string>
 
     <!-- en: Couldn\'t open Android\'s installer — use Downloader code 4975548 -->
     <string name="upd_installer_failed">Androids Installer ließ sich nicht öffnen – nimm den Downloader-Code 4975548</string>
@@ -1580,8 +1493,8 @@
     <!-- en: 4. Continue watching access -->
     <string name="check_4">4. Zugriff auf Weiterschauen</string>
 
-    <!-- en: Lets Vesper show what you\'re watching in Nuvio, Jellyfin apps and other TV apps that share it -->
-    <string name="check_4_help">Damit Vesper zeigt, was du in Nuvio, Jellyfin-Apps und anderen TV-Apps schaust, die das teilen</string>
+    <!-- en: Lets Vesper show what you\'re watching in Wholphin and other TV apps that share it -->
+    <string name="check_4_help">Damit Vesper zeigt, was du in Wholphin und anderen TV-Apps schaust, die das teilen</string>
 
     <!-- en: ✓ Saved -->
     <string name="check_saved">✓ Gespeichert</string>
@@ -1666,8 +1579,8 @@
     <!-- en: Select to allow reading Continue watching from TV apps -->
     <string name="cw_select_allow">Auswählen, um das Lesen von Weiterschauen aus TV-Apps zu erlauben</string>
 
-    <!-- en: Allowed — nothing shared yet. Start something in Nuvio, Jellyfin, or another TV app -->
-    <string name="cw_allowed_nothing">Zugelassen – noch nichts geteilt. Starte etwas in Nuvio, Jellyfin oder einer anderen TV-App</string>
+    <!-- en: Allowed — nothing shared yet. Start something in Wholphin or another TV app -->
+    <string name="cw_allowed_nothing">Zugelassen – noch nichts geteilt. Starte etwas in Wholphin oder einer anderen TV-App</string>
 
     <!-- en: %1$d from %2$s · %3$d from other apps -->
     <string name="cw_detail_both">%1$d von %2$s · %3$d aus anderen Apps</string>
@@ -1750,8 +1663,8 @@
     <!-- en: Connect this TV to Wi-Fi or Ethernet first -->
     <string name="phone_needs_network">Verbinde diesen Fernseher zuerst mit WLAN oder Ethernet</string>
 
-    <!-- en: Scan with your phone camera (same Wi-Fi) to paste your TMDB key, set weather city, paste add-on links, or upload wallpapers and app icons -->
-    <string name="phone_sub">Scanne mit der Handykamera (gleiches WLAN), um deinen TMDB-Schlüssel einzufügen, den Wetterort festzulegen, Add-on-Links einzufügen oder Hintergrundbilder und App-Icons hochzuladen</string>
+    <!-- en: Scan with your phone camera (same Wi-Fi) to paste your TMDB key, set weather city, connect Jellyfin and Seerr, or upload wallpapers and app icons -->
+    <string name="phone_sub">Scanne mit der Handykamera (gleiches WLAN), um deinen TMDB-Schlüssel einzufügen, den Wetterort festzulegen, Jellyfin und Seerr zu verbinden oder Hintergrundbilder und App-Icons hochzuladen</string>
 
     <!-- en: Waiting for your phone… Press Done when you\'re finished. -->
     <string name="phone_waiting">Warte auf dein Handy… Drück Fertig, wenn du so weit bist.</string>
@@ -2052,8 +1965,8 @@
     <!-- en: Set up Vesper -->
     <string name="hm_setup_title">Vesper einrichten</string>
 
-    <!-- en: 4 quick steps: TMDB key (QR), default home, Home button & Nuvio -->
-    <string name="hm_setup_line">4 schnelle Schritte: TMDB-Schlüssel (QR), Standard-Startbildschirm, Home-Taste &amp; Nuvio</string>
+    <!-- en: 4 quick steps: TMDB key (QR), default home, Home button & Continue watching -->
+    <string name="hm_setup_line">4 schnelle Schritte: TMDB-Schlüssel (QR), Standard-Startbildschirm, Home-Taste &amp; Weiterschauen</string>
 
     <!-- en: Open setup checklist -->
     <string name="hm_setup_button">Einrichtungsliste öffnen</string>
@@ -2114,9 +2027,6 @@
 
     <!-- en: picked from what you save and watch -->
     <string name="hm_fy_extra">nach dem, was du dir merkst und schaust</string>
-
-    <!-- en: from %s -->
-    <string name="hm_from_addon">aus %s</string>
 
     <!-- en: saved -->
     <string name="hm_saved">gemerkt</string>
@@ -2511,12 +2421,6 @@
     <!-- en: That doesn\'t look like a TMDB API Key or Read Access Token. -->
     <string name="ps_tmdb_bad">Das sieht nicht nach einem API-Schlüssel oder Read Access Token von TMDB aus.</string>
 
-    <!-- en: Pick which of its lists show on the Watchlist shelf on your TV: %s. -->
-    <string name="ps_addon_lists_note">Wähl auf deinem Fernseher, welche seiner Listen in der Merklisten-Reihe erscheinen: %s.</string>
-
-    <!-- en: Add-on not added: %s. -->
-    <string name="ps_addon_failed">Add-on nicht hinzugefügt: %s.</string>
-
     <!-- en: NextDNS profile ID should be 4–16 letters/numbers. -->
     <string name="ps_err_nextdns">Die NextDNS-Profil-ID sollte 4–16 Buchstaben/Ziffern haben.</string>
 
@@ -2537,12 +2441,6 @@
 
     <!-- en: NextDNS ID -->
     <string name="ps_f_nextdns">NextDNS-ID</string>
-
-    <!-- en: add-on %s -->
-    <string name="ps_f_addon">Add-on %s</string>
-
-    <!-- en: add-on %1$s (%2$s) -->
-    <string name="ps_f_addon_use">Add-on %1$s (%2$s)</string>
 
     <!-- en: Weather (%s) -->
     <string name="ps_f_weather">Wetter (%s)</string>
@@ -2628,30 +2526,6 @@
     <!-- en: Save settings -->
     <string name="ps_save">Einstellungen speichern</string>
 
-    <!-- en: Paste a Stremio-compatible add-on’s link (it ends in %1$s; its install page or Stremio’s %2$s gives it). -->
-    <string name="ps_addons_p1">Füg den Link eines Stremio-kompatiblen Add-ons ein (er endet auf %1$s; du bekommst ihn auf seiner Installationsseite oder über %2$s in Stremio).</string>
-
-    <!-- en: The links Stremio and Nuvio use work here too, without the Stremio app. TV add-ons add their channels to Live TV. -->
-    <string name="ps_addons_p2">Die Links, die Stremio und Nuvio nutzen, funktionieren hier auch, ohne die Stremio-App. TV-Add-ons bringen ihre Sender in Live-TV.</string>
-
-    <!-- en: List add-ons can show their lists on the Watchlist shelf: pick them on your TV in %s. -->
-    <string name="ps_addons_p3">Listen-Add-ons können ihre Listen in der Merklisten-Reihe zeigen: Wähl sie auf deinem Fernseher unter %s.</string>
-
-    <!-- en: Links stay on this TV and aren’t shown again, as they often hold an API key. -->
-    <string name="ps_addons_p4">Links bleiben auf diesem Fernseher und werden nicht wieder angezeigt, da sie oft einen API-Schlüssel enthalten.</string>
-
-    <!-- en: Add-on link -->
-    <string name="ps_addon_label">Add-on-Link</string>
-
-    <!-- en: Add add-on -->
-    <string name="ps_addon_add">Add-on hinzufügen</string>
-
-    <!-- en: Remove an add-on on your TV: %s. -->
-    <string name="ps_addon_remove_hint">Ein Add-on entfernst du auf dem Fernseher: %s.</string>
-
-    <!-- en: No add-ons on this TV yet. -->
-    <string name="ps_no_addons">Noch keine Add-ons auf diesem Fernseher.</string>
-
     <!-- en: Wallpapers -->
     <string name="ps_card_wallpapers">Hintergrundbilder</string>
 
@@ -2709,17 +2583,8 @@
     <!-- en: Loading apps… -->
     <string name="ps_loading_apps">Apps werden geladen…</string>
 
-    <!-- en: Paste an add-on link first -->
-    <string name="ps_paste_addon">Füg zuerst einen Add-on-Link ein</string>
-
-    <!-- en: Checking the add-on on the TV… -->
-    <string name="ps_checking_addon">Add-on wird auf dem Fernseher geprüft…</string>
-
     <!-- en: Failed -->
     <string name="ps_failed">Fehlgeschlagen</string>
-
-    <!-- en: Added. Press Done on your TV. -->
-    <string name="ps_added_done">Hinzugefügt. Drück Fertig auf deinem Fernseher.</string>
 
     <!-- en: Could not reach TV -->
     <string name="ps_no_tv">Fernseher nicht erreichbar</string>
@@ -2850,121 +2715,6 @@
 
     <!-- en: This setup link is from an earlier session. Open %s on your TV and scan the new QR code. -->
     <string name="ps_expired_text">Dieser Einrichtungslink stammt aus einer früheren Sitzung. Öffne %s auf deinem Fernseher und scanne den neuen QR-Code.</string>
-
-    <!-- en: Add-on -->
-    <string name="ad_default_name">Add-on</string>
-
-    <!-- en: Not used since the TV started -->
-    <string name="ad_unused">Seit dem Start des Fernsehers nicht benutzt</string>
-
-    <!-- en: Working -->
-    <string name="ad_working">Funktioniert</string>
-
-    <!-- en: Problem %1$s: %2$s -->
-    <string name="ad_problem">Problem %1$s: %2$s</string>
-
-    <!-- en: showing saved lists -->
-    <string name="ad_showing_saved">gespeicherte Listen werden gezeigt</string>
-
-    <!-- en: last worked %s -->
-    <string name="ad_last_worked">funktionierte zuletzt %s</string>
-
-    <!-- en: a problem -->
-    <string name="ad_a_problem">ein Problem</string>
-
-    <!-- en one: %d with a problem -->
-    <!-- en other: %d with a problem -->
-    <plurals name="ad_with_problem">
-        <item quantity="one">%d mit Problem</item>
-        <item quantity="other">%d mit Problemen</item>
-    </plurals>
-
-    <!-- en: just now -->
-    <string name="ad_just_now">gerade eben</string>
-
-    <!-- en one: %d min ago -->
-    <!-- en other: %d min ago -->
-    <plurals name="ad_min_ago">
-        <item quantity="one">vor %d Min.</item>
-        <item quantity="other">vor %d Min.</item>
-    </plurals>
-
-    <!-- en one: %d h ago -->
-    <!-- en other: %d h ago -->
-    <plurals name="ad_h_ago">
-        <item quantity="one">vor %d Std.</item>
-        <item quantity="other">vor %d Std.</item>
-    </plurals>
-
-    <!-- en: yesterday -->
-    <string name="ad_yesterday">gestern</string>
-
-    <!-- en one: %d day ago -->
-    <!-- en other: %d days ago -->
-    <plurals name="ad_days_ago">
-        <item quantity="one">vor %d Tag</item>
-        <item quantity="other">vor %d Tagen</item>
-    </plurals>
-
-    <!-- en: it didn\'t answer -->
-    <string name="ad_no_answer">es hat nicht geantwortet</string>
-
-    <!-- en: (link hidden) -->
-    <string name="ad_link_hidden">(Link ausgeblendet)</string>
-
-    <!-- en: that link isn\'t a Stremio-compatible add-on (no manifest there) -->
-    <string name="ad_not_addon">dieser Link ist kein Stremio-kompatibles Add-on (dort gibt es kein Manifest)</string>
-
-    <!-- en: this add-on needs setting up first: open its configure page, then copy the link it gives you -->
-    <string name="ad_needs_setup">dieses Add-on muss erst eingerichtet werden: Öffne seine Konfigurationsseite und kopier dann den Link, den sie dir gibt</string>
-
-    <!-- en: couldn\'t save the add-on on the TV -->
-    <string name="ad_save_failed">das Add-on ließ sich nicht auf dem Fernseher speichern</string>
-
-    <!-- en: that\'s the add-on\'s settings page: press its %1$s or %2$s button and paste the link it gives -->
-    <string name="ad_settings_page">das ist die Einstellungsseite des Add-ons: Drück dort auf %1$s oder %2$s und füg den Link ein, den sie dir gibt</string>
-
-    <!-- en: that isn\'t a web link (it should end in %s) -->
-    <string name="ad_not_web">das ist kein Weblink (er sollte auf %s enden)</string>
-
-    <!-- en one: there is already %d add-on on this TV; remove it first -->
-    <!-- en other: there are already %d add-ons on this TV; remove one first -->
-    <plurals name="ad_full">
-        <item quantity="one">auf diesem Fernseher ist schon %d Add-on; entferne es zuerst</item>
-        <item quantity="other">auf diesem Fernseher sind schon %d Add-ons; entferne zuerst eins</item>
-    </plurals>
-
-    <!-- en: this add-on has no channel lists or film and series lists Vesper can show (add-ons that only give links, like torrent add-ons, are for Nuvio or Stremio) -->
-    <string name="ad_nothing_to_show">dieses Add-on hat keine Senderlisten oder Film- und Serienlisten, die Vesper zeigen kann (Add-ons, die nur Links liefern, etwa Torrent-Add-ons, sind für Nuvio oder Stremio)</string>
-
-    <!-- en: the add-on was removed from this TV -->
-    <string name="ad_gone">das Add-on wurde von diesem Fernseher entfernt</string>
-
-    <!-- en: Removes its link from this TV: its channels leave Live TV and its lists leave the Watchlist shelf. -->
-    <string name="ad_remove_all">Entfernt seinen Link von diesem Fernseher: Seine Sender verschwinden aus Live-TV und seine Listen aus der Merklisten-Reihe.</string>
-
-    <!-- en: Removes its link from this TV: its channels leave Live TV. -->
-    <string name="ad_remove_tv">Entfernt seinen Link von diesem Fernseher: Seine Sender verschwinden aus Live-TV.</string>
-
-    <!-- en: Removes its link from this TV: its lists leave the Watchlist shelf. -->
-    <string name="ad_remove_lists">Entfernt seinen Link von diesem Fernseher: Seine Listen verschwinden aus der Merklisten-Reihe.</string>
-
-    <!-- en: Removes its link from this TV. -->
-    <string name="ad_remove_link">Entfernt seinen Link von diesem Fernseher.</string>
-
-    <!-- en one: %d channel list in Live TV -->
-    <!-- en other: %d channel lists in Live TV -->
-    <plurals name="ad_uses_tv">
-        <item quantity="one">%d Senderliste in Live-TV</item>
-        <item quantity="other">%d Senderlisten in Live-TV</item>
-    </plurals>
-
-    <!-- en one: %d list for the Watchlist shelf -->
-    <!-- en other: %d lists for the Watchlist shelf -->
-    <plurals name="ad_uses_lists">
-        <item quantity="one">%d Liste für die Merklisten-Reihe</item>
-        <item quantity="other">%d Listen für die Merklisten-Reihe</item>
-    </plurals>
 
     <!-- en: + Watchlist -->
     <string name="wl_save">+ Merkliste</string>
@@ -3215,54 +2965,6 @@
 
     <!-- en: Crown -->
     <string name="av_crown">Krone</string>
-
-    <!-- en: the add-on sent a list Vesper can\'t read -->
-    <string name="sm_bad_list">das Add-on hat eine Liste geschickt, die Vesper nicht lesen kann</string>
-
-    <!-- en: the add-on sent a schedule Vesper can\'t read -->
-    <string name="sm_bad_schedule">das Add-on hat einen Sendeplan geschickt, den Vesper nicht lesen kann</string>
-
-    <!-- en: the add-on sent links Vesper can\'t read -->
-    <string name="sm_bad_links">das Add-on hat Links geschickt, die Vesper nicht lesen kann</string>
-
-    <!-- en: the add-on sent Vesper somewhere it can\'t follow -->
-    <string name="sm_bad_redirect">das Add-on hat Vesper an eine Adresse weitergeleitet, der es nicht folgen kann</string>
-
-    <!-- en: the add-on redirected too many times -->
-    <string name="sm_redirects">das Add-on hat zu oft weitergeleitet</string>
-
-    <!-- en: the add-on has no answer there (HTTP 404) -->
-    <string name="sm_http_404">das Add-on hat dort keine Antwort (HTTP 404)</string>
-
-    <!-- en: the add-on refused (HTTP %d); check its settings -->
-    <string name="sm_http_refused">das Add-on hat abgelehnt (HTTP %d); prüf seine Einstellungen</string>
-
-    <!-- en: the add-on is busy (too many requests); try again in a minute -->
-    <string name="sm_http_busy">das Add-on ist ausgelastet (zu viele Anfragen); versuch es in einer Minute nochmal</string>
-
-    <!-- en: the add-on\'s server had a problem (HTTP %d) -->
-    <string name="sm_http_server">der Server des Add-ons hatte ein Problem (HTTP %d)</string>
-
-    <!-- en: the add-on answered HTTP %d -->
-    <string name="sm_http">das Add-on antwortete mit HTTP %d</string>
-
-    <!-- en: the add-on\'s answer is too large -->
-    <string name="sm_too_large">die Antwort des Add-ons ist zu groß</string>
-
-    <!-- en: couldn\'t find the add-on\'s server (no internet, or a typo in the link) -->
-    <string name="sm_no_server">der Server des Add-ons wurde nicht gefunden (kein Internet oder ein Tippfehler im Link)</string>
-
-    <!-- en: the add-on took too long to answer -->
-    <string name="sm_timeout">das Add-on hat nicht rechtzeitig geantwortet</string>
-
-    <!-- en: that isn\'t a valid link -->
-    <string name="sm_bad_link">das ist kein gültiger Link</string>
-
-    <!-- en: couldn\'t open a secure connection to the add-on -->
-    <string name="sm_no_tls">keine sichere Verbindung zum Add-on möglich</string>
-
-    <!-- en: couldn\'t reach the add-on -->
-    <string name="sm_unreachable">das Add-on war nicht erreichbar</string>
 
     <!-- en: GitHub has no version to install right now. Try again later -->
     <string name="upd_none_on_github">GitHub hat gerade keine Version zum Installieren. Versuch es später nochmal</string>

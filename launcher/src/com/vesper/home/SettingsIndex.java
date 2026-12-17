@@ -181,8 +181,6 @@ final class SettingsIndex {
             R.string.set_spotlight_mix_fy_help, R.string.set_spotlight_mix_fy_words);
     static final Def FOR_YOU = def("spotlight.for_you", "spotlight", R.string.set_spotlight_for_you,
             R.string.set_spotlight_for_you_help, R.string.set_spotlight_for_you_words);
-    static final Def SHELF_LISTS = def("spotlight.shelf_lists", "spotlight", R.string.set_spotlight_shelf_lists,
-            R.string.set_spotlight_shelf_lists_help, R.string.set_spotlight_shelf_lists_words);
     // fork Pilou (step 3): Jellyfin's rows, as sides of the Watchlist shelf
     static final Def JF_ROW_NEXT = def("spotlight.jf_row_next", "spotlight", R.string.set_jf_row_next,
             R.string.set_jf_row_next_help, R.string.set_jf_row_next_words);
@@ -266,10 +264,6 @@ final class SettingsIndex {
             R.string.set_sources_hidden_fy_help, R.string.set_sources_hidden_fy_words);
     static final Def CW_ACCESS = def("sources.cw_access", "sources", R.string.set_sources_cw_access,
             R.string.set_sources_cw_access_help, R.string.set_sources_cw_access_words);
-    static final Def ADDONS = def("sources.addons", "sources", R.string.set_sources_addons,
-            R.string.set_sources_addons_help, R.string.set_sources_addons_words);
-    static final Def SHELF = def("sources.shelf", "sources", R.string.set_sources_shelf,
-            R.string.set_sources_shelf_help, R.string.set_sources_shelf_words);
     static final Def HIDDEN_APPS = def("sources.hidden_apps", "sources", R.string.set_sources_hidden_apps, 0, R.string.set_sources_hidden_apps_words);
     static final Def HIDDEN_SERVICES = def("sources.hidden_services", "sources", R.string.set_sources_hidden_services,
             0, R.string.set_sources_hidden_services_words);

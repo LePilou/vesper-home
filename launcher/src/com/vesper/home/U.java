@@ -72,8 +72,6 @@ final class U {
     /** 1.7.0: apps that may not fill in Continue watching (and Home's picks) under "Fill in from other apps", one
      *  package per line. Empty: every app may, as before. TV-wide, like the switch itself. */
     static final String P_FILL_OFF = "fill_off";
-    static final String P_NUVIO_PKG = "nuvio_pkg";
-    static final String P_PLAYER_PKG = "player_pkg";
     static final String P_TMDB_LANG = "tmdb_lang";
     static final String P_TMDB_REGION = "tmdb_region";
     static final String P_CW_HIDDEN = "cw_hidden_v1";
@@ -105,24 +103,14 @@ final class U {
     static final String P_CW_OWNERS = "cw_owners_v1";
     static final String P_CW_SEEN = "cw_seen_v1";
 
-    static final String NUVIO_ARC = "com.nuvio.tv.test";
-    static final String NUVIO_STD = "com.nuvio.tv";
-    static final String NUVIO_KE = "com.nuvio.tv.ke";
-    static final String NUVIO_ENHANCED = "com.nuvio.enhanced";
-    /** The same Nuvio TV code published under another package name; it shares home rows too. */
-    static final String NUVIO_APP = "com.nuvio.app";
-    static final String STREMIO = "com.stremio.one";
-    static final String STREMIO_ALT = "com.stremio.android";
-    static final String NUVIO = NUVIO_ARC;
+    /**
+     * Fork Pilou: historical name. The "app" of a title Vesper found itself (TMDB, For you, the Watchlist): it opens
+     * in the player. The value is upstream's (Nuvio Arc's package) and stays: saved keys (hidden Continue watching
+     * titles, For you) are made with it. Nuvio itself is no longer opened or detected.
+     */
+    static final String NUVIO = "com.nuvio.tv.test";
     /** Fork Pilou: Wholphin (Jellyfin client for Android TV) is the only player Home offers. */
     static final String WHOLPHIN = "com.github.damontecres.wholphin";
-    private static final String[] KNOWN_NUVIO = {NUVIO_ARC, NUVIO_STD, NUVIO_KE, NUVIO_ENHANCED, NUVIO_APP};
-    private static final String[] KNOWN_STREMIO = {STREMIO, STREMIO_ALT};
-
-    private static volatile String resolvedNuvio;
-    private static volatile String resolvedPlayer;
-    private static volatile Set<String> discoveredNuvio = Collections.emptySet();
-    private static volatile Set<String> discoveredStremio = Collections.emptySet();
 
     private U() {}
 
@@ -175,111 +163,14 @@ final class U {
         return "Android TV";
     }
 
-    /** Pure helpers kept in a nested class so host-JVM regression checks don't trigger U's Android static fields. */
-    static final class Forks {
-        static boolean matches(String pkg) {
-            return pkg != null && pkg.startsWith("com.nuvio.");
-        }
-        static boolean isStremio(String pkg) {
-            return pkg != null && (pkg.equals("com.stremio.one") || pkg.equals("com.stremio.android") || pkg.startsWith("com.stremio."));
-        }
-        /** True when a stremio:// intent handler is actually Stremio (Nuvio also handles stremio:// for addon installs). */
-        static boolean acceptStremioHandler(String pkg, Set<String> nuvioPkgs) {
-            if (pkg == null || pkg.isEmpty() || "com.vesper.home".equals(pkg)) return false;
-            return !matches(pkg) && (nuvioPkgs == null || !nuvioPkgs.contains(pkg));
-        }
-        static String fallbackLabel(String pkg) {
-            if ("com.nuvio.tv.test".equals(pkg)) return "Nuvio Arc";
-            if ("com.nuvio.tv.ke".equals(pkg)) return "Nuvio KE";
-            if ("com.nuvio.enhanced".equals(pkg)) return "Nuvio Enhanced";
-            if (isStremio(pkg)) return "Stremio";
-            return "Nuvio";
-        }
-    }
-
     /** Converts Celsius from Open-Meteo to the user's preferred unit. */
     static String formatTemp(Context c, int tempC) {
         return WeatherGlyph.formatTemp(tempC, prefs(c).getBoolean(P_TEMP_F, false));
     }
 
-    /** Every installed Nuvio app / fork (known packages, any com.nuvio.*, and any nuvio:// intent handler). */
-    static List<String> installedNuvioPkgs(Context c) {
-        PackageManager pm = c.getPackageManager();
-        LinkedHashSet<String> found = new LinkedHashSet<>();
-        for (String pkg : KNOWN_NUVIO) if (isInstalled(pm, pkg)) found.add(pkg);
-        try {
-            Intent probe = new Intent(Intent.ACTION_VIEW, Uri.parse("nuvio://tmdb/movie/1"));
-            for (ResolveInfo ri : pm.queryIntentActivities(probe, 0)) {
-                if (ri.activityInfo != null && ri.activityInfo.packageName != null) {
-                    String p = ri.activityInfo.packageName;
-                    if (!"com.vesper.home".equals(p)) found.add(p);
-                }
-            }
-        } catch (Throwable ignored) {}
-        try {
-            for (ApplicationInfo ai : pm.getInstalledApplications(0)) {
-                if (ai.packageName != null && ai.packageName.startsWith("com.nuvio.")) found.add(ai.packageName);
-            }
-        } catch (Throwable ignored) {}
-        discoveredNuvio = new HashSet<>(found);
-        return new ArrayList<>(found);
-    }
-
-    /** Human-readable name for a Nuvio package (reads its actual Android app label when installed). */
-    static String nuvioLabel(Context c, String pkg) {
-        if (TextUtils.isEmpty(pkg)) return "Nuvio";
-        if (c != null) {
-            try {
-                PackageManager pm = c.getPackageManager();
-                CharSequence lab = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0));
-                if (lab != null && lab.length() > 0) {
-                    String s = lab.toString().trim();
-                    // Nuvio Arc sometimes labels itself "Nuvio TV" or "Nuvio"; distinguish Arc cleanly when standard Nuvio is also present
-                    if (NUVIO_ARC.equals(pkg) && "Nuvio".equalsIgnoreCase(s)) return "Nuvio Arc";
-                    return s;
-                }
-            } catch (Throwable ignored) {}
-        }
-        return Forks.fallbackLabel(pkg);
-    }
-
-    /** Active Nuvio package: respects user override, else prefers installed Nuvio forks in priority order. */
-    static String nuvioPkg(Context c) {
-        String pref = prefs(c).getString(P_NUVIO_PKG, "");
-        if (!TextUtils.isEmpty(pref) && isValidPackageName(pref)) return pref;
-        String cached = resolvedNuvio;
-        if (cached != null) return cached;
-        List<String> installed = installedNuvioPkgs(c);
-        String chosen = installed.isEmpty() ? NUVIO_ARC : installed.get(0);
-        resolvedNuvio = chosen;
-        return chosen;
-    }
-
-    static void clearNuvioCache() { resolvedNuvio = null; resolvedPlayer = null; }
-
-    /** Every installed Stremio app / fork (known packages and any stremio:// intent handler, excluding Nuvio). */
-    static List<String> installedStremioPkgs(Context c) {
-        // Nuvio registers stremio:// for addon installs; discover Nuvio first so no Nuvio build is misclassified as Stremio.
-        if (discoveredNuvio.isEmpty()) installedNuvioPkgs(c);
-        PackageManager pm = c.getPackageManager();
-        LinkedHashSet<String> found = new LinkedHashSet<>();
-        for (String pkg : KNOWN_STREMIO) if (isInstalled(pm, pkg)) found.add(pkg);
-        try {
-            Intent probe = new Intent(Intent.ACTION_VIEW, Uri.parse("stremio:///detail/movie/tt0133093"));
-            for (ResolveInfo ri : pm.queryIntentActivities(probe, 0)) {
-                if (ri.activityInfo != null && ri.activityInfo.packageName != null) {
-                    String p = ri.activityInfo.packageName;
-                    if (Forks.acceptStremioHandler(p, discoveredNuvio)) found.add(p);
-                }
-            }
-        } catch (Throwable ignored) {}
-        discoveredStremio = new HashSet<>(found);
-        return new ArrayList<>(found);
-    }
-
     /**
      * All installed playback apps supported by "Open with…". Fork Pilou: Wholphin only (upstream: Nuvio forks +
-     * Stremio); Nuvio and Stremio are no longer offered as players. One player: the menus show no "Open with…".
+     * Stremio, no longer opened at all). One player: the menus show no "Open with…".
      */
     static List<String> installedPlayerPkgs(Context c) {
         List<String> all = new ArrayList<>();
@@ -291,45 +182,22 @@ final class U {
         return WHOLPHIN.equals(pkg);
     }
 
-    static boolean isStremioPkg(String pkg) {
-        if (pkg == null || isNuvioPkg(pkg)) return false;
-        return Forks.isStremio(pkg) || discoveredStremio.contains(pkg);
-    }
-
-    /**
-     * Playback app for "Open in …". Fork Pilou: always Wholphin, whatever an older setting or a restored backup
-     * says (upstream: the user's choice, else the first installed Nuvio or Stremio; kept below, unused).
-     */
+    /** Playback app for "Open in …". Fork Pilou: always Wholphin, whatever an older setting or a restored backup says. */
     static String playerPkg(Context c) {
         return WHOLPHIN;
     }
 
-    /** Upstream's choice of player (Nuvio / Stremio), no longer used by the fork. */
-    static String upstreamPlayerPkg(Context c) {
-        String pref = prefs(c).getString(P_PLAYER_PKG, "");
-        if (!TextUtils.isEmpty(pref) && isValidPackageName(pref)) return pref;
-        String nuvioPref = prefs(c).getString(P_NUVIO_PKG, "");
-        if (!TextUtils.isEmpty(nuvioPref) && isValidPackageName(nuvioPref)) return nuvioPref;
-        String cached = resolvedPlayer;
-        if (cached != null) return cached;
-        List<String> installed = installedPlayerPkgs(c);
-        String chosen = installed.isEmpty() ? NUVIO_ARC : installed.get(0);
-        resolvedPlayer = chosen;
-        return chosen;
-    }
-
+    /** An app's name as Android shows it (Wholphin's: "Wholphin" when it isn't installed); else the package name. */
     static String playerLabel(Context c, String pkg) {
-        if (isWholphinPkg(pkg)) { // its own label when installed, else its name
-            if (c != null) {
-                try {
-                    PackageManager pm = c.getPackageManager();
-                    CharSequence lab = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0));
-                    if (lab != null && lab.toString().trim().length() > 0) return lab.toString().trim();
-                } catch (Throwable ignored) {}
-            }
-            return "Wholphin";
+        if (c != null && pkg != null) {
+            try {
+                PackageManager pm = c.getPackageManager();
+                CharSequence lab = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0));
+                if (lab != null && lab.toString().trim().length() > 0) return lab.toString().trim();
+            } catch (Throwable ignored) {}
         }
-        return nuvioLabel(c, pkg);
+        if (isWholphinPkg(pkg)) return "Wholphin";
+        return pkg == null ? "" : pkg;
     }
 
     static boolean isInstalled(PackageManager pm, String pkg) {
@@ -339,10 +207,6 @@ final class U {
         } catch (Throwable ignored) {
             return false;
         }
-    }
-
-    static boolean isNuvioPkg(String pkg) {
-        return Forks.matches(pkg) || (pkg != null && discoveredNuvio.contains(pkg));
     }
 
     static boolean isValidNextDnsId(String id) {

@@ -37,8 +37,8 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Temporary local-Wi-Fi web server for phone-based setup (TMDB key, Weather city, Stremio add-ons, NextDNS,
- * Jellyfin, Seerr, and custom app icons). Runs only while the Setup from phone dialog is open, gated by a
+ * Temporary local-Wi-Fi web server for phone-based setup (TMDB key, Weather city, NextDNS, Jellyfin, Seerr,
+ * and custom app icons). Runs only while the Setup from phone dialog is open, gated by a
  * per-session random URL token, and never exposes keys outside your home network.
  */
 final class PhoneSetup {
@@ -477,25 +477,6 @@ final class PhoneSetup {
                 }
             }
         }
-        // A Stremio add-on (its own button on the page). Its manifest is read first: only an add-on Vesper can use is
-        // saved. The link is never sent back to the page.
-        if (o.has("addon")) {
-            String raw = o.optString("addon", "").trim();
-            if (!raw.isEmpty()) {
-                try {
-                    Addons.Addon a = Addons.add(app, raw);
-                    Stremio.Manifest m = Addons.manifest(app, a);
-                    String use = m == null ? "" : Addons.uses(m);
-                    updated.add(use.isEmpty() ? Tr.s(R.string.ps_f_addon, a.name) : Tr.s(R.string.ps_f_addon_use, a.name, use));
-                    // the lists are picked on the TV, in another place than where add-ons are: say where
-                    if (Addons.homeCount(m) > 0) {
-                        notes.add(Tr.s(R.string.ps_addon_lists_note, path(R.string.search_rail_page, R.string.page_sources, R.string.set_sources_shelf)));
-                    }
-                } catch (Stremio.Failure f) {
-                    errors.add(Tr.s(R.string.ps_addon_failed, f.getMessage())); // never contains the link
-                }
-            }
-        }
         if (o.has("nextdns_id")) {
             String v = o.optString("nextdns_id", "").trim().toLowerCase(Locale.ROOT);
             if (v.isEmpty() || U.isValidNextDnsId(v)) {
@@ -611,56 +592,33 @@ final class PhoneSetup {
         if (!summary.isEmpty()) emit(summary);
         int changeCount = updated.size() + cleared.size();
 
-        String plNotes = TextUtils.join(" ", notes);
+        String moreNotes = TextUtils.join(" ", notes);
         if (!errors.isEmpty() && changeCount == 0) {
-            JSONObject resp = addonState(new JSONObject()
+            JSONObject resp = new JSONObject()
                     .put("ok", false)
                     .put("saved", 0)
                     .put("tmdb_saved", tmdbSaved)
-                    .put("error", TextUtils.join(" ", errors)));
+                    .put("error", TextUtils.join(" ", errors));
             sendJson(out, 400, resp.toString());
             return;
         }
 
-        JSONObject resp = addonState(new JSONObject()
+        JSONObject resp = new JSONObject()
                 .put("ok", true)
                 .put("saved", changeCount)
-                .put("tmdb_saved", tmdbSaved));
+                .put("tmdb_saved", tmdbSaved);
         if (!errors.isEmpty()) {
             // some fields saved, some not: one calm note instead of a red error that hides what did save
             resp.put("partial", true);
             resp.put("warn", Tr.s(R.string.sentence, summary) + " " + TextUtils.join(" ", errors)
-                    + (plNotes.isEmpty() ? "" : " " + plNotes));
+                    + (moreNotes.isEmpty() ? "" : " " + moreNotes));
         } else if (!summary.isEmpty()) {
-            resp.put("note", Tr.s(R.string.sentence, summary) + (plNotes.isEmpty() ? "" : " " + plNotes)
+            resp.put("note", Tr.s(R.string.sentence, summary) + (moreNotes.isEmpty() ? "" : " " + moreNotes)
                     + " " + Tr.s(R.string.ps_done_or_icons));
         } else {
             resp.put("note", Tr.s(R.string.ps_no_changes));
         }
         sendJson(out, 200, resp.toString());
-    }
-
-    /** What the page shows after a save: the add-ons on the TV (names and what they're used for; never their links). */
-    private JSONObject addonState(JSONObject o) throws org.json.JSONException {
-        JSONArray addons = new JSONArray();
-        for (Addons.Addon a : Addons.list(app)) {
-            Stremio.Manifest m = Addons.manifest(app, a);
-            addons.put(new JSONObject().put("n", a.name).put("u", m == null ? "" : Addons.uses(m)));
-        }
-        return o.put("addons", addons);
-    }
-
-    /** The add-ons on the TV for the page (names only), escaped. */
-    private String addonListHtml() {
-        StringBuilder sb = new StringBuilder();
-        for (Addons.Addon a : Addons.list(app)) {
-            Stremio.Manifest m = Addons.manifest(app, a);
-            String use = m == null ? "" : Addons.uses(m);
-            sb.append("<div class=aoi>\u2713 ").append(escHtml(a.name));
-            if (!use.isEmpty()) sb.append(" \u00b7 ").append(escHtml(use));
-            sb.append("</div>");
-        }
-        return sb.length() == 0 ? escHtml(Tr.s(R.string.ps_no_addons)) : sb.toString();
     }
 
     /** "That link isn't…" -> "that link isn't…", for a reason that follows a colon. */
@@ -800,7 +758,7 @@ final class PhoneSetup {
         String tmdbHint = maskSecret(p.getString("tmdb_key", ""));
         String nextId = escHtml(p.getString("nextdns_id", ""));
         String weatherCity = p.getBoolean("wx_manual", false) ? escHtml(p.getString("wx_city", "")) : "";
-        return page(token, tmdbHint, nextId, weatherCity, addonListHtml(),
+        return page(token, tmdbHint, nextId, weatherCity,
                 escHtml(Jellyfin.url(app)), Jellyfin.signedIn(app) ? Jellyfin.userName(app) : null,
                 escHtml(Seerr.url(app)), Seerr.hasKey(app));
     }
@@ -810,22 +768,21 @@ final class PhoneSetup {
     /**
      * The setup page (1.7.0: in the language of Vesper's texts). Every text is made safe for HTML, or for the script in
      * T; links and bold names go in where a text has a placeholder for them, so no translation carries markup.
-     * {@code nextId} and {@code weatherCity} come escaped; {@code addonsHtml} is markup. Plain Java, so
+     * {@code nextId} and {@code weatherCity} come escaped. Plain Java, so
      * the checks build it.
      */
-    static String page(String token, String tmdbHint, String nextId, String weatherCity, String addonsHtml) {
-        return page(token, tmdbHint, nextId, weatherCity, addonsHtml, "", null);
+    static String page(String token, String tmdbHint, String nextId, String weatherCity) {
+        return page(token, tmdbHint, nextId, weatherCity, "", null);
     }
 
     /** Fork Pilou: with the Jellyfin card ({@code jfUrl} comes escaped; {@code jfUser}: who's signed in, or null). */
-    static String page(String token, String tmdbHint, String nextId, String weatherCity, String addonsHtml,
-            String jfUrl, String jfUser) {
-        return page(token, tmdbHint, nextId, weatherCity, addonsHtml, jfUrl, jfUser, "", false);
+    static String page(String token, String tmdbHint, String nextId, String weatherCity, String jfUrl, String jfUser) {
+        return page(token, tmdbHint, nextId, weatherCity, jfUrl, jfUser, "", false);
     }
 
     /** Fork Pilou (step 4): with the Seerr card ({@code srUrl} comes escaped; the key itself never goes in the page). */
-    static String page(String token, String tmdbHint, String nextId, String weatherCity, String addonsHtml,
-            String jfUrl, String jfUser, String srUrl, boolean srKeySet) {
+    static String page(String token, String tmdbHint, String nextId, String weatherCity, String jfUrl, String jfUser,
+            String srUrl, boolean srKeySet) {
         boolean advOpen = !nextId.isEmpty();
         String base = "/" + token;
         String getKey = link(TMDB_KEYS, Tr.s(R.string.ps_get_key));
@@ -860,7 +817,6 @@ final class PhoneSetup {
                 + ".badge{display:inline-block;font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(255,179,107,.2);color:#ffb36b;margin-left:6px;vertical-align:middle}"
                 + ".acts{display:flex;gap:6px;align-items:center}.filebtn{position:relative;overflow:hidden}"
                 + ".filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}"
-                + ".aoi{font-size:13px;color:#c9d1e0;padding:3px 0}"
                 + ".wpgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 12px}"
                 + ".wp{position:relative}.wp img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;background:#1a2030}"
                 + ".wp button{position:absolute;right:6px;top:6px}"
@@ -914,18 +870,6 @@ final class PhoneSetup {
                 + "<input id=srkey type=password autocomplete=off autocapitalize=none autocorrect=off spellcheck=false>"
                 + "<div style='margin-top:14px'><button id=srbtn type=button onclick='saveSr()'>" + html(Tr.s(R.string.ps_sr_save)) + "</button></div>"
                 + "<div id=srmsg class=msg></div></div>"
-                + "<div class=card><h2>" + html(Tr.s(R.string.set_sources_addons)) + "</h2>"
-                + "<p class=sub style='margin-bottom:10px'>" + html(Tr.s(R.string.ps_addons_p1, MARK1, MARK2), bold("manifest.json"), bold("Copy link"))
-                + " " + html(Tr.s(R.string.ps_addons_p2))
-                + " " + html(Tr.s(R.string.ps_addons_p3, MARK1), bold(path(R.string.search_rail_page, R.string.page_sources, R.string.set_sources_shelf)))
-                + " " + html(Tr.s(R.string.ps_addons_p4)) + "</p>"
-                + "<div id=aol class=hint style='margin:0 0 4px'>" + addonsHtml + "</div>"
-                + "<label>" + html(Tr.s(R.string.ps_addon_label)) + "</label>"
-                + "<input id=ao type=text autocomplete=off autocapitalize=none autocorrect=off spellcheck=false placeholder='https://\u2026/manifest.json'>"
-                + "<div style='margin-top:12px'><button id=aobtn type=button onclick='addAddon()'>" + html(Tr.s(R.string.ps_addon_add)) + "</button></div>"
-                + "<div class=hint>" + html(Tr.s(R.string.ps_addon_remove_hint,
-                        path(R.string.search_rail_page, R.string.page_sources, R.string.set_sources_addons))) + "</div>"
-                + "<div id=aomsg class=msg></div></div>"
                 + "<div class=card><h2>" + html(Tr.s(R.string.ps_card_wallpapers)) + "</h2>"
                 + "<p class=sub style='margin-bottom:10px'>" + html(Tr.s(R.string.ps_wp_intro, Wallpapers.MAX, MARK1),
                         bold(path(R.string.search_rail_page, R.string.page_look, R.string.set_look_backdrop))) + "</p>"
@@ -967,15 +911,6 @@ final class PhoneSetup {
                 + "</script><script>"
                 // fills a text's %s, %d, %1$s\u2026 the way Android does
                 + "function f(t){const a=arguments;let i=0;return t.replace(/%(?:(\\d)\\$)?([sd])/g,(m,n)=>String(a[n?+n:++i]));}"
-                + "function aoState(d){if(!d.addons)return;aol.innerHTML='';if(!d.addons.length){aol.textContent=T.noAddons;return;}"
-                + "d.addons.forEach(a=>{const r=document.createElement('div');r.className='aoi';r.textContent='\u2713 '+a.n+(a.u?' \u00b7 '+a.u:'');aol.appendChild(r);});}"
-                + "async function addAddon(){const m=document.getElementById('aomsg'),btn=document.getElementById('aobtn');"
-                + "if(btn.disabled)return;if(!ao.value.trim()){m.className='msg err';m.textContent=T.pasteAddon;return;}"
-                + "btn.disabled=true;btn.style.opacity='.6';m.className='msg';m.textContent=T.checkingAddon;"
-                + "try{const r=await fetch(B+'/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({addon:ao.value})});"
-                + "const d=await r.json();aoState(d);if(!r.ok){m.className='msg err';m.textContent=d.error||T.failed;return;}"
-                + "ao.value='';m.textContent=d.note||T.addedDone;}catch(e){m.className='msg err';m.textContent=T.noTv;}"
-                + "finally{btn.disabled=false;btn.style.opacity='';}}"
                 + "async function saveCfg(){"
                 + "const m=document.getElementById('cmsg'),btn=document.getElementById('savebtn');"
                 + "if(btn.disabled)return;btn.disabled=true;btn.style.opacity='.6';"
@@ -983,7 +918,6 @@ final class PhoneSetup {
                 + "const body={tmdb:tmdb.value,weather_city:wcity.value,nextdns_id:ndid.value};"
                 + "try{const r=await fetch(B+'/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});"
                 + "const d=await r.json();if(d.tmdb_saved)tmdb.value='';"
-                + "aoState(d);"
                 + "if(!r.ok){m.className='msg err';m.textContent=d.error||T.failed;return;}"
                 + "if(d.partial){m.className='msg warn';m.textContent=d.warn;return;}"
                 + "m.textContent=d.note||T.savedDone;}catch(e){m.className='msg err';m.textContent=T.noTv;}"
@@ -1185,9 +1119,7 @@ final class PhoneSetup {
     /** The words the page's script shows, as a JavaScript object; wpAdded[n - 1] says that n wallpapers were added. */
     static String scriptTexts() {
         String[] t = {
-                "noAddons", Tr.s(R.string.ps_no_addons), "pasteAddon", Tr.s(R.string.ps_paste_addon),
-                "checkingAddon", Tr.s(R.string.ps_checking_addon), "failed", Tr.s(R.string.ps_failed),
-                "addedDone", Tr.s(R.string.ps_added_done), "noTv", Tr.s(R.string.ps_no_tv),
+                "failed", Tr.s(R.string.ps_failed), "noTv", Tr.s(R.string.ps_no_tv),
                 "saving", Tr.s(R.string.ps_saving), "savedDone", Tr.s(R.string.ps_saved_done),
                 "change", Tr.s(R.string.ps_change), "reset", Tr.s(R.string.ps_reset), "appsFailed", Tr.s(R.string.ps_apps_failed),
                 "uploading", Tr.s(R.string.ps_uploading), "uploadFailed", Tr.s(R.string.ps_upload_failed),
