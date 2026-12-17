@@ -228,6 +228,7 @@ final class GlassMenu {
             row.setOnKeyListener((v, code, ev) ->
                     (ev.getAction() == KeyEvent.ACTION_DOWN
                             && (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT))
+                            || stepInList(v, code, ev) // fork Pilou
                             || early(code, ev.getDownTime(), armedAt)); // its press and its release: no pick
             row.setOnClickListener(v -> {
                 View prev = returnFocus;
@@ -494,6 +495,27 @@ final class GlassMenu {
         searchInput.setSelection(searchInput.getText().length());
         if (searchResults != null && searchResults.getChildCount() > 0) searchResults.getChildAt(0).requestFocus();
         return true;
+    }
+
+    /**
+     * Fork Pilou: Up and Down move between the menu's own options and never leave it. A menu shown from Details
+     * over another screen (ServiceActivity) only blocks Details' siblings, so Android's own focus search could
+     * jump to the page behind (seen with Seerr's server choice).
+     */
+    private static boolean stepInList(View row, int code, KeyEvent ev) {
+        if (code != KeyEvent.KEYCODE_DPAD_UP && code != KeyEvent.KEYCODE_DPAD_DOWN) return false;
+        if (ev.getAction() != KeyEvent.ACTION_DOWN) return true;
+        if (!(row.getParent() instanceof ViewGroup)) return true;
+        ViewGroup list = (ViewGroup) row.getParent();
+        int step = code == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : -1;
+        for (int i = list.indexOfChild(row) + step; i >= 0 && i < list.getChildCount(); i += step) {
+            View next = list.getChildAt(i);
+            if (next.getVisibility() == View.VISIBLE && next.isFocusable()) {
+                next.requestFocus();
+                return true;
+            }
+        }
+        return true; // the first or last option: stay on it
     }
 
     private void blockSiblings() {

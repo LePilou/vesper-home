@@ -2,6 +2,12 @@
 
 What changed in each release of **Vesper Home** (`com.vesper.home`).
 
+## v1.7.2-pilou.7 (fork de Pilou)
+
+*2026-12-17*
+
+**En bref :** dans les menus (choix du serveur Seerr notamment), ▲ ▼ restent dans les choix du menu, même quand les détails sont ouverts depuis une page de service.
+
 ## v1.7.2-pilou.6 (fork de Pilou)
 
 *2026-12-17*
