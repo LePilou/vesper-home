@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds VesperHome.apk without Gradle.
-# Needs: JDK 17+, Python 3.8+, and the Android SDK (build-tools 30+ and platform android-30).
+# Needs: JDK 17+, Python 3.8+, and the Android SDK (build-tools 30+ and platform android-30, or the newest android-3x).
 #   ANDROID_HOME   path to the Android SDK            (default: ~/Android/Sdk)
 #   BUILD_TOOLS    build-tools version to use         (default: newest installed)
 #   VERSION_NAME   e.g. 1.2.3 (default: versionName in AndroidManifest.xml); the build number follows (102030)
@@ -30,6 +30,9 @@ VN="${VERSION_NAME:-$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' Androi
 IFS=. read -r V_MA V_MI V_PA <<<"$VN"; V_PA="${V_PA%%[!0-9]*}"
 V_CORE=$(( (10#${V_MA:-0} * 10000 + 10#${V_MI:-0} * 100 + 10#${V_PA:-0}) * 10 ))
 case "$VN" in
+  # Fork Pilou: 1.7.2-pilou.N -> 107020 + N (N = 1-9), just above the upstream release it is based on
+  *-pilou.*) V_PRE="${VN##*[!0-9]}"; V_PRE=$(( 10#${V_PRE:-1} )); [ "$V_PRE" -ge 1 ] || V_PRE=1; [ "$V_PRE" -le 9 ] || V_PRE=9
+       V_CORE=$(( V_CORE + V_PRE )) ;;
   *-*) V_PRE="${VN##*[!0-9]}"; V_PRE=$(( 10#${V_PRE:-1} )); [ "$V_PRE" -ge 1 ] || V_PRE=1; [ "$V_PRE" -le 9 ] || V_PRE=9
        V_CORE=$(( V_CORE - 10 + V_PRE )) ;;
 esac
@@ -58,7 +61,8 @@ javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath
 python3 strip_mp.py build/classes
 java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$JAR" --output build/dex $(find build/classes -name '*.class')
 cp build/base.apk build/unsigned.apk
-(cd build/dex && zip -q -j ../unsigned.apk classes.dex)
+# classes.dex into the APK (python zipfile: no need for the zip command), then zipalign
+python3 zip_add.py build/unsigned.apk build/dex/classes.dex
 "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
 "$(pwd)/sign.sh" build/aligned.apk build/VesperHome.apk
 ls -la build/VesperHome.apk

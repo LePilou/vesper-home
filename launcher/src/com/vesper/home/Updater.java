@@ -40,7 +40,14 @@ import java.util.regex.Pattern;
  * installer — no Downloader app required).
  */
 final class Updater {
-    static final String RELEASE_API = "https://api.github.com/repos/KC900/vesper-home/releases/tags/latest";
+    /**
+     * Fork Pilou: the updater is off. The official releases (KC900/vesper-home) are signed with another key and
+     * bring Nuvio/Stremio back, so this build never asks GitHub, never offers them and hides its setting.
+     * Upstream's address is kept below (commented) to merge upstream easily; RELEASE_API is empty.
+     */
+    static final boolean ENABLED = false;
+    // upstream: "https://api.github.com/repos/KC900/vesper-home/releases/tags/latest"
+    static final String RELEASE_API = "";
     static final String DEFAULT_APK_URL = "https://github.com/KC900/vesper-home/releases/download/latest/VesperHome.apk";
     private static final long CHECK_INTERVAL_MS = 24 * 3600_000L;
     private static final long MIN_APK_BYTES = 100_000L;
@@ -435,6 +442,7 @@ final class Updater {
     }
 
     static String latestRelease(Context c) {
+        if (!ENABLED) return ""; // fork Pilou: never an official release to offer
         return Meta.plainVersion(U.prefs(c).getString(K_LATEST, ""));
     }
 
@@ -448,6 +456,7 @@ final class Updater {
     }
 
     static boolean hasUpdate(Context c) {
+        if (!ENABLED) return false;
         if (!U.prefs(c).getBoolean(U.P_AUTO_UPD_CHECK, true) && TextUtils.isEmpty(latestRelease(c))) return false;
         return Meta.isNewerVersion(currentVersion(c), latestRelease(c));
     }
@@ -458,6 +467,7 @@ final class Updater {
      * check found, so the next check asks GitHub again.
      */
     static void fromAdb(Context c, String value) {
+        if (!ENABLED) return;
         String v = value == null ? "" : value.trim();
         SharedPreferences.Editor e = U.prefs(c).edit();
         if ("clear".equals(v)) e.remove(K_LATEST).remove(K_CHECKED_AT);
@@ -510,6 +520,7 @@ final class Updater {
      */
     static boolean check(Context c, final boolean manual, final CheckCb cb) {
         final Context app = c.getApplicationContext();
+        if (!ENABLED) return false; // fork Pilou: no check at all, not even a manual one
         SharedPreferences p = U.prefs(app);
         if (!manual && !p.getBoolean(U.P_AUTO_UPD_CHECK, true)) return false;
         if (checking) return false;
@@ -553,7 +564,7 @@ final class Updater {
 
     /** Refreshes latest release metadata, downloads the APK, verifies ZIP magic + SHA-256, and opens Android's installer. */
     static void downloadAndInstall(final Activity act, final DownloadCb cb) {
-        if (downloading || act == null) return;
+        if (!ENABLED || downloading || act == null) return;
         final Context app = act.getApplicationContext();
         SharedPreferences p = U.prefs(app);
         final String cachedUrl = p.getString(K_APK_URL, DEFAULT_APK_URL);

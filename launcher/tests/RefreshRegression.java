@@ -5242,7 +5242,8 @@ public final class RefreshRegression {
         java.util.regex.Matcher vn = java.util.regex.Pattern.compile("android:versionName=\"([^\"]+)\"").matcher(manifest);
         truth(vn.find(), "the manifest has a version");
         String version = vn.group(1);
-        boolean release = !version.contains("-");
+        // fork Pilou: 1.7.2-pilou.N is a release of the fork, not a test build
+        boolean release = !version.contains("-") || version.contains("-pilou.");
         final String core = version.replaceFirst("-.*", ""), anchor = "#v" + core.replace(".", "");
         // a small update keeps the notes of the release before it (1.7.1 keeps 1.7.0's, as 1.6.1 kept 1.6.0's)
         equal(WhatsNew.RELEASE.replaceFirst("\\.\\d+$", ""), core.replaceFirst("\\.\\d+$", ""), "What's new is this line's: " + version);

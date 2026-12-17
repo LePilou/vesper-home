@@ -15,3 +15,6 @@ launcher/build/
 
 # design mockups with TMDB artwork (local only)
 preview/
+
+# fork Pilou: signing key and its password (keep a backup outside git)
+keystore/

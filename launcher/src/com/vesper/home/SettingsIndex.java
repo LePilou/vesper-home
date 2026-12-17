@@ -436,6 +436,7 @@ final class SettingsIndex {
         for (int i = 0; i < all.size(); i++) {
             Def d = all.get(i);
             if (d.only != null && !(" " + device + " ").contains(" " + d.only + " ")) continue;
+            if (d == AUTO_UPDATE && !Updater.ENABLED) continue; // fork Pilou: the updater and its setting are off
             int s = score(d, query, device);
             if (s > 0) scored.add(new int[] {s, i});
         }

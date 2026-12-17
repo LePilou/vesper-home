@@ -3,6 +3,9 @@
 #
 # Which key signs it:
 #  - KEYSTORE=/path/to.keystore (with KEYSTORE_PASS): that one key. For special cases only.
+#  - Fork Pilou (default here): keystore/pilou-release.jks at the repository root, its password in
+#    keystore/signing.properties (password=..., alias=...). Both stay out of git (keystore/ in .gitignore).
+#    PILOU_KEYSTORE_DIR overrides the folder.
 #  - The maintainer's release key, if $VESPER_SIGNING (default ~/.config/vesper-kit/signing) holds release.jks
 #    and signing.env (made once by launcher/make-release-key.sh, never in git). The APK is signed directly with
 #    that private key across all supported Android versions (no fallback to the public upstream key).
@@ -25,11 +28,21 @@ BT="$SDK/build-tools/${BUILD_TOOLS:-$(ls "$SDK/build-tools" | sort -V | tail -1)
 SIGNER=("$JAVA" -jar "$BT/lib/apksigner.jar")
 
 SIGN_DIR="${VESPER_SIGNING:-$HOME/.config/vesper-kit/signing}"
+PILOU_DIR="${PILOU_KEYSTORE_DIR:-$(cd .. && pwd)/keystore}"
 
 if [ -n "$KEYSTORE" ]; then
   "${SIGNER[@]}" sign --ks "$KEYSTORE" --ks-pass "pass:${KEYSTORE_PASS:-horizon-local}" --key-pass "pass:${KEYSTORE_PASS:-horizon-local}" \
       --out "$OUT" "$IN"
   echo "Signed with $KEYSTORE"
+elif [ -f "$PILOU_DIR/pilou-release.jks" ] && [ -f "$PILOU_DIR/signing.properties" ]; then
+  # Password read from the properties file into the environment (never on the command line, never printed)
+  PILOU_PASS="$(sed -n 's/^password=//p' "$PILOU_DIR/signing.properties")"
+  PILOU_ALIAS="$(sed -n 's/^alias=//p' "$PILOU_DIR/signing.properties")"
+  export PILOU_PASS
+  "${SIGNER[@]}" sign --ks "$PILOU_DIR/pilou-release.jks" --ks-key-alias "${PILOU_ALIAS:-pilou}" \
+      --ks-pass env:PILOU_PASS --key-pass env:PILOU_PASS --out "$OUT" "$IN"
+  unset PILOU_PASS
+  echo "Signed with Pilou's key ($PILOU_DIR/pilou-release.jks)"
 elif [ -f "$SIGN_DIR/release.jks" ] && [ -f "$SIGN_DIR/signing.env" ]; then
   set -a; . "$SIGN_DIR/signing.env"; set +a          # RELEASE_PASS, read by apksigner from the environment
   "${SIGNER[@]}" sign --ks "$SIGN_DIR/release.jks" --ks-pass env:RELEASE_PASS --key-pass env:RELEASE_PASS \

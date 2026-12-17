@@ -2035,7 +2035,7 @@ public class SettingsActivity extends Activity {
         list.addView(card, U.llp(U.MATCH, U.WRAP, 0, 0, 0, 6));
 
         section(Tr.s(R.string.sec_updates_about));
-        toggle(SettingsIndex.AUTO_UPDATE, U.P_AUTO_UPD_CHECK, true);
+        if (Updater.ENABLED) toggle(SettingsIndex.AUTO_UPDATE, U.P_AUTO_UPD_CHECK, true); // fork Pilou: updater off
         action(SettingsIndex.WHATS_NEW.title(), Tr.s(R.string.whats_new_help, WhatsNew.RELEASE),
                 () -> "v" + WhatsNew.RELEASE + "  \u203a", this::showWhatsNew);
         // TMDB's API terms ask every app that uses it to show this notice (in the row's help).
@@ -2738,6 +2738,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void onAboutClick() {
+        if (!Updater.ENABLED) return; // fork Pilou: About only shows the version, no update to look for
         if (Updater.isDownloading()) {
             say(Tr.s(R.string.upd_already), Toast.LENGTH_SHORT);
             return;
